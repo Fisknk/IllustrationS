@@ -1,125 +1,64 @@
-![Picture](https://krita.org/images/krita-logo-light.svg)
+# IllustrationS
 
-| CI Name     | Master | Stable | Release |
-| ------------------- | ---------------- | ------ | ------- |
-| Pipeline | [![pipeline status](https://invent.kde.org/graphics/krita/badges/master/pipeline.svg)](https://invent.kde.org/graphics/krita/-/commits/master) | [![pipeline status](https://invent.kde.org/graphics/krita/badges/krita/5.2/pipeline.svg)](https://invent.kde.org/graphics/krita/-/commits/krita/5.2) | [![Latest Release](https://invent.kde.org/graphics/krita/-/badges/release.svg)](https://invent.kde.org/graphics/krita/-/releases) |
+**A standalone drawing and illustration app built on Krita's painting technology.**
 
-Note: Nightly builds are not covered by this table atm
+IllustrationS is an independent drawing application project focused on creating a dedicated, touch-friendly illustration experience, with Android as a key target. It uses the Krita codebase as its technical foundation while developing its own app identity, interface, and workflows.
 
-Krita is a free and open source digital painting application. It is for artists who want to create professional work from start to end. Krita is used by comic book artists, illustrators, concept artists, matte and texture painters and in the digital VFX industry.
+The goal is not simply to place the desktop Krita interface on a phone unchanged. IllustrationS aims to make drawing and illustration feel natural on a smaller, touch-first device while benefiting from the depth of Krita's established painting technology.
 
-If you are reading this on GitHub, be aware that this is just a mirror. Our real code repository is provided by KDE: https://invent.kde.org/graphics/krita.git
+## What IllustrationS is
 
-![Picture](https://krita.org/images/hero-image-50.webp)
+- **A standalone app.** IllustrationS is intended to be useful on its own. It does not require LizStudio or another application to run.
+- **Krita-based.** Krita's painting technology and source code provide the foundation for its drawing capabilities.
+- **Designed around its own experience.** The interface and workflows are being shaped for IllustrationS rather than treating it as an unchanged copy of desktop Krita.
+- **Built for illustration.** The project is focused on drawing and artwork creation, with a mobile-friendly workflow as a major direction.
 
-### Repository Status
+IllustrationS is an independent project based on Krita; it is not an official KDE or Krita release.
 
-For branch: `master`
+## Relationship with LizStudio
 
-| Freeze type    | Status                                                               |
-|----------------|----------------------------------------------------------------------|
-| Feature Freeze | features are allowed                                                 |
-| String Freeze  | strings are allowed                                                  |
+IllustrationS and [LizStudio](https://github.com/Fisknk/AnimationStudioLiz) are **separate applications** with different jobs:
 
+- **IllustrationS** is for drawing and illustration.
+- **LizStudio** is for animation and production.
 
-### User Manual
-https://docs.krita.org/en/user_manual.html
+They are intended to share a document format and support selected compatibility features so artwork and compatible assets can move between the two applications more easily.
 
-### Development Notes and Build Instructions
+That compatibility does not make them one application. Each project should remain independently usable, and neither should require the other to function.
 
-Please follow [the online documentation](https://docs.krita.org/en/untranslatable_pages/building_krita.html).
+## Project direction
 
-Other developer guides, notes and wiki:
+The project is being developed around a few central ideas:
 
-https://docs.krita.org/en/untranslatable_pages.html
+- Keep Krita's painting technology as the foundation instead of creating a new drawing engine from scratch.
+- Build an interface and workflow suited to touch-first drawing.
+- Keep IllustrationS useful as a standalone illustration application.
+- Develop a shared document format and compatibility features that allow IllustrationS and LizStudio to exchange supported work.
 
-Apidox:
+These are project goals. They should not be read as a claim that every planned feature or compatibility workflow is already implemented.
 
-https://api.kde.org/legacy/krita/html/index.html
+## Current development status
 
-### Bugs and Wishes
+This repository currently starts from a snapshot of the Krita source code. IllustrationS-specific development is at an early stage, so the repository should be treated as a development project rather than a finished, stable Android app.
 
-https://bugs.kde.org/buglist.cgi?bug_status=UNCONFIRMED&bug_status=CONFIRMED&bug_status=ASSIGNED&bug_status=REOPENED&list_id=1315444&product=krita&query_format=advanced
+The presence of inherited Krita code does not mean that the final IllustrationS interface, Android experience, or LizStudio compatibility features are complete.
 
-### Discussion Forum
+## Building and development
 
-* https://krita-artists.org/
+The current source tree inherits Krita's CMake-based build system. Until the project has its own complete build and Android setup documentation, use the upstream Krita developer documentation as the reference for the inherited build process:
 
-### IRC channel
+- [Krita build instructions](https://docs.krita.org/en/untranslatable_pages/building_krita.html)
+- [Krita development documentation](https://docs.krita.org/en/untranslatable_pages.html)
+- [Repository coding notes](HACKING)
 
-Most of the developers hang out here. If you are interested in helping with the project this is a great place to start.
+Project-specific build steps may change as IllustrationS is adapted and should be documented here when they are established.
 
-libera.chat, #krita
+## Upstream project and licensing
 
-### Project Website
+IllustrationS is based on [Krita](https://krita.org/), whose upstream development takes place on [KDE Invent](https://invent.kde.org/graphics/krita).
 
-https://www.krita.org
+This repository contains code originating from Krita and retains its existing copyright and license notices. Check [COPYING](COPYING) and the SPDX/license header in each source file for the terms that apply. Preserve those notices when modifying or redistributing the code.
 
-### Nightly builds
+---
 
-#### Unstable
-
-* https://cdn.kde.org/ci-builds/graphics/krita/master/
-
-#### Stable
-
-* https://cdn.kde.org/ci-builds/graphics/krita/krita-5.2/
-
-#### Developers builds
-
-##### Linux build with debug symbols in Qt and Krita
-
-1) Go to Jobs section of Krita's CI: https://invent.kde.org/graphics/krita/-/jobs
-2) Search for the latest `linux-debug-weekly` job
-3) Enter the job and click on Artifacts->Browse
-4) Download the AppImage
-
-##### Linux build with ASAN in Qt and Krita
-
-1) Go to Jobs section of Krita's CI: https://invent.kde.org/graphics/krita/-/jobs
-2) Search for the latest `linux-asan-weekly` job
-3) Enter the job and click on Artifacts->Browse
-4) Download the AppImage
-5) Set up environment variable for ASAN:
-    ```bash
-        export ASAN_OPTIONS=new_delete_type_mismatch=0:detect_leaks=0
-    ```
-6) Run the AppImage in the modified environment
-
-##### Windows build with ASAN in Qt and Krita
-
-1) Go to Jobs section of Krita's CI: https://invent.kde.org/graphics/krita/-/jobs
-2) Search for the latest `windows-asan-weekly` job
-3) Enter the job and click on Artifacts->Browse
-4) Download the .zip file
-5) Open terminal
-6) Set up environment variable for ASAN:
-    ```
-        set ASAN_OPTIONS=new_delete_type_mismatch=0:detect_leaks=0
-    ```
-7) Change working directory to `c:\path\where\you\downloaded\krita-5.3.0-prealpha-git12345\bin`.
-   That is important, otherwise ASAN will not be able to locate llvm-symbolizer.exe and the
-   backtraces generated by ASAN will not contain proper symbols.
-    ```
-        cd c:\path\where\you\downloaded\krita-5.3.0-prealpha-git12345\bin
-    ```
-8) Run krita
-    ```
-        krita.com
-    ```
-
-### License
-
-Krita as a whole is licensed under the GNU Public License, Version 3. Individual files may have a different, but compatible license.
-
-### AI Moratorium
-
-Since the Krita developer community cannot currently find consensus on whether the use of AI tools to assist development is acceptable or not, we have decided to put a moratorium on the use of these tools until October 2027. 
-
-The reason for pushing this off to October are:
-
-1) if we'd allow the use of AI in development right now, the backlash from our users and supporters will be furious.
-2) KDE as a whole does not have a policy in place, and if our policy would conflict with KDE's we'd potentially have to revert contributions made with AI
-3) The development of AI itself might change for the better or the worse in the next period. Microsoft is already backtracking from their CoPilot brand. Acceptance of AI can change for better or worse. The environmental impact of AI could lessen.
-
-Until we make a decision, the use of AI when working on Krita is not allowed.
+IllustrationS is an independent drawing app with a Krita foundation and a compatibility relationship with LizStudio—not a mode, plugin, or required companion for LizStudio.
