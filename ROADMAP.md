@@ -99,19 +99,17 @@ The target rendering language combines bold, clean shapes with selected soft tra
 - Add diagnostics for device ABI, renderer, driver, GLES version, native heap, graphics memory and total PSS.
 - Validate the Android memory-trim callback and existing tile-swapper path with a real APK.
 
-### B1. Phone-first interface
+### B1. Adaptive phone-first interface
 
-**Planned; high priority.** See [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md) for the detailed layout and interaction specification based on the supplied ibisPaint references.
+**Planned; high priority.** See [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md) for the two-mode specification.
 
-- Use a canvas-first workspace: compact top app bar, icon-first left tool rail, central canvas, context-sensitive bottom quick-action bar, and right-side layer drawer.
-- On compact portrait phones, make the layer panel an overlay rather than permanently consuming canvas width. Permit docked panels when a larger landscape/tablet window has room.
-- Provide floating or sheet-based color wheel, brush controls and preset browser instead of permanent desktop-style dockers.
-- Group secondary tools so common tools remain immediately available without showing the entire desktop toolbox.
+- Treat upright **Portrait mode** as the default on narrow phone windows: compact top document bar, central canvas, two-row bottom tool dock, and full-width contextual sheets for layers, color and presets.
+- Retain the existing ibis-inspired **Landscape mode** composition: left vertical tool rail, central canvas, right-side layer panel and bottom quick-action bar.
+- Do not force landscape sidebars into a narrow portrait window or permanently reserve a right-side layer panel in upright mode.
+- Add Auto / Portrait / Landscape workspace preference. Auto should use actual available window dimensions and insets, not physical device orientation alone.
+- Preserve active tool, brush, color, selected layer, zoom and canvas center when the window rotates or resizes.
 - Correct Android screen support declarations for ordinary phone-sized screens.
-- Use actual Android window size, density and insets to adapt portrait, landscape, tablet and resizable windows.
-- Make brush, color, layer and undo controls reachable with one hand where practical.
-- Increase touch target sizes without wasting the available canvas area.
-- Preserve stylus pressure/tilt and distinguish stylus drawing from finger navigation.
+- Use adaptive layouts for portrait, landscape, tablet, split-screen and resizable windows.
 - Keep Krita's existing tools, document model and painting engine; this is a presentation/layout adaptation, not a drawing-engine rewrite.
 
 ### B2. Canvas interaction
@@ -183,18 +181,16 @@ This is the concrete Android execution plan for the initial low-end phone target
 
 ### Phase 2 - Make the application usable on phones
 
-**Goal: implement the canvas-first phone workspace specified in [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md), instead of shrinking the desktop layout. This is the first major user-facing milestone.**
+**Goal: implement two responsive workspaces described in [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md), with upright Portrait mode as the default for a narrow phone and the previously planned side-rail composition retained as Landscape mode.**
 
-- Build a compact top app bar with document navigation, title, undo/redo and overflow actions.
-- Build an icon-first left tool rail with grouped secondary tools and clear active states.
-- Keep the central canvas dominant.
-- Add a context-sensitive bottom quick-action bar for the active tool, brush settings, foreground color and layer access.
-- Implement a right-side overlay layer drawer for compact portrait windows; allow docked panels when a larger window has room.
-- Implement contextual color-wheel, brush-settings and preset-browser sheets/popovers.
-- Enable normal-sized Android screen support and adapt to actual Android window size, density and insets.
-- Support portrait and landscape layouts, stylus drawing, finger navigation, pinch zoom, two-finger pan and discoverable alternatives to gestures.
-- Keep touch targets comfortable without permanently consuming canvas width.
-- Preserve Krita's painting engine and document behavior; change the interface presentation, not the rendering architecture.
+- Build a compact top document bar with navigation, document state, undo/redo and overflow actions.
+- Implement **Portrait mode first**: central canvas, two-row bottom tool dock, context-sensitive tool options and full-width sheets for layers, color and brush presets.
+- In Portrait mode, keep the canvas free of permanent left/right rails. Do not squeeze the right-side layer panel into the narrow display.
+- Retain **Landscape mode**: left vertical tool rail, wide central canvas, right-side layer panel (docked only when width permits) and bottom quick-action bar.
+- Add Auto / Portrait / Landscape workspace preference, selected automatically from actual available window size and insets. A narrow upright window should use Portrait mode.
+- Preserve active tool, brush preset, color, selected layer, zoom and canvas center when rotating or resizing.
+- Enable normal-sized Android screen support and validate touch targets, panel transitions, stylus and finger navigation.
+- Preserve Krita's painting engine and document behavior; change interface presentation, not rendering architecture.
 
 The target device reports a 720 × 1650 display at 268 dpi, approximately 430 × 985 dp if that density is used by Android. Confirm the actual window size and density at runtime before locking layout breakpoints.
 
