@@ -23,9 +23,11 @@ Relevant official documentation:
 - [ibisPaint Bézier Curve drawing tool](https://ibispaint.com/lecture/index.jsp?no=108)
 - [ibisPaint Settings window details](https://ibispaint.com/lecture/index.jsp?no=81)
 
-The official Reference Window tutorial documents moving, resizing and quick color sampling, but does not describe a per-image opacity slider in that specific workflow. IllustrationS should provide that as an explicit extension.
+The official Reference Window tutorial documents moving, resizing, switching reference images, Reference/Canvas modes and holding on the window to invoke Quick Eyedropper. The tutorial describes that eyedropper as acquiring a color from the canvas; it does not clearly specify every coordinate/sampling detail for both window modes. IllustrationS should make the sampling target explicit rather than silently guessing.
 
-The wider ibisPaint interface research also informs the IllustrationS layout: a compact main toolbar, a distinct Tool Selector, a Properties surface, a Color surface, quick size/opacity controls, and a View menu for reference-window/grid visibility. Stabilizer settings can be shared across brushes or overridden for the current brush; it supports real-time and after-stroke correction. The Bézier Curve tool is a drawing-tool mode, not a brush engine.
+The official ibisPaint reference-window help does not describe a per-image opacity slider in that specific window workflow. IllustrationS should provide Image Opacity as an explicit extension, reusing Krita's existing per-reference opacity.
+
+The wider ibisPaint interface research also informs IllustrationS: a distinct Brush/Eraser toggle, Tool Selector, Properties, Color, Fullscreen, Undo, Redo, Layer and Back buttons on the Main Toolbar; View, Selection Area, Stabilizer, Shape, Ruler and Material shortcuts in the upper utility row; and separate brush settings with quick size/opacity sliders. Its Stabilizer has shared or current-brush settings and Real Time/After modes. Those labels do not match Krita's native smoothing modes and must not be presented as native Krita options. The Bézier Curve tool is a drawing-tool mode, not a brush engine.
 
 ### Existing Krita reference-image infrastructure in this repository
 
@@ -113,24 +115,27 @@ The floating board should have a small title bar and contextual controls.
 
 The UI should label the two opacity concepts clearly: "Image Opacity" affects the displayed reference pixels; "Window Opacity" affects only the board panel background.
 
-## 4. Quick Eyedropper for references
+## 4. Quick Eyedropper and reference sampling
 
-Support a Quick Eyedropper interaction like the ibisPaint reference-window workflow:
+ibisPaint documents a long-press on the Reference Window that activates Quick Eyedropper with a magnifier and acquires a color from the canvas. Its separate Eyedropper documentation also explains sampling the composited Canvas versus Current Layer. The help does not fully spell out the coordinate mapping when the floating window is in Reference Mode, so IllustrationS should define and test explicit sampling targets rather than assume the same behavior in every mode.
 
-1. Press and hold on a pixel within the reference image.
-2. Show a loupe/magnifier around the touched point.
-3. Display the sampled color preview.
-4. Release to assign it to the foreground color; cancel by moving off the window or using a clear cancel gesture/button.
-5. Add the chosen color to recent colors.
+### IllustrationS sampling modes
 
-Provide two explicit sampling modes:
+1. **Reference Pixel (Reference Mode):** long-press the displayed reference image to sample the original image pixel at that position. This is the direct image-color-picking feature requested for IllustrationS. It uses the current reference image's pixel mapping and the existing KisReferenceImage::getPixel() API.
+2. **Canvas Pixel (Canvas Overview):** map the touched point inside the miniature canvas to the corresponding document coordinate, then sample the composited canvas color at that position. This follows the documented purpose of ibisPaint's Canvas Mode Quick Eyedropper.
+3. **Displayed Overlay Pixel (optional advanced mode):** sample the visible result after the reference opacity and overlay presentation are applied. This is useful when matching the blended appearance, but it is an IllustrationS extension and should not replace source-pixel sampling.
 
-- **Source Pixel:** samples the original reference image color, independent of the image's visual opacity and panel background. This is the default for accurate color matching.
-- **Displayed Pixel:** samples the reference after its opacity and display adjustments. This is useful when matching the appearance of a semi-transparent overlay.
+### Interaction
 
-Do not sample the document beneath the reference by accident. The current tool/gesture context must make it obvious that the sample is coming from the reference image.
+1. Press and hold on the image/overview inside the Reference Board.
+2. Show a loupe around the sampled point and a foreground-color preview.
+3. Label the target clearly: Reference Pixel or Canvas Pixel.
+4. Release to assign the color to the foreground color and add it to recent colors.
+5. Cancel with a second-finger tap or a clear on-screen cancel affordance; do not require the user to change the active drawing tool.
 
-Krita's existing `KisReferenceImage::getPixel()` provides a source-level starting point for sampling an image pixel. The mobile UI still needs to connect this to the foreground color system and add the touch loupe.
+Do not accidentally sample the document underneath a Reference Mode image or the source image when Canvas Overview is active. The current mode and sampled target must be apparent.
+
+Krita's existing KisReferenceImage::getPixel() provides a source-level starting point for sampling image pixels. The mobile UI still needs to connect this to the foreground color system and add the touch loupe. Sampling the composited canvas in Canvas Overview should reuse Krita's existing canvas color-sampling action/path, not paint-device reads added directly to the UI.
 
 ## 5. Canvas Mode / artwork overview
 
@@ -209,14 +214,16 @@ Reuse the existing choices:
 - They can move, resize, collapse, hide and restore it.
 - They can import several references and switch between them.
 - They can change each reference image's opacity and saturation.
-- They can long-press a reference to sample its source pixel with a loupe.
-- They can choose whether to sample original or displayed color.
+- In Reference Mode, they can long-press a reference to sample its original source pixel with a loupe.
+- In Canvas Overview, they can long-press the mini canvas to sample the corresponding composited canvas color.
+- An optional displayed-overlay sampling mode is clearly identified as an IllustrationS extension.
 - They can show the full-canvas overview and use it to navigate.
 - They can place a reference over the document, lower its opacity, and trace/compare without painting into the reference.
 - They can lock the overlay so drawing strokes pass through to the canvas.
 - They can save/reopen with embedded references or relink external references.
 - Normal artwork export does not unexpectedly include reference material.
 - The same references and current selection survive switching Portrait/Landscape workspaces.
+- The board's reference sampling target changes explicitly with Reference Mode versus Canvas Overview.
 
 ## 11. Reference links
 
