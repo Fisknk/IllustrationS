@@ -51,6 +51,7 @@ Krita's Android toolchain and packaging scripts.
 - [IllustrationS Android build instructions](README.android.md)
 - [Project roadmap](ROADMAP.md)
 - [Style tool guide and brush naming map](STYLE_TOOL_GUIDE.md)
+- [Android phone interface design](ANDROID_UI_DESIGN.md)
 - [Krita build instructions](https://docs.krita.org/en/untranslatable_pages/building_krita.html)
 - [Krita development documentation](https://docs.krita.org/en/untranslatable_pages.html)
 - [Repository coding notes](HACKING)
