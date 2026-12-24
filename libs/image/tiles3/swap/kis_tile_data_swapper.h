@@ -28,6 +28,10 @@ public:
     void terminateSwapper();
     void checkFreeMemory();
 
+    // Queue a low-memory trim on the swapper thread. Severe requests use a
+    // lower target, but never discard tile data.
+    void requestMemoryTrim(bool severe);
+
     void testingRereadConfig();
 
 private:
