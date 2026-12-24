@@ -11,49 +11,93 @@ The reference screenshots suggest two separate ideas:
 
 These must not be confused. Tapping the brush-shaped Tool Menu opens the general tool picker. Tapping a tool activates it. Pressing and holding a tool opens that tool's settings. The small quick-options strip exposes only a few commonly used settings without opening the full settings panel.
 
-## 1. Design rule: show the tool, then its relevant controls
+## 1. Interface model: mirror the useful ibisPaint structure, keep Krita capabilities
 
-Do not copy Krita's desktop toolbox or docker layout literally. Preserve the capabilities, but change how people reach them.
+The official ibisPaint interface has two distinct control regions. IllustrationS should preserve that separation.
 
-- **Primary:** common tools and actions that should be one tap away.
-- **Quick options:** a short, horizontally scrollable row that changes with the active tool.
-- **Full tool settings:** opened by pressing and holding the tool, or by an explicit settings button.
-- **Advanced features:** organized into named sections inside a full settings sheet, a Layers/Color/Canvas/Animation panel, or the More menu.
-- **Search:** a global “Search tools and actions” entry should find every exposed command, panel, filter and setting by both its familiar Krita name and its plain-language IllustrationS name.
+### Main toolbar (Portrait mode, bottom edge)
 
-Do not remove a Krita feature merely because it does not fit on the phone's main screen. Hide complexity behind a clear category, not behind an obscure desktop menu.
+The official ibisPaint Main Toolbar documents these separate controls: Brush/Eraser toggle, Tool Selector, Properties, Color, Fullscreen View, Undo, Redo, Layer and Back. Their roles are:
 
-## 2. The small contextual options strip from the reference
+| Main-toolbar action | IllustrationS behavior |
+|---|---|
+| Brush/Eraser Toggle | Switch between the current Brush and Eraser configurations without losing the selected brush preset. |
+| Tool Selector | Show the active tool icon; tap to open the general Tool Picker. |
+| Properties | Show quick properties for the active tool. For Brush/Eraser, expose quick Size and Opacity sliders and a route to full settings. |
+| Color | Open the Color selector, recent colors and palettes. |
+| Canvas Only / Fullscreen | Toggle a distraction-reduced canvas while retaining a visible way to restore controls. |
+| Undo / Redo | Invoke Krita's current document undo/redo actions. |
+| Layers | Open the Portrait Layers sheet. |
+| Back / Document | Return to document navigation or close the current document through a save/discard flow. |
 
-Add a compact row immediately below the top document bar, at the top edge of the canvas workspace. It should look like a small icon-and-value toolbar, not another permanent docker.
+The toolbar may scroll horizontally on narrow screens. Keep touch targets comfortable; move lower-frequency actions to a labelled More menu rather than squeezing the icons smaller.
 
-- Content changes when the active tool changes.
-- Show roughly four to six high-frequency controls, with horizontal scrolling if needed.
-- Simple actions can be toggles; settings with multiple values open a small anchored popover.
-- A final **More options** button opens the full settings for the active tool.
-- Each icon needs a tooltip/accessibility name and an active/disabled state.
-- Users can pin a small number of favorite options, but the default set should be sensible.
-- The strip can collapse to a small handle to maximize canvas space.
+### Tool Selector and per-tool settings
 
-Examples:
+Keep three distinct actions:
 
-| Active tool | Quick options to expose | Full settings still available |
+- **Tap Tool Selector:** open the general Tool Picker.
+- **Tap a tool entry:** activate that tool.
+- **Press and hold a tool entry:** open that specific tool's settings.
+
+The long-press must act on the tool being held, not on whichever tool was previously active. Provide an explicit Settings affordance as an alternative so long-press is not the only way to discover the option.
+
+Brush preset selection belongs inside **Brush Properties / Brush Settings**. It is not the general Tool Picker. The current-tool button may show a brush icon while Brush is active, but tapping it still opens the general Tool Picker.
+
+### Upper utility strip (Portrait mode, below the document bar)
+
+The official ibisPaint upper-right row contains View, Selection Area, Stabilizer, Shape, Ruler and Material actions. IllustrationS should map those concepts as follows:
+
+| ibisPaint control | IllustrationS destination |
+|---|---|
+| View | Canvas / View menu: Reference Board, Canvas Overview, grid, guides, pixel grid, zoom interpolation, canvas-only view |
+| Selection Area | Current-selection operations: replace/add/subtract/intersect, invert, feather, grow/shrink and deselect |
+| Stabilizer | Active Brush smoothing quick control and detailed stabilization settings |
+| Shape | Shape & Path tools: Line, Rectangle, Ellipse, Polygon, Polyline and Bézier Curve |
+| Ruler | Canvas Aids: Krita assistants, rulers/guides, grid, snapping and symmetry |
+| Material | Local Resources: patterns, gradients, textures, presets and resource manager |
+
+The Material action should browse resources already available in IllustrationS. It must not imply an online asset marketplace or ibisPaint's online Material collection exists in this project.
+
+This strip is a row of shortcuts, not a second Tool Picker or permanent docker. Each item opens a compact popover/panel; advanced controls stay in their full settings area.
+
+### Properties and contextual options
+
+The Properties button is not the Tool Picker. It displays quick options for the current tool. Examples:
+
+| Active tool | Quick Properties | Full settings |
 |---|---|---|
-| Freehand Brush | Smoothing mode, assistant snap, symmetry/mirror, brush size or opacity shortcut | All stabilizer parameters, sensors, brush tip, texture, blending, dynamics and pressure curves |
-| Eraser | Eraser mode, size, opacity, smoothing | Eraser-specific preset and dynamics |
-| Line / Shape | Stroke, fill, aspect/angle constraint, snapping | Per-shape geometry and rendering options |
-| Bézier Curve | Auto-smooth nodes, angle snap, fill/stroke | Node behavior, angle delta and path options |
-| Freehand Path | Stroke/fill, simplify or close path where supported | Path-specific options |
-| Selection | Replace/add/subtract/intersect, feather shortcut, invert/deselect | Grow/shrink, border, feather, smooth, selection mask settings |
-| Transform | Move/scale/rotate shortcut, interpolation | Free Transform, Perspective, Warp, Cage and Liquify |
-| Fill / Enclose & Fill | Reference source, threshold, contiguous/expanded fill | Gap closing, grow/shrink, feather, anti-aliasing and other fill parameters |
-| Gradient | Gradient preset, foreground/background, shape/type | Gradient geometry, repeat, reverse, opacity and color stops |
-| Assistant Tool | Assistant type, show/hide, snapping state | Assistant-specific points, guides, line density and snapping strength |
-| Color Sampler | Sample current layer / all visible, foreground/background target | Radius/averaging and color-space sampling settings |
-| Text / Vector | Font or active shape summary, fill/stroke | Text properties, SVG/vector shape options and path editing |
-| Crop | Apply/cancel, constrain ratio | Crop dimensions, aspect ratio and crop behavior |
+| Freehand Brush | Smoothing mode, assistant snap, brush size/opacity shortcut | Brush preset, all smoothing parameters, sensors, tip, texture, blending and engine controls |
+| Eraser | Size, opacity, smoothing | Eraser preset and dynamics |
+| Line / Shape | Stroke, fill, aspect/angle constraint, snapping | Shape geometry, line/fill rendering, antialiasing |
+| Bézier Curve | Fill/stroke and curve/node shortcuts | Node behavior, handles, angle delta and path options |
+| Freehand Path | Stroke/fill and simplify/close actions where supported | Path-specific settings |
+| Selection | Replace/add/subtract/intersect and quick feather/invert | Grow/shrink, border, feather, smooth and selection-mask settings |
+| Transform | Move/scale/rotate shortcuts and interpolation | Free Transform, Perspective, Warp, Cage, Mesh and Liquify (where built) |
+| Fill / Enclose & Fill | Reference source, threshold, contiguous/expanded fill | Gap closing, grow/shrink, feather, antialiasing and other fill parameters |
+| Gradient | Gradient preset, foreground/background and gradient type | Geometry, repeat, reverse, opacity and color stops |
+| Assistant | Assistant type, visibility, snapping state | Assistant points, guides, snapping strength and assistant-specific settings |
+| Color Sampler | Current layer / all visible source and foreground/background target | Radius/averaging and color-space sampling |
+| Text / Vector | Font or selected-shape summary, fill/stroke | Text properties, SVG/vector shape options and path editing |
+| Crop | Apply/cancel and constrain ratio | Crop dimensions, aspect ratio and crop behavior |
 
-The exact controls shown must come from the active tool's available settings. Never show unrelated brush controls while the Fill, Selection, Text or Transform tool is active.
+Only show properties that exist for the active tool. Tool settings are surfaced from Krita's existing per-tool option widgets/action system; IllustrationS should not invent a second set of brush or document parameters.
+
+## 2. Global navigation and feature discovery
+
+- **Tool Picker:** every source-backed tool, grouped by task; secondary tools are searchable.
+- **Properties:** quick settings for the active tool; full settings are also reached by long-press on its Tool Picker entry.
+- **Brush Presets:** a separate browser inside Brush Properties, with categories, favorites, recent brushes, search, thumbnails and stroke previews.
+- **Color:** color wheel/selector, numeric fields, recent colors, palettes and mixer.
+- **Layers:** layer stack, layer types, masks and selected-layer properties.
+- **Canvas Aids:** rulers, guides, grid, assistants, snapping, symmetry and mirror axes.
+- **Reference Board:** floating references and Canvas Overview, separate from document paint layers.
+- **Effects:** filters, adjustments, generators and patterns.
+- **Animation:** timeline, onion skin, animation curves, audio-reference controls and storyboard where supported.
+- **Studio / More:** panels, image operations, resource management, diagnostics and optional extensions.
+- **Global Search:** search tools, actions, panels, filters, generators and settings by Krita name or plain-language IllustrationS description.
+
+Keep the main workspace sparse. Do not remove a feature just because it does not fit on a phone toolbar; put it in a clearly named destination.
 
 ## 3. Tool Menu: complete tool inventory and grouping
 
@@ -164,29 +208,55 @@ Keep the full inherited settings available. Use progressive disclosure, not a re
 
 ## 5. Stabilization and stroke behavior
 
-Krita's Freehand Brush Tool has more than a simple on/off stabilizer. The quick-options strip should expose the smoothing mode; holding the tool or tapping More opens the detailed controls.
+The actual Krita Freehand Brush options in this source use five smoothing modes. These are the names the IllustrationS UI should expose; do not copy ibisPaint's separate Real Time / After labels as if they were Krita modes.
 
-| Mode / setting | Plain-language UI |
-|---|---|
-| No Smoothing | Off — direct input, lowest added latency |
-| Basic Smoothing | Basic — light correction |
-| Weighted Smoothing | Weighted — smooths input with configurable behavior |
-| Stabilizer | Stabilizer — follows behind the cursor and averages input |
-| Sample Count at Max Speed | Smooth at fast strokes |
-| Sample Count at Min Speed | Smooth at slow strokes |
-| Delay | Corner control / dead-zone amount |
-| Finish Line | Finish the stroke at its intended endpoint |
-| Stabilize Sensors | Smooth pressure, speed, tilt and other supported sensor input |
-| Pixel | Pixel-perfect smoothing for single-pixel strokes |
-| Assistants | Snap brush strokes to active assistants |
-| Snap Strength | Assistant snapping amount |
-| Snap Single | Prefer one assistant at a time to avoid conflicting snaps |
+### Smoothing modes
+
+| Krita mode | IllustrationS label | Meaning |
+|---|---|---|
+| No Smoothing | Off | Direct input; lowest added correction/latency |
+| Basic Smoothing | Basic | Light correction for small input irregularities |
+| Weighted Smoothing | Weighted | Speed-sensitive smoothing with adjustable distance behavior |
+| Stabilizer | Stabilizer | Averages input and can make the stroke trail behind the cursor |
+| Pixel Perfect | Pixel | Pixel-art oriented correction |
+
+### Actual settings in the current source
+
+**Weighted smoothing**
+- Distance at Max Speed — smoothing distance for fast strokes.
+- Distance at Min Speed — smoothing distance for slow strokes.
+- Keep Aspect Ratio — available for the weighted distance relationship.
+- Tail Aggressiveness — controls the weighted smoothing response.
+- Smooth Pressure — applies smoothing to pressure input too.
+- Use Scalable Distance — scales smoothing distance with zoom.
+
+**Stabilizer**
+- Sample Count — strength/amount of input averaging.
+- Delay — optional radius in which the brush is held back.
+- Finish Line — whether the stroke is extended to the intended endpoint after release.
+- Stabilize Sensors — smooth supported pen sensors such as pressure and other input data.
+
+**Assistant snapping**
+- Snap to Assistants.
+- Magnetism / snap strength.
+- Snap to Single Line — avoid competing assistant lines.
+- Snap Eraser — separately allow or disable snapping while erasing.
+
+The source also has action names for switching directly between No Smoothing, Basic, Weighted, Stabilizer and Pixel Perfect. The quick Stabilizer button can cycle or open a compact mode chooser; a small settings arrow opens these mode-specific details.
+
+### Mapping ibisPaint stabilizer behavior accurately
+
+ibisPaint documents a different stabilizer model: Real Time or After correction, constant and fast-stroke correction, and shared or per-brush settings. IllustrationS should not pretend those names map one-to-one to Krita's source implementation. Use Krita's five real modes and their real parameters. A future IllustrationS-only after-stroke correction mode would be a new feature and must be designed/benchmarked separately.
 
 Recommended interaction:
-- Tap the quick smoothing icon to cycle Off → Basic → Weighted → Stabilizer.
-- Tap-and-hold the icon or open its small arrow to choose a mode directly.
-- Open detailed settings for speed sample counts, delay, finish line and sensor stabilization.
-- Keep a clear low-latency option. Never force a heavy stabilizer on every brush.
+- Tap the Stabilizer shortcut to open the mode chooser or cycle through Krita's existing smoothing modes.
+- Long-press the Brush tool or open Brush Properties for the full settings.
+- Keep Off readily accessible for low-latency detail work.
+- Do not force strong smoothing across every brush.
+
+Relevant source:
+- `plugins/tools/basictools/kis_tool_brush.cc`
+- `plugins/tools/basictools/kis_tool_brush.h`
 
 ## 6. Rulers, grids, guides, assistants and curves
 
@@ -207,7 +277,7 @@ These are view overlays and alignment aids, not the same thing as the assistant 
 - Show/hide painting assistants.
 - Show/hide reference images.
 
-Surface the most common toggles in the contextual options strip when relevant. Put units, subdivisions and detailed grid configuration in Canvas Aids.
+Surface the most common actions in the upper View/Ruler utility strip and in tool Properties when relevant. Put units, subdivisions and detailed grid configuration in Canvas Aids.
 
 ### B. Painting Assistants
 
@@ -216,15 +286,17 @@ The Assistant Tool creates and edits geometry on the canvas; Freehand Brush can 
 - Ellipse.
 - Concentric Ellipse.
 - Perspective Ellipse.
-- Perspective Grid.
+- Perspective (the current source uses a Perspective Assistant; its options include perspective/vertical-ruler behavior).
 - Ruler.
 - Infinite Ruler.
 - Parallel Ruler.
-- Spline.
+- Spline (cubic Bézier guide).
 - Vanishing Point.
-- Fish Eye Point.
-- Two Point Perspective.
+- Fisheye Point.
+- Two Point.
 - Curvilinear Perspective.
+
+Do not list Perspective Grid as a separate assistant type unless a distinct implementation is added; the current Assistant source list has Perspective Assistant, not a separate Perspective Grid assistant class.
 
 For assistants, expose: add assistant, select assistant type, show/hide, lock, delete, snapping toggle, snap strength, and Snap Single. Assistant-specific settings such as grid density, vertical ruler and vanishing-point helper lines belong in the assistant settings sheet.
 
@@ -475,19 +547,32 @@ Place these under **More > Image Operations**, **More > Resources**, **More > Au
 
 ## 15. Practical phone navigation map
 
-Keep the main Portrait workspace intentionally small:
+### Portrait (upright) mode
 
-- **Top bar:** document name, undo, redo, document menu.
-- **Contextual options strip:** four to six settings for the active tool, plus More.
-- **Canvas:** drawing and overlay guides.
-- **Bottom Tool Menu button:** tap opens tool picker; tap a tool selects it; press and hold a tool opens its settings.
-- **Bottom quick actions:** color, layers, presets or view actions as configured. Tool Menu is not the color picker or brush preset browser.
-- **Tool settings sheet:** sections for the held tool; Brush settings include presets and full brush editor.
-- **Canvas Aids sheet:** rulers, guides, grid, assistants, snapping, symmetry and mirror axes.
-- **Studio / More sheet:** filters, generators, channels, animation, document utilities, panels and advanced settings.
-- **Global search:** finds tools, options, panels, filters and commands by name or plain-language description.
+- **Top document bar:** Back/document navigation, document name and state, document menu.
+- **Upper utility strip:** View, Selection Area, Stabilizer, Shape, Ruler/Canvas Aids, Material/Resources.
+- **Canvas:** dominant drawing area; references and assistants appear as separate overlays.
+- **Bottom Main Toolbar:** Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers, Back/Document.
+- **Tool Picker:** tap a tool to activate it; press and hold a tool to open that tool's settings.
+- **Properties:** quick controls for the active tool; Brush/Eraser expose quick Size and Opacity sliders.
+- **Brush Preset Browser:** opened from Brush Properties, not from the Tool Picker.
+- **Layers sheet:** layer stack, masks, blend mode, opacity and operations.
+- **Reference Board:** movable/resizable floating image window and Canvas Overview; independent Canvas Overlay controls.
+- **Studio / More:** filters, generators, channels, animation, document utilities, panels, resource management and advanced settings.
+- **Global Search:** finds tools, options, panels, filters and commands.
 
-The Landscape mode keeps the left tool rail + wide canvas + right layer panel + bottom quick-action layout already specified in ANDROID_UI_DESIGN.md. The same tool inventory and contextual options apply in both orientations; only the placement changes.
+### Landscape mode
+
+Retain the side-rail composition already specified in [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md): left vertical tool rail, wide canvas, right-side Layers panel and bottom quick-action bar. Keep the same Tool Picker / Properties / Color / Reference Board semantics, changing only where the controls appear.
+
+### ibisPaint features without a direct Krita counterpart
+
+Do not promise one-to-one behavior where the current source does not provide it:
+
+- ibisPaint's Smart Shape recognition (hold a freehand stroke and convert it into a detected clean shape) is not confirmed as a current Krita tool. IllustrationS can offer native Shape tools and Bézier/path tools; automatic shape recognition would be a separate future feature.
+- ibisPaint's online Material collection is not part of Krita's local resource system. IllustrationS can browse installed patterns, gradients, textures, presets and assets; an online marketplace would require a separate product/service decision.
+- ibisPaint's ruler types such as radial, kaleidoscope and array rulers do not all map directly to Krita assistants. Use native assistants, grid, guides, symmetry/multibrush and filters where appropriate; mark any missing rulers as future IllustrationS features, not existing capabilities.
+- ibisPaint's Brush/Eraser quick toggle, Quick Eyedropper and canvas/view utilities are interaction patterns to adapt, not evidence that the underlying Krita tools behave identically.
 
 ## 16. Source inventory and compatibility notes
 
