@@ -1,0 +1,312 @@
+# IllustrationS Android Implementation Readiness
+
+**Status: pre-implementation plan — no application code changes are part of this document.**
+
+This document is the handoff from research/design into implementation. It records the decisions that should be treated as the starting contract, the existing Krita systems to reuse, the known Android constraints, the implementation order, and the acceptance checks. It is intended to prevent the first coding pass from becoming an improvised collection of toolbar changes.
+
+## 1. Project objective
+
+Build a phone-friendly IllustrationS experience on top of the existing Krita painting application and document engine. The goal is not to recreate Krita's desktop shell at a smaller scale, and not to replace the painting engine.
+
+The first phone target is the user's device:
+
+- CPU: Unisoc Tiger T7100, ARMv8-A.
+- Android ABI target: arm64-v8a (confirm the installed userspace ABI on-device).
+- RAM: 4 GB.
+- GPU: PowerVR Rogue GE8322.
+- Reported graphics API: OpenGL ES 3.2.
+- Display: 720 × 1650 pixels, 6.71 inches, reported 268 dpi.
+
+At 268 effective dpi, the display is approximately 430 × 985 dp. This is an estimate only; implementation must use Android/Qt runtime window dimensions, density and insets.
+
+## 2. Decisions considered settled
+
+### A. Two responsive workspaces
+
+**Portrait (upright phone) is the primary narrow-phone layout:**
+- Compact top document bar.
+- Compact upper utility strip.
+- Canvas as the dominant center area.
+- Bottom Main Toolbar with distinct Tool Selector, Properties, Color, Brush/Eraser Toggle, Canvas Only, Undo, Redo, Layers and Back/Document actions.
+- Contextual sheets for Layers, Color, Brush Settings and other tool properties.
+- No permanent left or right sidebar.
+
+**Landscape retains the original reference composition:**
+- Left vertical tool rail.
+- Wide central canvas.
+- Right-side Layers panel (docked only when sufficient width exists; otherwise an overlay).
+- Bottom quick-action bar.
+- Floating color, brush and Reference Board surfaces.
+
+**Auto / Portrait / Landscape** is a user-selectable workspace preference. Auto uses actual available window size and insets, not only device rotation. A narrow upright window uses Portrait mode. A sufficiently wide landscape window uses Landscape mode. Tablet/desktop continues to support Krita's existing dock/workspace behavior.
+
+Full layout specification: [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md).
+
+### B. Main Toolbar is not the Tool Picker
+
+The Portrait Main Toolbar follows ibisPaint's documented separation of controls:
+
+| Control | Exact responsibility |
+|---|---|
+| Brush/Eraser Toggle | Swap current Brush and Eraser configurations without losing the selected preset. |
+| Tool Selector | Tap to open the general Krita Tool Picker; its icon reflects the active tool. |
+| Properties | Quick controls for the active tool. For Brush/Eraser, expose Size and Opacity quick sliders and a route to full settings. |
+| Color | Color selector, recent colors and palettes. |
+| Canvas Only | Distraction-reduced canvas view with a visible way back. |
+| Undo / Redo | Existing document undo/redo actions. |
+| Layers | Portrait Layers sheet. |
+| Back / Document | Document navigation and a deliberate save/discard close flow. |
+
+The **upper utility strip** is separate: View, Selection Area, Stabilizer, Shape, Ruler/Canvas Aids and Material/Resources.
+
+Do not merge these controls into a single generic tool strip.
+
+### C. Tool Picker interaction
+
+- Tap Tool Selector to open the general Tool Picker.
+- Tap a tool entry to activate it and close the picker.
+- Press and hold a tool entry to open **that exact tool's** settings.
+- Provide a visible Settings affordance as an alternative to long-press.
+- Brush presets belong inside Brush Properties / Brush Settings, not in the general Tool Picker.
+- Long-press settings must not accidentally select the held tool or open settings for the previously active tool.
+- The tool picker must display only tools/actions available in the current build and current layer context.
+
+### D. Tool Properties and Stabilizer
+
+Properties shows quick controls for the current tool. It should reuse Krita's existing tool-option widgets/settings rather than introduce duplicate parameters.
+
+For the Freehand Brush, the current source provides these native smoothing modes:
+- No Smoothing.
+- Basic Smoothing.
+- Weighted Smoothing.
+- Stabilizer.
+- Pixel Perfect.
+
+It also has weighted distances at max/min speed, keep-aspect-ratio behavior, tail aggressiveness, smooth pressure, scalable distance, stabilizer sample count, delay radius, finish-line behavior, sensor stabilization and assistant snapping/magnetism options.
+
+Do not label Krita's options with ibisPaint's distinct Real Time / After names as if they were the same algorithm. Any new after-stroke smoothing mode would be a separate IllustrationS feature and needs its own design and performance validation.
+
+### E. Reference Board and Canvas Overlay
+
+Reuse the existing Krita Reference Images model. Do not invent a second reference-image object/storage format.
+
+Two separate experiences:
+1. **Floating Reference Board:** a screen-pinned movable/resizable window for Reference Mode and Canvas Overview. It can be hidden/collapsed without deleting references.
+2. **Canvas Overlay Reference:** a reference-image object placed over the artwork for tracing/comparison, with opacity and interaction lock. Document-pinned and screen-pinned behavior must be treated as separate positioning modes.
+
+Per-reference opacity and saturation already exist in the inherited reference-image tool. The floating window, Canvas Overview viewport, Quick Eyedropper loupe and overlay interaction lock are planned additions.
+
+Quick sampling must be explicit:
+- Reference Mode: Reference Pixel samples the source reference image.
+- Canvas Overview: Canvas Pixel maps the point to the document and samples the composited canvas.
+- Displayed Overlay Pixel may be offered as an optional IllustrationS extension.
+The ibisPaint help describes sampling a canvas color from its Reference Window but does not fully document all coordinate semantics in both modes; validate interaction behavior instead of assuming undocumented behavior.
+
+Full specification: [REFERENCE_BOARD_DESIGN.md](REFERENCE_BOARD_DESIGN.md).
+
+## 3. Feature coverage and availability contract
+
+Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) as the coverage checklist. It maps:
+- Painting, vector, selection, transform, fill, text, crop, assistant, reference-image and utility tools.
+- Brush engines and their settings.
+- Stabilization and pen sensors.
+- Rulers, guides, grids, assistants, Bézier curves, spline guides and symmetry.
+- Layer types, masks, blend modes and non-destructive effects.
+- Color selectors, palettes, channels, profiles and histograms.
+- Generators, patterns, filters and image operations.
+- Animation tools and panels.
+- Dockers and optional extensions.
+
+The main workspace should not show all these features at once. They should be organized into Tool Picker, Properties, Color, Layers, Canvas Aids, Reference Board, Effects, Animation, Document, Studio/More and Global Search.
+
+**Availability rules:**
+- The current checkout's CMake build graph is authoritative for what is compiled.
+- Optional features must be hidden when their dependency/build option is absent.
+- The current tool CMake list does not include every tool described by every version of the online manual. For example, Comic Panel Editing appears in the manual/icon assets but does not have a corresponding plugin in the current top-level tools CMake list.
+- MyPaint is conditional on LibMyPaint being found; SeExpr is conditional on KSeExpr being found.
+- Small Color Selector and LUT Docker are explicitly excluded from Android in the current docker CMake list.
+- Search/menus must not display dead entries merely because an icon or manual page exists.
+
+If a feature has no direct Krita equivalent, label it as a planned IllustrationS extension. Examples include ibisPaint's Smart Shape recognition and a searchable online material marketplace. Native Krita shape tools, Bézier paths, assistants and local resource browsers are not identical replacements.
+
+## 4. Existing source architecture to reuse
+
+### Main window and workspace
+
+- `libs/ui/KisMainWindow.cpp` owns the application main window and creates QDockWidgets through docker factories.
+- `KisMainWindow::createDockWidget()` creates, places, shows/hides and restores dock widgets using saved window-state settings.
+- Android-specific main-window code currently fixes the main window to the available screen geometry and listens for orientation changes. The app also disables animated docker movement on Android because those animations have been slow and have caused crashes in some circumstances.
+- Preserve the existing canvas/view and desktop docking system. Add an Android-specific workspace/presentation layer that changes how controls are hosted; do not replace the canvas.
+
+### Active tool and tool properties
+
+- `libs/ui/KisViewManager.h` exposes the active view's canvas resource provider, tool manager, action manager, input manager, selection manager, node manager, filter manager and image manager.
+- `KisMainWindow::newOptionWidgets()` receives the option widgets created by the active tool and forwards them to the existing Tool Options Docker / paint-op box.
+- `libs/ui/widgets/kis_tool_options_popup.cpp` currently sets a minimum width of 300 px on each active tool-option widget. This is a concrete phone-layout constraint: a responsive phone host must accommodate these widgets with scrolling/wrapping or a dedicated compact presentation. Do not create duplicate controls that write to a second settings model.
+- Existing actions are registered through the application action manager/XMLGUI. Prefer reusing those actions for Undo/Redo, view toggles, assistant visibility, reference visibility, snapping, save/export and other commands.
+
+### Reference images
+
+Existing implementation:
+- `plugins/tools/defaulttool/referenceimagestool/ToolReferenceImages.cpp`
+- `plugins/tools/defaulttool/referenceimagestool/ToolReferenceImagesWidget.cpp`
+- `plugins/tools/defaulttool/referenceimagestool/WdgToolOptions.ui`
+- `libs/ui/KisReferenceImage.cpp/.h`
+- `libs/ui/KisReferenceImagesDecoration.cpp`
+- `libs/ui/flake/KisReferenceImagesLayer.cpp/.h`
+
+Already present: import from file, paste, create from current layer/visible canvas, multiple references, reference collections, transforms, per-image opacity, saturation, keep-aspect-ratio, embedded-versus-linked storage and a source-pixel API.
+
+Planned on top: floating screen-pinned Reference Board, Canvas Overview viewport, explicit sampling modes/loupe, screen-pinned overlay support and input pass-through lock.
+
+### Brush and assistants
+
+- Freehand Brush smoothing: `plugins/tools/basictools/kis_tool_brush.cc/.h`.
+- Assistant types/build list: `plugins/assistants/Assistants/CMakeLists.txt`.
+- Top-level tools build list: `plugins/tools/CMakeLists.txt`.
+- Brush engines build list: `plugins/paintops/CMakeLists.txt`.
+- Filters and generators: `plugins/filters/CMakeLists.txt`, `plugins/generators/CMakeLists.txt`.
+- Dockers: `plugins/dockers/CMakeLists.txt`.
+- Extensions: `plugins/extensions/CMakeLists.txt`.
+
+## 5. Android-specific prerequisites and risks
+
+These are prerequisites to resolve before the first device build, not reasons to rewrite the painting engine.
+
+1. **Phone availability:** inspect the complete Android manifest for screen-support declarations and make sure normal-sized screens are eligible. The current source history/documentation notes that phone-sized screens were restricted. Confirm the final merged manifest, not just the source XML.
+2. **Build toolchain:** reconcile the NDK/Build Tools versions in README.android.md with the Gradle Android plugin/configuration and CI dependency build. Native dependency builds and Gradle packaging can legitimately have different pinned requirements; write one validated matrix rather than assuming one version applies to both.
+3. **Window sizing:** replace assumptions based only on orientation or physical pixels with runtime available window dimensions, density and insets. Preserve canvas center/zoom and active document state when switching workspaces.
+4. **Tool option width:** existing option widgets may enforce a 300 px minimum width. Verify how they behave in a ~430 dp portrait window and build a reusable scrollable/sheet host before adapting individual tools.
+5. **Gesture conflicts:** reserve different gesture areas/targets for Tool Selector long-press, Reference Board Quick Eyedropper long-press, canvas gestures and stylus drawing. Do not let a reference window steal stylus strokes.
+6. **Reference image memory:** reference images may be high resolution. Avoid extra full-size copies; use display-resolution previews while retaining the original pixels for source sampling as needed.
+7. **Pointer behavior:** test stylus and finger separately. Make finger navigation/drawing preference explicit and ensure tool menus do not intercept pen strokes.
+8. **Android optional features:** hide unavailable panels/actions when their build dependencies are excluded. Do not show a button which opens a desktop-only or unbuilt docker.
+9. **No Vulkan rewrite:** keep Krita's existing OpenGL ES path and its runtime capability detection. The GE8322 is the hardware test target; only measured GLES problems justify renderer work.
+
+## 6. Implementation sequence after approval
+
+### Phase 0 — Build and source readiness
+
+- Reconcile the native/Gradle Android toolchain matrix.
+- Verify merged manifest screen eligibility and ARM64 ABI.
+- Produce a clean reproducible debug APK.
+- Record actual device renderer, driver, GLES version, PSS, native heap and graphics memory.
+- Verify the existing reference-image, tool-option and brush settings paths in the Android build.
+
+### Phase 1 — Portrait workspace shell
+
+- Add Auto/Portrait/Landscape layout selection and a shared workspace state model.
+- Create Portrait top document bar, upper utility strip and bottom Main Toolbar.
+- Keep existing canvas widget and view manager.
+- Reuse active tool/action state; preserve the current document, zoom, canvas center and selected layer.
+- Retain the existing side rail/right Layers/bottom toolbar composition as Landscape mode.
+
+### Phase 2 — Tool Picker and Properties
+
+- Build grouped, searchable Tool Picker from actual compiled tools/actions.
+- Implement tap-to-select and long-press-to-open-that-tool's settings.
+- Add explicit Settings affordance.
+- Reuse existing tool option widgets; make the host work at phone width.
+- Implement Properties and Brush/Eraser toggle.
+- Add quick Size/Opacity and Brush Settings/Preset browser.
+
+### Phase 3 — Layers and Color
+
+- Adapt the existing Layers Docker model into a Portrait sheet and Landscape docker.
+- Preserve layer types, masks, visibility, ordering, opacity, blend modes and non-destructive operations.
+- Add the Color selector sheet/panel using current Krita color selectors, palettes and mixer components.
+
+### Phase 4 — Upper utilities and Canvas Aids
+
+- Map View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources shortcuts to the native Krita actions/tools/resources that actually exist.
+- Add Canvas Aids organization for guides, grid, assistants, snapping, symmetry and mirror.
+- Do not claim ibis-only Smart Shape or online material behavior exists; add separate roadmap items only if desired.
+
+### Phase 5 — Reference Board
+
+- First verify the existing Reference Images tool on Android.
+- Add movable/resizable/collapsible Reference Board with Reference and Canvas Overview modes.
+- Add per-image opacity/saturation using existing settings.
+- Add Reference Pixel and Canvas Pixel Quick Eyedropper paths with a loupe.
+- Add Canvas Overlay, placement mode and Interaction Lock.
+- Verify embedding, linking, relinking, saving/reopening and export exclusion.
+
+### Phase 6 — Feature coverage and phone validation
+
+- Expose remaining tools, filters, generators, animation, dockers and extensions through the agreed destinations.
+- Verify optional feature visibility from the actual build registry.
+- Test portrait, landscape, rotation, split screen, display scaling, system keyboard, stylus and finger input.
+- Run the small/medium/stress document matrix and reference-image memory tests on the 4 GB device.
+- Tune based on measured behavior, not guessed canvas-size limits.
+
+## 7. Acceptance checklist before calling the phone UI usable
+
+### Layout and navigation
+- A 720 × 1650 phone window uses Portrait mode by default.
+- The Main Toolbar and upper utility strip remain reachable at the actual logical density.
+- No permanent left/right sidebars appear in narrow Portrait mode.
+- Landscape retains the supplied side-rail/right-layer layout.
+- Auto/Portrait/Landscape override works and preserves view/document state.
+
+### Tool behavior
+- Tap Tool Selector opens the Tool Picker.
+- Tap an entry selects it.
+- Press-and-hold opens settings for that same entry.
+- The explicit Settings affordance works.
+- Brush presets are reached through Brush Properties, not Tool Picker.
+- Properties reflects the active tool; quick Size/Opacity is shown for Brush/Eraser.
+- Stabilizer choices and settings map to the actual Krita smoothing modes.
+
+### Reference Board
+- The board can move, resize, collapse, hide and restore.
+- Multiple references can be imported, selected and reordered.
+- Per-image opacity/saturation work.
+- Reference Pixel and Canvas Pixel sampling are distinct and correct.
+- Canvas Overlay can be moved/adjusted and locked while drawing passes through.
+- References save/reopen and remain separate from normal paint exports.
+
+### Existing Krita functionality
+- Layers/masks, color management, brush engines, selection, transform, fill, assistants, filters, generators and animation remain reachable when built.
+- No dead entries appear for unbuilt optional tools/panels.
+- Desktop/landscape workflows remain intact.
+
+### Device performance
+- GLES renderer is confirmed as the active path.
+- Brush latency, layer compositing, zoom/pan, undo/redo, saving and memory-pressure recovery are measured.
+- Normal drawing remains responsive with a Reference Board open.
+- No performance claims or maximum canvas limits are published before real-device testing.
+
+## 8. Explicit non-goals
+
+- No new drawing engine or separate Android paint backend.
+- No Vulkan renderer rewrite without measured evidence.
+- No copy of ibisPaint branding, proprietary icons, assets or online service.
+- No reimplementation of existing Krita tool/brush/document settings in parallel.
+- No renaming of original preset IDs or file formats just to make the UI friendlier.
+- No claim that planned UI exists until it is built and verified.
+
+## 9. Research references
+
+### Official ibisPaint documentation
+
+- [Main Toolbar and Tool Selection](https://ibispaint.com/lecture/index.jsp?no=4)
+- [Reference Window](https://ibispaint.com/lecture/index.jsp?lang=en&no=166)
+- [View Menu and Grid](https://ibispaint.com/lecture/index.jsp?no=168)
+- [Quick Eyedropper / Color Sampling](https://ibispaint.com/lecture/index.jsp?no=15)
+- [Stabilizer](https://ibispaint.com/lecture/index.jsp?no=50)
+- [Brush Parameters](https://ibispaint.com/lecture/index.jsp?no=118)
+- [Layer Window Details](https://ibispaint.com/lecture/index.jsp?no=156)
+- [Shape Tool and Smart Shape](https://ibispaint.com/lecture/index.jsp?no=214)
+- [Material Tool](https://ibispaint.com/lecture/index.jsp?no=42)
+
+### Official Krita documentation
+
+- [Krita Tools](https://docs.krita.org/en/reference_manual/tools.html)
+- [Freehand Brush Tool and smoothing](https://docs.krita.org/en/reference_manual/tools/freehand_brush.html)
+- [Assistant Tool](https://docs.krita.org/en/reference_manual/tools/assistant.html)
+- [Transform Tool](https://docs.krita.org/en/reference_manual/tools/transform.html)
+- [Selections](https://docs.krita.org/en/user_manual/selections.html)
+- [Layers Docker](https://docs.krita.org/en/reference_manual/dockers/layers.html)
+- [Reference Images Tool](https://docs.krita.org/en/reference_manual/tools/reference_images_tool.html)
+
+This readiness plan does not modify the application. It defines the work and validation that should precede and guide the first implementation pass.
