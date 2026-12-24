@@ -159,6 +159,8 @@ Keep the currently selected color visible on the invoking button. Do not leave a
 Open the preset browser as a tall, scrollable sheet or full-screen panel. A short popover is too cramped for meaningful preset discovery.
 
 - Search field at the top.
+- Source tabs: **Installed** (bundled/current resources), **My Presets** (user-created), and **Imported** (user-added resource files).
+- Do not include an Online tab unless IllustrationS later implements its own online resource service; ibisPaint's online catalog is not part of Krita's existing resource system.
 - Horizontal category chips for Flat Color & Linework, Soft Shading, Highlights & Details, Hatching & Screentones, and Texture & Accents.
 - Favorites and recently used access.
 - Preset thumbnails and stroke previews.
