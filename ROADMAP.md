@@ -162,6 +162,110 @@ The target rendering language combines bold, clean shapes with selected soft tra
 - Test pressure, undo/redo, transforms, filters, masks, save/reopen and crash recovery.
 - Maintain separate verified profiles for low-memory phones and more capable tablets.
 
+## Android phone target: detailed five-phase implementation plan
+
+This is the concrete Android execution plan for the initial low-end phone target. It expands Roadmap B into measurable stages. The order is intentional: establish a trustworthy build and diagnostics before changing rendering behavior, then make the interface usable, make memory adaptive, profile the renderer, and finally establish realistic document limits.
+
+### Phase 1 - Make the Android build and device diagnostics reliable
+
+**Goal: establish a reproducible ARM64 build and trustworthy baseline measurements before changing rendering behavior.**
+
+- Reconcile the Android build guide with the actual Gradle configuration and CI-pinned toolchain versions.
+- Keep `arm64-v8a` as the primary Android target.
+- Record the actual GPU vendor, renderer, driver version and OpenGL ES version from the running application.
+- Record total PSS, native heap and graphics-memory measurements. Keep the different memory categories separate rather than treating one number as total app memory.
+- Confirm that the application is using its OpenGL canvas and identify when or why it falls back to the slower software path.
+- Make device diagnostics easy to collect from a debug build and include the app/build revision in each report.
+
+### Phase 2 - Make the application usable on phones
+
+**Goal: reorganize the interface for a narrow touch-first screen instead of shrinking the desktop layout. This is the first major user-facing milestone.**
+
+- Enable normal-sized Android screen support.
+- Replace permanently visible desktop-style dockers with collapsible panels or contextual drawers.
+- Provide a compact tool selector and a bottom tool-options area.
+- Keep the canvas as the main workspace.
+- Adapt the layer panel for narrow screens.
+- Support portrait and landscape layouts.
+- Preserve stylus, finger and gesture interaction, with clear separation between drawing and canvas navigation.
+- Keep touch targets large enough to use comfortably without consuming excessive canvas area.
+
+The target device reports a 720 × 1650 display at 268 dpi, approximately 430 × 985 dp if that density is used by Android. Confirm the actual window size and density at runtime before locking layout breakpoints.
+
+### Phase 3 - Make memory usage adaptive
+
+**Goal: build on the existing tile store and disk-swapping system while preserving document and undo integrity.**
+
+- Reclaim UI-only caches when the canvas is hidden or the app is under pressure.
+- Investigate OpenGL texture-cache reclamation and context-loss recovery.
+- Reduce unnecessary duplicate image buffers.
+- Review thumbnail, preview and animation cache behavior.
+- Monitor tile swapping, temporary-file size and available storage.
+- Tune memory thresholds using actual device measurements rather than estimates alone.
+- Preserve undo history and document data when tiles are moved out of memory and later reloaded.
+- Verify that trim callbacks reduce total process pressure, not just the tile-store metric.
+
+### Phase 4 - Optimize the renderer for the PowerVR Rogue GE8322
+
+**Goal: optimize the existing OpenGL ES path before considering a new backend.**
+
+- Keep texture formats compatible with the GLES 3.0 baseline.
+- Detect optional texture, buffer and floating-point capabilities at runtime.
+- Avoid unnecessary full-canvas texture uploads.
+- Keep rendering focused on dirty tiles and changed regions.
+- Reduce excessive texture copies and unnecessary background rendering.
+- Profile brush previews, transparency, masks and layer compositing separately.
+- Record driver-specific failures and use safe fallbacks where required.
+
+A Vulkan renderer or a separate drawing backend is not justified before profiling demonstrates a bottleneck that the existing GLES path cannot reasonably solve.
+
+### Phase 5 - Benchmark and establish realistic limits
+
+**Goal: test increasingly demanding documents and establish measured, device-specific expectations.**
+
+Measure:
+
+- Painting responsiveness and brush-stroke latency.
+- Layer compositing and visibility toggling.
+- Undo and redo, including after memory trimming.
+- Canvas zooming, panning and rotation.
+- Saving and reopening documents.
+- Memory-pressure recovery and tile swapping.
+- Long-session stability, temperature and thermal throttling.
+- Battery impact during sustained drawing.
+
+Only after these measurements should the project publish recommended canvas sizes, layer counts or mobile-specific performance presets. The suggested test documents below are test cases, not promises about maximum supported artwork.
+
+### Initial on-device document test matrix
+
+Start with 8-bit RGBA documents. Test higher bit depths, large brushes, complex layer effects, masks and animation separately.
+
+| Test | Canvas | Layers | Purpose |
+|---|---:|---:|---|
+| Small | 2048 × 2048 | 4 | Basic usability |
+| Medium | 3072 × 3072 | 6 | Representative workload |
+| Stress | 4096 × 4096 | 8 | Memory and rendering limits |
+
+One fully populated 4096 × 4096 RGBA8 pixel buffer is approximately 64 MiB before additional copies, undo data, tile overhead and GPU resources. Several full-size layers and intermediate buffers can multiply the requirement; actual tile allocation depends on what parts of the image are painted.
+
+Use the Android profiling helper at `packaging/android/profile-memory-pressure.sh` to collect `dumpsys meminfo` snapshots around memory-pressure tests. Compare total PSS, native heap and graphics-related figures where the device reports them. PSS is a process memory-accounting measure, not a direct measurement of the app's exclusive physical RAM use.
+
+### Two prerequisites before serious optimization
+
+1. **Reconcile the Android build instructions.** The current `README.android.md` documents NDK r22b and Build Tools 30.0.3/34.0.0, while `packaging/android/apk/build.gradle` pins NDK `27.3.13750724` and Build Tools `36.0.0`. Determine which versions are required by the native dependency build and which are required by Gradle packaging/CI. Document the validated combination instead of assuming the values are interchangeable.
+2. **Treat phone screen support as a product requirement.** Correct the Android screen support declarations and validate the interface at the actual device's logical window size before describing phone support as complete.
+
+### Target architecture
+
+The intended architecture keeps the mature drawing engine and adapts the application around it:
+
+1. **IllustrationS mobile interface** — phone layout, tools, layers, touch and stylus gestures.
+2. **Shared Krita application systems** — documents, layers, brushes, undo/redo and color management.
+3. **Existing tile-based painting engine** — tile storage, disk swapping, projection and compositing.
+4. **Existing OpenGL ES renderer** — PowerVR Rogue GE8322 as an initial target, GLES 3.0 compatibility baseline and runtime feature detection.
+
+Do not rewrite Krita's rendering engine or create a separate Android drawing backend unless measured evidence demonstrates that the existing architecture cannot meet the requirements.
+
 ## Recommended implementation order
 
 1. Fix screen support declarations and establish a reproducible ARM64 APK build.
