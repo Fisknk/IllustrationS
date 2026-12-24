@@ -103,7 +103,8 @@ The target rendering language combines bold, clean shapes with selected soft tra
 
 **Planned; high priority.** See [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md) for the two-mode specification.
 
-- Treat upright **Portrait mode** as the default on narrow phone windows: compact top document bar, central canvas, two-row bottom tool dock, and full-width contextual sheets for layers, color and presets.
+- Treat upright **Portrait mode** as the default on narrow phone windows: compact top document bar, central canvas, bottom Tool Menu button, contextual tool settings, and full-width sheets for layers, color and presets.
+- In Portrait mode, tapping the brush-shaped Tool Menu button opens the general tool picker; tapping a tool activates it; pressing and holding a tool opens that tool's settings. Brush preset selection lives inside Brush settings, not the general tool picker.
 - Retain the existing ibis-inspired **Landscape mode** composition: left vertical tool rail, central canvas, right-side layer panel and bottom quick-action bar.
 - Do not force landscape sidebars into a narrow portrait window or permanently reserve a right-side layer panel in upright mode.
 - Add Auto / Portrait / Landscape workspace preference. Auto should use actual available window dimensions and insets, not physical device orientation alone.
@@ -184,7 +185,9 @@ This is the concrete Android execution plan for the initial low-end phone target
 **Goal: implement two responsive workspaces described in [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md), with upright Portrait mode as the default for a narrow phone and the previously planned side-rail composition retained as Landscape mode.**
 
 - Build a compact top document bar with navigation, document state, undo/redo and overflow actions.
-- Implement **Portrait mode first**: central canvas, two-row bottom tool dock, context-sensitive tool options and full-width sheets for layers, color and brush presets.
+- Implement **Portrait mode first**: central canvas, bottom Tool Menu button, context-sensitive tool options and full-width sheets for layers, color and brush presets.
+- In Portrait mode, tapping the brush-shaped Tool Menu button opens the general tool picker; tapping a tool activates it; pressing and holding a tool opens that specific tool's settings. Brush settings include brush presets and brush parameters, while other tools expose their own options.
+- Keep an explicit settings affordance as an alternative to long-press so important controls are discoverable and accessible.
 - In Portrait mode, keep the canvas free of permanent left/right rails. Do not squeeze the right-side layer panel into the narrow display.
 - Retain **Landscape mode**: left vertical tool rail, wide central canvas, right-side layer panel (docked only when width permits) and bottom quick-action bar.
 - Add Auto / Portrait / Landscape workspace preference, selected automatically from actual available window size and insets. A narrow upright window should use Portrait mode.
