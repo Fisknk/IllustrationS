@@ -2904,7 +2904,16 @@ void KisConfig::setBrushHudSetting(const QString &value) const
 
 bool KisConfig::calculateAnimationCacheInBackground(bool defaultValue) const
 {
-    return defaultValue ? true : m_cfg.readEntry("calculateAnimationCacheInBackground", true);
+#if defined Q_OS_ANDROID
+    // Avoid spending memory and CPU on idle-time frame pre-rendering on phones.
+    // Explicit animation playback/rendering remains available, and users can
+    // enable background cache generation from the performance settings.
+    constexpr bool defaultEnabled = false;
+#else
+    constexpr bool defaultEnabled = true;
+#endif
+    return defaultValue ? defaultEnabled :
+        m_cfg.readEntry("calculateAnimationCacheInBackground", defaultEnabled);
 }
 
 void KisConfig::setCalculateAnimationCacheInBackground(bool value)
