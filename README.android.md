@@ -1,58 +1,223 @@
-# Building Krita for Android
+# Building IllustrationS for Android
 
-First of all, I use linux to do my builds and testing. Although,
-they _should_ work on Windows/macOS, I cannot give any guarantee 
-that it will.
+IllustrationS inherits Krita's CMake-based Android build. This is a native Qt/C++
+Android application build, not an Android Studio-only project.
 
-## Setting up Android SDK and NDK
+The instructions below follow the current upstream Krita Android build workflow
+and this repository's `build-tools/ci-scripts/android.yml`. The old
+`packaging/android/androidbuild.sh` instructions do not apply to this checkout:
+that script is not present here.
 
-We right now use Android NDK version `r18b` to do our builds. So,
-I would recommend to use that. Download it from [google's website](https://developer.android.com/ndk/downloads/older_releases.html)
-then extract it.
+## Supported build host and target
 
-Next, Android SDK. You can either download Android Studio or just
-the `sdk-tools`. Both could be downloaded from [google's website](https://developer.android.com/studio).
+- **Host:** Linux x86_64. The upstream Krita Android build is documented for
+  Linux; native Windows and macOS builds are not currently supported by that
+  workflow.
+- **Phone/tablet:** use `arm64-v8a` for most modern Android devices.
+- **Legacy 32-bit ARM:** `armeabi-v7a`.
+- **Android emulator:** `x86_64`.
 
-If you downloaded Android Studio then open SDK manager and download
-`Android SDK Build-Tools`.
-(more info: https://developer.android.com/studio/intro/update#sdk-manager)
+Use a separate build directory for each ABI. The examples below build
+`arm64-v8a`.
 
-If you download just `sdk-tools`, then, extract it and run:
+## Prerequisites
 
-```shell
-cd <extracted-android-sdk-tools>/tools/bin
-./sdkmanager --licenses
-./sdkmanager platform-tools
-./sdkmanager "platforms;android-21"
-./sdkmanager "platforms;android-28"    # for androiddeployqt
-./sdkmanager "build-tools;28.0.2"
-```
+Install or prepare:
 
-If you get some `ClassNotFoundException` it might be because `java`
-version is set to `11`. For `sdkmanager` to work, set it to `8` and
-then run it again.
+- JDK 17.
+- Python 3.10 or newer.
+- Git, CMake, Ninja or Make, and the usual Linux build utilities.
+- Android command-line tools / SDK.
+- The Android NDK version selected by the current Krita Android toolchain.
+  The upstream Android manual currently documents NDK r22b; check the
+  dependency-management toolchain and CI configuration before changing it.
+- Android SDK Platform 33, Platform Tools, and Build Tools 30.0.3 and 34.0.0.
 
-That's the only dependency we have to manage manually!
+The Gradle wrapper in `packaging/android/apk` downloads the Gradle version
+required by this source tree; a separate system Gradle installation is not
+needed.
 
-## Building Krita
+The Android build also needs Krita's Android dependency set, including its Qt
+Android build. Fetch and prepare those dependencies through
+`krita-deps-management` and `krita-ci-utilities`; do not substitute an
+arbitrary desktop Qt installation.
 
-Now, to build krita, run `<krita-source>/packaging/android/androidbuild.sh --help`
-and pass the required arguments.
+## 1. Set up the Android SDK and NDK
 
-Example:
+Install the Android command-line tools and the NDK using Google's official
+Android Studio / command-line-tools downloads. Keep the SDK and NDK paths
+consistent for every build. For example:
 
-```shell
-./androidbuild.sh -p=all --src=/home/sh_zam/workspace/krita --build-type=Debug --build-root=/home/sh_zam/workspace/build-krita-android --ndk-path=/home/sh_zam/Android/Sdk/ndk-bundle --sdk-path=/home/sh_zam/Android/Sdk --api-level=21 --android-abi=armeabi-v7a
-```
+~~~bash
+export ANDROID_ROOT="$HOME/Android"
+export KDECI_ANDROID_SDK_ROOT="$ANDROID_ROOT/sdk"
+export KDECI_ANDROID_NDK_ROOT="$ANDROID_ROOT/android-ndk-r22b"
+export ANDROID_HOME="$KDECI_ANDROID_SDK_ROOT"
+export PATH="$KDECI_ANDROID_SDK_ROOT/platform-tools:$KDECI_ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+~~~
 
-That's all!
+Adjust the NDK directory if you extracted it somewhere else. Install the SDK
+components and accept their licenses:
 
-## Installing Krita APK
+~~~bash
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" --licenses
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" platform-tools
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "platforms;android-33"
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "build-tools;30.0.3"
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "build-tools;34.0.0"
+~~~
 
-To install run `adb install -d -r <build-root>/krita_build_apk/build/outputs/apk/debug/krita_build_apk-debug.apk`.
+Do not use the NDK r18b / API 21 commands from the former README. The Android
+minimum API level in the current Krita build documentation is 23. When the
+upstream CI image or dependency manifest changes its pinned SDK/NDK versions,
+follow those versions rather than mixing toolchains.
 
-`adb` should be in `<sdk-root>/platform-tools/`
+## 2. Fetch the Android build dependencies
 
-## Crash
+Set the source and working directories. `REPO` must point to this
+IllustrationS repository:
 
-If Krita crashes you can look up the logs using `adb logcat`
+~~~bash
+export REPO="$HOME/src/IllustrationS"
+export WORKDIR="$HOME/IllustrationS-android-work"
+mkdir -p "$WORKDIR"
+~~~
+
+Fetch the KDE dependency-management repositories alongside the source:
+
+~~~bash
+git clone https://invent.kde.org/packaging/krita-deps-management.git "$REPO/krita-deps-management"
+git clone https://invent.kde.org/packaging/krita-ci-utilities.git "$REPO/krita-deps-management/ci-utilities"
+~~~
+
+Create a Python environment and install the dependency tooling:
+
+~~~bash
+python3 -m venv "$WORKDIR/PythonEnv"
+source "$WORKDIR/PythonEnv/bin/activate"
+python -m pip install --upgrade pip
+python -m pip install -r "$REPO/krita-deps-management/requirements.txt"
+~~~
+
+Choose the target ABI, prepare the build environment, and fetch the matching
+prebuilt dependency packages:
+
+~~~bash
+export KDECI_ANDROID_ABI=arm64-v8a
+
+cd "$REPO"
+python krita-deps-management/tools/setup-env.py \
+    -v "$WORKDIR/PythonEnv" \
+    --android-abi "$KDECI_ANDROID_ABI" \
+    --root "$WORKDIR"
+
+source "$WORKDIR/base-env"
+
+python krita-deps-management/tools/generate-deps-file.py \
+    -s krita-deps-management/latest/krita-deps.yml \
+    -o .kde-ci.yml
+
+python krita-deps-management/ci-utilities/run-ci-build.py \
+    --project krita \
+    --branch master \
+    --platform "Android/$KDECI_ANDROID_ABI" \
+    --only-env
+
+source "$REPO/env"
+~~~
+
+The generated environment supplies the dependency paths and Android toolchain
+settings expected by the build. Re-source `"$WORKDIR/base-env"` and
+`"$REPO/env"` in a new terminal before continuing an existing build.
+
+## 3. Configure and compile IllustrationS
+
+Keep `_build` and `_install` directly inside the repository root. The APK
+packaging scripts expect this layout.
+
+~~~bash
+mkdir -p "$REPO/_build"
+cd "$REPO/_build"
+
+cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DHIDE_SAFE_ASSERTS=OFF \
+    -DBUILD_TESTING=OFF \
+    -DCMAKE_INSTALL_PREFIX="$REPO/_install" \
+    -DCMAKE_TOOLCHAIN_FILE="$REPO/krita-deps-management/tools/android-toolchain-krita.cmake" \
+    -DANDROID_ENABLE_STDIO_FORWARDING=ON \
+    "$REPO"
+
+cmake --build . --target install --parallel 8
+~~~
+
+The custom toolchain reads the SDK/NDK environment variables prepared above.
+The install prefix must match the location used by the Android dependency
+environment. If your generated environment uses a different shared install
+path, use that same path for `CMAKE_INSTALL_PREFIX` and packaging.
+
+## 4. Build and install the APK
+
+Build the Android package from the repository root:
+
+~~~bash
+cd "$REPO"
+python build-tools/ci-scripts/build-android-package.py
+~~~
+
+The generated APK is placed in `_packaging/`. Connect an Android device with
+USB debugging enabled, then install the generated APK:
+
+~~~bash
+adb devices
+adb install -r _packaging/<generated-apk-name>.apk
+~~~
+
+For an Android App Bundle (AAB), package the reusable artifacts first:
+
+~~~bash
+python build-tools/ci-scripts/build-android-package.py --archive-artifacts
+python build-tools/ci-scripts/build-android-appbundle.py
+~~~
+
+The AAB is also placed in `_packaging/`.
+
+## 5. Rebuild after source changes
+
+With the environment variables loaded, rebuild and repackage:
+
+~~~bash
+cd "$REPO/_build"
+cmake --build . --target install --parallel 8
+
+cd "$REPO"
+python build-tools/ci-scripts/build-android-package.py
+~~~
+
+Install the newly generated APK with `adb install -r`.
+
+## Debugging
+
+Capture Android logs while launching the app:
+
+~~~bash
+adb logcat -c
+adb logcat
+~~~
+
+Filter the output for `krita`, `Qt`, or `AndroidRuntime` when investigating
+native crashes or Java-side exceptions. The build enables
+`ANDROID_ENABLE_STDIO_FORWARDING` so native stdout/stderr can reach logcat.
+
+## Sources of truth
+
+This guide is adapted for IllustrationS from the current upstream Krita
+Android build documentation and CI configuration:
+
+- [Krita: Building for Android](https://docs.krita.org/en/untranslatable_pages/building/build_krita_for_android.html)
+- [Krita Android CI configuration](https://github.com/KDE/krita/blob/master/build-tools/ci-scripts/android.yml)
+- [Krita Android packaging script](https://github.com/KDE/krita/blob/master/build-tools/ci-scripts/build-android-package.py)
+- [Krita dependency-management repository](https://invent.kde.org/packaging/krita-deps-management)
+
+When a command here conflicts with the current `android.yml` or the
+dependency-management toolchain, the CI configuration and toolchain are the
+authoritative references.
