@@ -47,12 +47,11 @@ The strip is only a shortcut surface. Every available Krita feature remains disc
 
 A compact top bar contains:
 
-- Back/document navigation.
+- Document navigation / back.
 - Document name, with a clear unsaved-change indicator.
-- Undo and redo.
-- A menu for save, export, settings and less-used document actions.
+- A document menu for save, export, import, settings and less-used actions.
 
-Keep it to one compact row. Avoid placing numerous brush controls here; those belong near the bottom where they are easier to reach. In distraction-reduced mode, the bar can collapse while remaining easy to restore.
+Undo and redo stay on the bottom main toolbar, close to the user's drawing hand. Keep the top row compact; it can collapse in distraction-reduced mode while remaining easy to restore.
 
 ### Central canvas
 
@@ -299,13 +298,16 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 | Component | Priority | First implementation |
 |---|---|---|
 | Responsive workspace shell | P0 | Auto mode selection and preserve canvas state |
-| Portrait main toolbar | P0 | Tool Selector, Brush/Eraser Toggle, Properties, Color, Undo/Redo, Layers and View actions |\n| Portrait upper utility strip | P0 | View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources shortcuts |
+| Portrait main toolbar | P0 | Tool Selector, Brush/Eraser Toggle, Properties, Color, Undo/Redo, Layers and View actions |
+| Portrait upper utility strip | P0 | View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources shortcuts |
 | Portrait layer sheet | P0 | Full-width layer list and selected-layer properties |
 | Landscape reference layout | P0 | Left tool rail, central canvas, right layers and bottom bar |
 | Top document bar | P0 | Navigation, document state, undo/redo and menu |
 | Color editor | P1 | Portrait sheet and landscape floating panel |
 | Brush quick controls | P1 | Context-specific size, opacity, flow and stabilizer |
-| Preset browser | P1 | Thumbnails, stroke preview, tags, search and favorites |\n| Floating Reference Board | P1 | Movable/resizable multi-image window, opacity, Canvas Overview and Quick Eyedropper |\n| Canvas Overlay references | P1 | Canvas-pinned/screen-pinned placement, opacity and interaction lock |
+| Preset browser | P1 | Thumbnails, stroke preview, tags, search and favorites |
+| Floating Reference Board | P1 | Movable/resizable multi-image window, opacity, Canvas Overview and Quick Eyedropper |
+| Canvas Overlay references | P1 | Canvas-pinned/screen-pinned placement, opacity and interaction lock |
 | Customization | P2 | Tool order, visibility, dock behavior and layout override |
 | Tablet/desktop adaptation | P2 | Preserve established docking flexibility |
 
@@ -325,13 +327,15 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 
 1. Measure actual Android window size, density and insets; fix screen compatibility declarations.
 2. Implement Auto/Portrait/Landscape mode selection and a shared workspace state model.
-3. Build the upright Portrait workspace first: top bar, canvas, bottom Tool Menu button, tap-to-select tool picker, long-press per-tool settings and full-width layer sheet.
-4. Add the shared color editor, Brush settings/preset browser and context-specific settings for other tools.
-5. Retain and adapt the existing side-rail/right-layer composition as Landscape mode.
-6. Add friendly preset aliases and purpose categories to the browser.
-7. Validate rotation and window resizing without losing canvas position, selected layer or brush state.
-8. Test stylus, finger navigation, one-handed access, keyboard appearance and panel transitions on the target phone.
-9. Preserve and validate the existing tablet/desktop workspace.
+3. Build the upright Portrait workspace first: document bar, upper utility strip, canvas, main toolbar, Tool Picker, Properties surface and full-width Layers sheet.
+4. Route tool selection and Properties through Krita's existing tool manager and per-tool option-widget infrastructure.
+5. Add the Color panel, Brush preset/settings browser and context-specific settings sheets for other tools.
+6. Adapt the Reference Board and Canvas Overlay using the existing reference-image model.
+7. Retain the supplied side-rail/right-layer composition as Landscape mode.
+8. Add friendly preset aliases and purpose categories to the brush browser.
+9. Validate rotation and window resizing without losing canvas position, selected layer, active tool or brush state.
+10. Test stylus, finger navigation, one-handed access, keyboard appearance and panel transitions on the target phone.
+11. Preserve and validate the existing tablet/desktop workspace.
 
 ## 10. Non-goals
 
@@ -346,6 +350,6 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 
 - The first supplied screenshot informs compact floating brush controls and a prominent color-wheel panel.
 - The second supplied screenshot defines **Landscape mode**: left vertical tool rail, wide central canvas, right-side layers and bottom quick-action bar.
-- The upright Portrait mode is a separate adaptation for a narrow, tall phone: central canvas, compact top document bar, two-row bottom tool dock, and full-width contextual sheets for layers, color and presets.
+- The upright Portrait mode uses the ibisPaint Main Toolbar pattern at the bottom (Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers and Back) plus a compact upper utility strip (View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources). The canvas stays central; layers, color, brush presets and full settings appear in contextual sheets.
 
 The result should feel familiar to someone who has used ibisPaint while remaining recognizably IllustrationS and retaining Krita's capabilities.
