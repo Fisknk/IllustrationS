@@ -20,6 +20,25 @@ The initial phone target reports 720 × 1650 pixels, 6.71 inches and 268 dpi. Th
 
 Use a clean neutral visual language, clear active states, readable icons and labels, and consistent touch targets. Avoid controls that float over the canvas without a clear relationship to the active tool.
 
+For the full source-backed mapping of Krita tools, brush engines, stabilizers, Bézier/path tools, assistants, rulers, layer types, color systems, filters, generators, dockers and extensions, see [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md). The feature map is the coverage checklist; this document defines where those features appear in the phone workspace.
+
+### Contextual quick-options strip
+
+Add a narrow row just below the top document bar and above the canvas. This corresponds to the small row of compact controls in the latest reference screenshot.
+
+- The strip belongs to the **currently active tool**; its controls change when the active tool changes.
+- Show around four to six high-frequency controls, with horizontal scrolling and a More button for the rest.
+- Simple settings can be toggled or cycled directly. Multi-value settings open a small anchored popover.
+- For the Brush tool, common entries include smoothing/stabilization mode, Snap to Assistants, assistant/ruler visibility, and symmetry/mirror.
+- For Bézier Curve, show curve auto-smoothing and angle snapping.
+- For Selection, show selection operation mode and quick feather/invert actions.
+- For Transform, show the relevant transform mode and interpolation shortcut.
+- Do not show brush-only options while another tool is active.
+- More opens the complete settings for the active tool. The same settings are also available by pressing and holding that tool in the Tool Menu.
+- Keep the strip collapsible so it can give the canvas more room.
+
+The strip is a quick-access surface, not a replacement for full settings. Every available Krita feature should remain findable through tool settings, Canvas Aids, Color, Layers, Animation, Effects, Document or global search. Do not put all of Krita's options on this row.
+
 ## 2. Portrait mode — upright phone
 
 **This is the default phone layout for a narrow, vertically held device.** It is intentionally different from the landscape layout: no permanent left and right sidebars.
