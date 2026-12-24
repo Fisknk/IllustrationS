@@ -27,7 +27,6 @@ public:
     void kick();
     void terminateSwapper();
     void checkFreeMemory();
-    void requestMemoryTrim(bool severe);
 
     // Queue a low-memory trim on the swapper thread. Severe requests use a
     // lower target, but never discard tile data.
