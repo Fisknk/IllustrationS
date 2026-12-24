@@ -96,7 +96,7 @@ The target rendering language combines bold, clean shapes with selected soft tra
 - Support multiple reference images, thumbnails, add/remove, previous/next, hide/show and reset position.
 - Add Reference Mode and Canvas Overview mode.
 - Expose per-image opacity and saturation using the inherited reference-image properties.
-- Add long-press Quick Eyedropper with loupe, sampling either original source pixels or the displayed semi-transparent appearance.
+- Add long-press Quick Eyedropper with loupe: Reference Pixel in Reference Mode, Canvas Pixel in Canvas Overview, and optional displayed-overlay sampling as an IllustrationS extension.
 - Add Place on Canvas / Canvas Overlay mode with canvas-pinned or screen-pinned positioning.
 - Add Interaction Lock so drawing input passes through locked overlays; unlock to move, scale or rotate references.
 - Keep reference images separate from paint layers and normal artwork export unless explicitly inserted as a paint layer.
@@ -117,13 +117,14 @@ The target rendering language combines bold, clean shapes with selected soft tra
 
 ### B1. Adaptive phone-first interface
 
-**Planned; high priority.** See [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md) for the two-mode specification.
+**Planned; high priority.** See [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md) and [IMPLEMENTATION_READINESS.md](IMPLEMENTATION_READINESS.md) for the settled interaction contract and source integration plan.
 
-- Treat upright **Portrait mode** as the default on narrow phone windows: compact top document bar, a contextual quick-options strip, central canvas, bottom Tool Menu button, contextual tool settings, and full-width sheets for layers, color and presets.
-- Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) as the feature coverage checklist so the complete Krita tool and feature inventory remains reachable through the phone UI without overloading the main workspace.
-- In Portrait mode, tapping the brush-shaped Tool Menu button opens the general tool picker; tapping a tool activates it; pressing and holding a tool opens that tool's settings. Brush preset selection lives inside Brush settings, not the general tool picker.
-- Retain the existing ibis-inspired **Landscape mode** composition: left vertical tool rail, central canvas, right-side layer panel and bottom quick-action bar.
-- Do not force landscape sidebars into a narrow portrait window or permanently reserve a right-side layer panel in upright mode.
+- Treat upright **Portrait mode** as the default on narrow phone windows: top document bar, upper utility strip (View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources), central canvas and bottom Main Toolbar.
+- The Portrait Main Toolbar separates Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers and Back/Document actions. Properties exposes quick settings for the active tool; Brush/Eraser have quick Size and Opacity sliders.
+- In Portrait mode, tapping Tool Selector opens the general Tool Picker; tapping a tool activates it; pressing and holding a tool opens that exact tool's settings. Brush preset selection lives inside Brush Properties, not in the general Tool Picker.
+- Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) as the feature coverage checklist so all source-backed Krita tools and feature systems remain reachable without overloading the main workspace.
+- Retain the existing ibis-inspired **Landscape mode** composition: left vertical tool rail, central canvas, right-side Layers panel and bottom quick-action bar.
+- Do not force landscape sidebars into a narrow portrait window or permanently reserve a right-side Layers panel in upright mode.
 - Add Auto / Portrait / Landscape workspace preference. Auto should use actual available window dimensions and insets, not physical device orientation alone.
 - Preserve active tool, brush, color, selected layer, zoom and canvas center when the window rotates or resizes.
 - Correct Android screen support declarations for ordinary phone-sized screens.
@@ -199,21 +200,20 @@ This is the concrete Android execution plan for the initial low-end phone target
 
 ### Phase 2 - Make the application usable on phones
 
-**Goal: implement two responsive workspaces described in [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md), with upright Portrait mode as the default for a narrow phone and the previously planned side-rail composition retained as Landscape mode.**
+**Goal: implement the two responsive workspaces described in [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md), following the source-backed integration sequence in [IMPLEMENTATION_READINESS.md](IMPLEMENTATION_READINESS.md). Upright Portrait mode is the default for a narrow phone; the supplied side-rail composition is retained as Landscape mode.**
 
-- Build a compact top document bar with navigation, document state, undo/redo and overflow actions.
-- Add the small contextual quick-options strip below the top bar. It changes with the active tool and exposes a few high-frequency controls such as smoothing, assistant snapping, rulers, symmetry or curve snapping, with a More button for full settings.
-- Adapt Krita's existing Reference Images tool into the movable Reference Board: import/manage multiple images, move/resize/hide, per-image opacity/saturation, Canvas Overview and Quick Eyedropper.
-- Add Canvas Overlay mode for tracing and comparison, with canvas-pinned/screen-pinned positioning and an Interaction Lock that lets drawing input pass through.
-- Implement **Portrait mode first**: central canvas, bottom Tool Menu button, context-sensitive tool options and full-width sheets for layers, color and brush presets.
-- Map the full inherited Krita feature set into the phone UI using [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md): tools, brush engines, stabilizers, Bézier/path tools, assistants/rulers, layers/masks, colors, filters, generators, animation, panels and extensions. Preserve access without putting every feature on the main toolbar.
-- In Portrait mode, tapping the brush-shaped Tool Menu button opens the general tool picker; tapping a tool activates it; pressing and holding a tool opens that specific tool's settings. Brush settings include brush presets and brush parameters, while other tools expose their own options.
-- Keep an explicit settings affordance as an alternative to long-press so important controls are discoverable and accessible.
-- In Portrait mode, keep the canvas free of permanent left/right rails. Do not squeeze the right-side layer panel into the narrow display.
-- Retain **Landscape mode**: left vertical tool rail, wide central canvas, right-side layer panel (docked only when width permits) and bottom quick-action bar.
-- Add Auto / Portrait / Landscape workspace preference, selected automatically from actual available window size and insets. A narrow upright window should use Portrait mode.
-- Preserve active tool, brush preset, color, selected layer, zoom and canvas center when rotating or resizing.
-- Enable normal-sized Android screen support and validate touch targets, panel transitions, stylus and finger navigation.
+- Build a compact top document bar.
+- Add the upper utility strip: View, Selection Area, Stabilizer, Shape, Ruler/Canvas Aids and Material/Resources.
+- Implement the Portrait Main Toolbar with separate Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers and Back/Document actions.
+- Tool Selector tap opens the general Tool Picker; tapping an entry selects it; long-press opens that exact tool's settings. Brush presets remain inside Brush Properties. Provide an explicit Settings affordance as an alternative to long-press.
+- Properties provides quick settings for the active tool; Brush/Eraser expose quick Size and Opacity sliders.
+- Implement Portrait Layers and Color sheets; keep the canvas free of permanent left/right rails.
+- Adapt Krita's existing Reference Images tool into the movable Reference Board: multiple images, move/resize/hide, per-image opacity/saturation, Canvas Overview and explicit Reference Pixel / Canvas Pixel Quick Eyedropper modes.
+- Add Canvas Overlay mode for tracing and comparison, with canvas-pinned/screen-pinned placement and Interaction Lock for drawing pass-through.
+- Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) as the feature coverage checklist. Preserve access to source-backed tools, brush engines, stabilizers, Bézier/path tools, assistants/rulers, layers/masks, colors, filters, generators, animation, panels and extensions without putting every feature on the main toolbar.
+- Retain **Landscape mode**: left vertical tool rail, wide central canvas, right-side Layers panel (docked only when width permits) and bottom quick-action bar.
+- Add Auto / Portrait / Landscape preference using actual available window dimensions and insets; preserve active tool, brush preset, color, selected layer, zoom and canvas center when switching.
+- Correct Android screen support declarations for ordinary phone-sized screens and validate touch targets, stylus, finger navigation and panel transitions.
 - Preserve Krita's painting engine and document behavior; change interface presentation, not rendering architecture.
 
 The target device reports a 720 × 1650 display at 268 dpi, approximately 430 × 985 dp if that density is used by Android. Confirm the actual window size and density at runtime before locking layout breakpoints.
