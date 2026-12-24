@@ -100,11 +100,11 @@ Only show properties that exist for the active tool. Tool settings are surfaced 
 
 Keep the main workspace sparse. Do not remove a feature just because it does not fit on a phone toolbar; put it in a clearly named destination.
 
-## 3. Tool Menu: complete tool inventory and grouping
+## 3. Tool Picker: complete tool inventory and grouping
 
 The current official Krita tools reference lists the following tools. The source tree contains the corresponding plugin groups under `plugins/tools/`, including `basictools`, `selectiontools`, `tool_crop`, `tool_polygon`, `tool_polyline`, `tool_transform2`, `tool_dyna`, `tool_lazybrush`, `tool_smart_patch`, `svgtexttool`, `tool_enclose_and_fill`, `tool_knife` and `karbonplugins`.
 
-The phone Tool Menu should group them by task:
+The phone Tool Picker should group them by task:
 
 ### A. Paint and stroke tools
 
@@ -421,7 +421,7 @@ Source generator modules include:
 - Multigrid Pattern.
 - SeExpr (when the dependency is available).
 
-Map them to the Fill Layer / Generator workflow and the Fill tool's contextual settings. Pattern browsing, gradient editing and screentone parameters should open as focused sheets. Do not put these generators in the everyday Tool Menu as if each were a basic brush.
+Map them to the Fill Layer / Generator workflow and the Fill tool's contextual settings. Pattern browsing, gradient editing and screentone parameters should open as focused sheets. Do not put these generators in the everyday Tool Picker as if each were a basic brush.
 
 ## 10. Filters and image adjustments
 
@@ -440,7 +440,7 @@ Use friendly labels but preserve Krita filter names in details/search. Some effe
 
 ## 11. Document, canvas and view features
 
-These should live in a **Canvas / View** menu, not the Tool Menu:
+These should live in a **Canvas / View** menu, not the Tool Picker:
 
 - New, open, save, save as, import and export.
 - Image size, canvas size, resize canvas and crop.
@@ -458,7 +458,7 @@ These should live in a **Canvas / View** menu, not the Tool Menu:
 - Switch Reference Board between imported-image Reference Mode and Canvas Overview mode.
 - Add, remove, reorder and switch between reference images.
 - Move/resize the board; adjust per-image opacity and saturation.
-- Quick Eyedropper from a reference with a loupe; choose source-pixel or displayed-pixel sampling.
+- Quick Eyedropper with a loupe: Reference Pixel in Reference Mode, Canvas Pixel in Canvas Overview, and optional displayed-overlay sampling as an IllustrationS extension.
 - Place a reference as a separate canvas overlay; choose canvas-pinned or screen-pinned positioning and lock interaction while drawing.
 - Snapping modes.
 - Multiple document/tab handling.
