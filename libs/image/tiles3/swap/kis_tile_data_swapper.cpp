@@ -215,7 +215,10 @@ void KisTileDataSwapper::doTrimMemory(bool severe)
     // three quarters. Tiles remain recoverable from the swap file.
     const qint32 targetMemory = severe ? hardLimit / 2 : (hardLimit * 3) / 4;
     if (currentMemory > targetMemory) {
-        pass<AggressiveSwapStrategy>(currentMemory - targetMemory);
+        const qint64 freedMetric = pass<AggressiveSwapStrategy>(currentMemory - targetMemory);
+        const qint64 freedBytes = freedMetric * qint64(KisTileData::WIDTH) * KisTileData::HEIGHT;
+        dbgKrita << "Android tile-memory trim:" << (severe ? "severe" : "normal")
+                 << "freed approximately" << freedBytes << "bytes";
     }
 }
 
