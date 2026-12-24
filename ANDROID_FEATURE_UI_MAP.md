@@ -77,6 +77,8 @@ The phone Tool Menu should group them by task:
 | Multibrush | Symmetry / Multibrush | Advanced paint tools |
 | Calligraphy | Calligraphy | Advanced paint tools |
 | Comic Panel Editing | Comic Panels | Comic / Layout group |
+| Lazy Brush | Colorize Mask Editor | Color / Advanced group; appears when working with a Colorize Mask |
+| Knife tool (vector-layer shape cutter) | Cut / Split Vector Shape | Vector / Comic group; contextual to vector layers |
 
 ### B. Selection tools
 
@@ -108,6 +110,7 @@ Selection operations must also remain available: replace, add, subtract, interse
 | Gradient | Gradient | Primary / Fill group |
 | Color Sampler | Eyedropper / Color Sampler | Primary |
 | Colorize Mask | Colorize Mask | Color / Advanced |
+| Lazy Brush | Colorize Mask Editor | Color / Advanced; edits key strokes on a Colorize Mask |
 | Smart Patch | Smart Patch / Remove Object | Retouch group |
 | Assistant | Assistants & Rulers | Canvas aids group |
 | Reference Images | Reference Images | Canvas aids group |
@@ -410,6 +413,7 @@ Krita's docker list should not become a list of 30 visible panels. Use a **Studi
 | Grids and Guides | Canvas Aids |
 | Overview | Navigation popover |
 | Patterns | Fill / Pattern browser |
+| Arrange | Arrange / Align Objects | Vector / Layout tools |
 | Composition | Document / Compositions |
 | Snapshot | Document / Snapshots |
 | Undo History | Undo panel |
