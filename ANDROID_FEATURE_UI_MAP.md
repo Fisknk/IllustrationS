@@ -113,7 +113,7 @@ Selection operations must also remain available: replace, add, subtract, interse
 | Lazy Brush | Colorize Mask Editor | Color / Advanced; edits key strokes on a Colorize Mask |
 | Smart Patch | Smart Patch / Remove Object | Retouch group |
 | Assistant | Assistants & Rulers | Canvas aids group |
-| Reference Images | Reference Images | Canvas aids group |
+| Reference Images | Reference Board & Canvas Overlay | Canvas Aids / Reference Board; uses Krita's existing reference-image layer and tool |
 | Measure | Measure | Canvas aids group |
 | Zoom | Zoom | Navigation |
 | Pan | Hand / Pan | Navigation |
@@ -368,6 +368,12 @@ These should live in a **Canvas / View** menu, not the Tool Menu:
 - Instant Preview Mode.
 - Soft Proofing and Out-of-Gamut Warnings.
 - Show/hide rulers, guides, grid, pixel grid, assistants, painting previews and reference images.
+- Open/close the floating Reference Board.
+- Switch Reference Board between imported-image Reference Mode and Canvas Overview mode.
+- Add, remove, reorder and switch between reference images.
+- Move/resize the board; adjust per-image opacity and saturation.
+- Quick Eyedropper from a reference with a loupe; choose source-pixel or displayed-pixel sampling.
+- Place a reference as a separate canvas overlay; choose canvas-pinned or screen-pinned positioning and lock interaction while drawing.
 - Snapping modes.
 - Multiple document/tab handling.
 - Undo History and Snapshots.
@@ -376,6 +382,35 @@ These should live in a **Canvas / View** menu, not the Tool Menu:
 - Image split / offset / shear / rotate utilities where built.
 
 Do not confuse **Mirror View** with the actual horizontal/vertical Mirror Tools, which create mirrored strokes.
+
+### Reference Board and canvas reference images
+
+This feature maps to [REFERENCE_BOARD_DESIGN.md](REFERENCE_BOARD_DESIGN.md). It combines ibisPaint's documented floating reference-window workflow with Krita's existing reference-image support.
+
+The source already provides:
+- Add a reference image from file or clipboard.
+- Create a reference image from the active layer or visible canvas.
+- Manage multiple reference images and save/load reference-image collections.
+- Move, scale, rotate, crop, mirror and reset reference-image transforms.
+- Set reference-image opacity and saturation from the current options widget.
+- Choose whether reference images are embedded in the .KRA document or linked to an external file.
+- Sample an individual reference-image pixel through `KisReferenceImage::getPixel()`.
+
+Relevant source files:
+- `plugins/tools/defaulttool/referenceimagestool/ToolReferenceImages.cpp`
+- `plugins/tools/defaulttool/referenceimagestool/ToolReferenceImagesWidget.cpp`
+- `plugins/tools/defaulttool/referenceimagestool/WdgToolOptions.ui`
+- `libs/ui/KisReferenceImage.cpp`
+- `libs/ui/KisReferenceImage.h`
+- `libs/ui/flake/KisReferenceImagesLayer.cpp`
+
+The proposed phone UI adds the floating screen-pinned Reference Board, Canvas Overview mode, long-press Quick Eyedropper loupe, and explicit Canvas Overlay interaction lock. These UI features are planned; they are not implemented merely because the underlying reference-image model exists.
+
+Keep two concepts separate:
+- **Floating Reference Board:** a screen-pinned movable/resizable window for inspecting source images and the whole-canvas overview.
+- **Canvas Overlay Reference:** a document- or screen-pinned reference object positioned over the artwork for tracing/comparison, with per-image opacity and locked input pass-through.
+
+Reference images must remain separate from paint layers. Do not silently rasterize or include them in exported artwork; require an explicit Insert as Paint Layer action for that.
 
 ## 12. Animation and time-based features
 
@@ -412,6 +447,7 @@ Krita's docker list should not become a list of 30 visible panels. Use a **Studi
 | Histogram | Image Info / Analysis |
 | Grids and Guides | Canvas Aids |
 | Overview | Navigation popover |
+| Reference Images tool/options | Reference Board and Canvas Overlay |
 | Patterns | Fill / Pattern browser |
 | Arrange | Arrange / Align Objects | Vector / Layout tools |
 | Composition | Document / Compositions |
