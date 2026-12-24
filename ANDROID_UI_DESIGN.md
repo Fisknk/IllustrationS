@@ -48,11 +48,10 @@ The strip is only a shortcut surface. Every available Krita feature remains disc
 
 A compact top bar contains:
 
-- Document navigation / back.
 - Document name, with a clear unsaved-change indicator.
 - A document menu for save, export, import, settings and less-used actions.
 
-Undo and redo stay on the bottom main toolbar, close to the user's drawing hand. Keep the top row compact; it can collapse in distraction-reduced mode while remaining easy to restore.
+Back/Document, Undo and Redo remain on the bottom Main Toolbar, close to the user's drawing hand. Keep the top row compact; it can collapse in distraction-reduced mode while remaining easy to restore.
 
 ### Central canvas
 
@@ -303,7 +302,7 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 | Portrait upper utility strip | P0 | View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources shortcuts |
 | Portrait layer sheet | P0 | Full-width layer list and selected-layer properties |
 | Landscape reference layout | P0 | Left tool rail, central canvas, right layers and bottom bar |
-| Top document bar | P0 | Back/document navigation, title/unsaved state and document menu |
+| Top document bar | P0 | Document title/unsaved state and document menu |
 | Color editor | P1 | Portrait sheet and landscape floating panel |
 | Brush quick controls | P1 | Context-specific size, opacity, flow and stabilizer |
 | Preset browser | P1 | Thumbnails, stroke preview, tags, search and favorites |
