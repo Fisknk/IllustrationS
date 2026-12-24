@@ -87,6 +87,22 @@ The target rendering language combines bold, clean shapes with selected soft tra
 - Confirm friendly labels from actual stroke previews rather than relying only on filenames.
 - Keep a phone-friendly starter set and leave the full inherited library available for advanced users.
 
+### A7. Reference Board and tracing workflow
+
+**Partially available in the inherited source; phone UI extension planned.** See [REFERENCE_BOARD_DESIGN.md](REFERENCE_BOARD_DESIGN.md).
+
+- Reuse Krita's existing Reference Images tool/model rather than creating a second reference-image engine.
+- Build a movable and resizable floating Reference Board inspired by ibisPaint's Reference Window.
+- Support multiple reference images, thumbnails, add/remove, previous/next, hide/show and reset position.
+- Add Reference Mode and Canvas Overview mode.
+- Expose per-image opacity and saturation using the inherited reference-image properties.
+- Add long-press Quick Eyedropper with loupe, sampling either original source pixels or the displayed semi-transparent appearance.
+- Add Place on Canvas / Canvas Overlay mode with canvas-pinned or screen-pinned positioning.
+- Add Interaction Lock so drawing input passes through locked overlays; unlock to move, scale or rotate references.
+- Keep reference images separate from paint layers and normal artwork export unless explicitly inserted as a paint layer.
+- Support embedded-in-document and linked-file storage, including missing-file relinking.
+- Profile large reference-image memory use on the 4 GB Android target and avoid redundant full-size image copies.
+
 ## Roadmap B - Product and engineering
 
 ### B0. Build and hardware baseline
@@ -187,6 +203,8 @@ This is the concrete Android execution plan for the initial low-end phone target
 
 - Build a compact top document bar with navigation, document state, undo/redo and overflow actions.
 - Add the small contextual quick-options strip below the top bar. It changes with the active tool and exposes a few high-frequency controls such as smoothing, assistant snapping, rulers, symmetry or curve snapping, with a More button for full settings.
+- Adapt Krita's existing Reference Images tool into the movable Reference Board: import/manage multiple images, move/resize/hide, per-image opacity/saturation, Canvas Overview and Quick Eyedropper.
+- Add Canvas Overlay mode for tracing and comparison, with canvas-pinned/screen-pinned positioning and an Interaction Lock that lets drawing input pass through.
 - Implement **Portrait mode first**: central canvas, bottom Tool Menu button, context-sensitive tool options and full-width sheets for layers, color and brush presets.
 - Map the full inherited Krita feature set into the phone UI using [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md): tools, brush engines, stabilizers, Bézier/path tools, assistants/rulers, layers/masks, colors, filters, generators, animation, panels and extensions. Preserve access without putting every feature on the main toolbar.
 - In Portrait mode, tapping the brush-shaped Tool Menu button opens the general tool picker; tapping a tool activates it; pressing and holding a tool opens that specific tool's settings. Brush settings include brush presets and brush parameters, while other tools expose their own options.
@@ -209,6 +227,8 @@ The target device reports a 720 × 1650 display at 268 dpi, approximately 430 ×
 - Reduce unnecessary duplicate image buffers.
 - Review thumbnail, preview and animation cache behavior.
 - Monitor tile swapping, temporary-file size and available storage.
+- Avoid redundant full-resolution copies for Reference Board images; use display-sized previews where possible while retaining accurate source-pixel sampling.
+- Track reference-image memory and linked/embedded storage behavior under memory pressure.
 - Tune memory thresholds using actual device measurements rather than estimates alone.
 - Preserve undo history and document data when tiles are moved out of memory and later reloaded.
 - Verify that trim callbacks reduce total process pressure, not just the tile-store metric.
