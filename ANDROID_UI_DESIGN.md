@@ -51,38 +51,27 @@ A small optional floating shortcut may expose the active foreground color or nav
 
 ### Bottom tool dock — primary portrait control surface
 
-Use a compact two-row dock attached to the bottom edge, above Android's navigation inset. This replaces the landscape side rail.
+Use a compact dock attached to the bottom edge, above Android's navigation inset. This replaces the landscape side rail. The **brush-shaped button is the Tool Menu button**: it opens the tool picker; it is not a shortcut directly to brush presets.
 
-**Row 1: context controls**
+**Tool Menu behavior**
 
-Show only the controls relevant to the selected tool. For the Brush tool, the initial layout is:
+- Tap the brush-shaped Tool Menu button to open a compact tool picker containing the available tool families (Brush, Eraser, Smudge/Blender, Color Sampler, Fill, Selection, Transform, Shape, Text and secondary tools).
+- Tap a tool in the picker to activate that tool and close the picker.
+- Press and hold a tool item to open that tool's settings. This should work consistently for Brush, Eraser, Fill, Selection, Transform, Shape, Text and other configurable tools.
+- For Brush, its settings include the brush preset browser plus size, opacity, flow, stabilizer and pressure controls. For Fill, show fill-specific settings; for Selection, selection-specific settings; and so on.
+- A long-press should open settings for the tool being held, not merely settings for whichever tool happened to be active previously.
+- Keep a visible settings affordance in the picker as an accessible alternative to long-press. Do not make tool settings discoverable only through a hidden gesture.
+- The active tool remains visibly indicated after the picker closes.
 
-- Current brush preset shortcut.
-- Brush size.
-- Opacity.
-- Foreground color swatch.
-- A More control for flow, stabilizer and pressure settings.
+**Context row**
 
-When Fill, Selection, Transform, Text or a shape tool is active, replace those controls with that tool's relevant options. Avoid showing brush-only controls for unrelated tools.
+Show only controls relevant to the active tool. For Brush, provide a quick route to the current preset, size, opacity and foreground color; put flow, stabilizer and pressure controls in the expanded Brush settings. When Fill, Selection, Transform, Text or a shape tool is active, replace brush-only controls with that tool's relevant options.
 
-**Row 2: primary tools**
+**Other bottom actions**
 
-A horizontally scrollable, icon-first strip for the most-used tools:
+Keep Layers, Color and other frequent actions as separate buttons. The Layers action opens the layer sheet; the Color action opens the color editor. Neither should be conflated with the Tool Menu.
 
-1. Brush.
-2. Eraser.
-3. Smudge/blender.
-4. Color sampler.
-5. Fill.
-6. Selection.
-7. Transform.
-8. Shape tools.
-9. Text.
-10. More/secondary tools.
-
-Use grouped tool choices for related variants. Keep the active tool obvious, and show a brief name when selected. The strip must not require the user to navigate a long list of every desktop tool.
-
-The bottom dock may collapse to a slim handle or a single tool row to provide more canvas space. It must be possible to restore it without relying on an undocumented gesture.
+The bottom dock may collapse to a slim handle or a smaller action row to provide more canvas space. It must be possible to restore it without relying on an undocumented gesture.
 
 ### Layers in portrait mode
 
@@ -169,6 +158,17 @@ Color and brush editors may appear as compact floating panels or popovers in lan
 
 The two layouts share the same features and state. Only the way panels are presented changes.
 
+### Tool picker and per-tool settings
+
+Keep tool selection separate from brush preset selection:
+
+- Tapping the brush-shaped Tool Menu button opens the menu of tool families.
+- Tapping a tool selects it.
+- Pressing and holding a tool opens that tool's settings.
+- The Brush tool's settings include brush presets and brush-specific parameters; they are not the general tool picker.
+- Each other tool opens its own relevant options, using the same underlying Krita settings and behavior.
+- Provide an explicit settings button as an alternative to long-press, and ensure long-press does not interfere with normal tap selection.
+
 ### Brush controls
 
 Expose size, opacity and the active preset quickly. Put flow, stabilizer/smoothing, pressure curve and advanced dynamics in an expandable panel. These controls must update the same underlying Krita brush settings rather than introduce duplicate IllustrationS-only brush behavior.
@@ -214,8 +214,10 @@ Store an optional user override for Auto/Portrait/Landscape. Default to Auto on 
 | One finger while stylus is active | Navigate canvas | Navigate canvas |
 | Two fingers | Pan and zoom | Pan and zoom |
 | Two-finger twist | Rotate canvas, if enabled | Rotate canvas, if enabled |
-| Select a tool | Bottom tool dock | Left tool rail |
-| Open tool options | Bottom context row/sheet | Bottom bar or contextual popover |
+| Tap brush-shaped Tool Menu button | Open the tool picker | Open tool picker if using compact tool access |
+| Tap a tool in picker/rail | Activate that tool | Activate that tool |
+| Press and hold a tool | Open that tool's settings | Open that tool's settings |
+| Open Brush presets | Brush settings/preset browser, not the general tool picker | Brush settings/preset browser |
 | Open layers | Full-width layer sheet | Right dock or overlay drawer |
 | Open color | Bottom color sheet | Floating color panel/popover |
 | Browse presets | Tall/full-screen sheet | Wide floating or docked browser |
@@ -253,8 +255,8 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 
 1. Measure actual Android window size, density and insets; fix screen compatibility declarations.
 2. Implement Auto/Portrait/Landscape mode selection and a shared workspace state model.
-3. Build the upright Portrait workspace first: top bar, canvas, two-row bottom tool dock and full-width layer sheet.
-4. Add the shared color editor, brush quick controls and tall preset browser.
+3. Build the upright Portrait workspace first: top bar, canvas, bottom Tool Menu button, tap-to-select tool picker, long-press per-tool settings and full-width layer sheet.
+4. Add the shared color editor, Brush settings/preset browser and context-specific settings for other tools.
 5. Retain and adapt the existing side-rail/right-layer composition as Landscape mode.
 6. Add friendly preset aliases and purpose categories to the browser.
 7. Validate rotation and window resizing without losing canvas position, selected layer or brush state.
