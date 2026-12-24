@@ -563,7 +563,7 @@ Place these under **More > Image Operations**, **More > Resources**, **More > Au
 
 ### Portrait (upright) mode
 
-- **Top document bar:** Back/document navigation, document name and state, document menu.
+- **Top document bar:** document name, unsaved-change state and document menu.
 - **Upper utility strip:** View, Selection Area, Stabilizer, Shape, Ruler/Canvas Aids, Material/Resources.
 - **Canvas:** dominant drawing area; references and assistants appear as separate overlays.
 - **Bottom Main Toolbar:** Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers, Back/Document.
