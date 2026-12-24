@@ -68,6 +68,24 @@ The canvas fills nearly all space between the top bar and bottom tool dock.
 
 A small optional floating shortcut may expose the active foreground color or navigation tool, but it must be movable or dismissible and must not become a second permanent toolbar.
 
+### Floating Reference Board
+
+Provide a movable reference window over the canvas, inspired by the official ibisPaint Reference Window workflow. It is separate from the bottom Tool Menu and from the Layers sheet.
+
+- Open it from View / Canvas Aids and a quick-access button.
+- Drag its title bar to move it; drag a corner to resize it.
+- Collapse it to a small handle, hide/show it without unloading images, or close it without deleting references.
+- Support multiple reference images with thumbnails and previous/next navigation.
+- Provide Reference mode (shows selected reference) and Canvas Overview mode (shows a reduced whole-canvas preview).
+- Include a per-image **Image Opacity** slider, saturation control, fit/reset transform, rotate and flip.
+- Long-press a point in the reference image to activate a loupe and Quick Eyedropper.
+- Add **Place on Canvas** to show a reference as a separate canvas overlay, with adjustable opacity for tracing and comparison.
+- Canvas overlays can be canvas-pinned (move/scale with document coordinates) or screen-pinned (stay in the viewport).
+- Add an Interaction Lock so painting gestures pass through an overlay while locked; unlock to move/scale/rotate the image.
+- Keep reference images separate from paint layers and do not include them in normal artwork export unless the user explicitly inserts one as a paint layer.
+
+The reference board may be moved over any part of the canvas, but it must not block ordinary drawing when interaction is locked. See [REFERENCE_BOARD_DESIGN.md](REFERENCE_BOARD_DESIGN.md) for storage, color sampling and acceptance criteria.
+
 ### Bottom tool dock — primary portrait control surface
 
 Use a compact dock attached to the bottom edge, above Android's navigation inset. This replaces the landscape side rail. The **brush-shaped button is the Tool Menu button**: it opens the tool picker; it is not a shortcut directly to brush presets.
@@ -173,6 +191,8 @@ Keep frequently used context actions along the bottom:
 
 Color and brush editors may appear as compact floating panels or popovers in landscape, provided they do not obstruct the focal canvas area.
 
+The same Floating Reference Board is available in Landscape mode. It can float over the canvas or snap to a side edge when space permits. It must remain independently movable/resizable and must not be confused with the right-side Layers panel.
+
 ## 4. Shared contextual panels
 
 The two layouts share the same features and state. Only the way panels are presented changes.
@@ -203,6 +223,18 @@ Use the same picker, palettes, recent colors and numeric controls in both modes.
 ### Tool options
 
 Tool options are contextual. Brush options should not remain visible when the user switches to Fill, Selection, Transform, Text or Shape. Preserve the active tool and its settings when switching between portrait and landscape.
+
+### Reference Board
+
+The reference board is a shared workspace feature in both orientations. It is not a Krita tool picker entry and it is not a normal paint layer.
+
+- Its floating window is screen-pinned and independently movable/resizable.
+- Reference Mode displays imported references; Canvas Overview displays the whole document and viewport.
+- Per-image opacity and saturation are adjustable.
+- Quick Eyedropper samples a reference pixel with a loupe. Offer source-pixel and displayed-pixel sampling.
+- Place on Canvas creates/uses a separate reference-image object for canvas-aligned tracing. It must never silently rasterize into a paint layer.
+- A locked overlay passes drawing input through to the active tool. Unlock to manipulate the reference.
+- Reuse Krita's reference-image model and storage paths where possible instead of implementing duplicate reference-image storage.
 
 ## 5. Orientation and responsive behavior
 
@@ -254,7 +286,7 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 | Top document bar | P0 | Navigation, document state, undo/redo and menu |
 | Color editor | P1 | Portrait sheet and landscape floating panel |
 | Brush quick controls | P1 | Context-specific size, opacity, flow and stabilizer |
-| Preset browser | P1 | Thumbnails, stroke preview, tags, search and favorites |
+| Preset browser | P1 | Thumbnails, stroke preview, tags, search and favorites |\n| Floating Reference Board | P1 | Movable/resizable multi-image window, opacity, Canvas Overview and Quick Eyedropper |\n| Canvas Overlay references | P1 | Canvas-pinned/screen-pinned placement, opacity and interaction lock |
 | Customization | P2 | Tool order, visibility, dock behavior and layout override |
 | Tablet/desktop adaptation | P2 | Preserve established docking flexibility |
 
