@@ -27,6 +27,7 @@ public:
     void kick();
     void terminateSwapper();
     void checkFreeMemory();
+    void requestMemoryTrim(bool severe);
 
     // Queue a low-memory trim on the swapper thread. Severe requests use a
     // lower target, but never discard tile data.
@@ -39,6 +40,7 @@ private:
     void run() override;
 
     void doJob();
+    void doTrimMemory(bool severe);
     template<class strategy> qint64 pass(qint64 needToFreeMetric);
 
 private:
