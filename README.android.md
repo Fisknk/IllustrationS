@@ -169,7 +169,9 @@ USB debugging enabled, then install the generated APK:
 
 ~~~bash
 adb devices
-adb install -r _packaging/<generated-apk-name>.apk
+APK="$(find _packaging -maxdepth 1 -type f -name '*.apk' -print -quit)"
+test -n "$APK" || { echo "No APK found in _packaging"; exit 1; }
+adb install -r "$APK"
 ~~~
 
 For an Android App Bundle (AAB), package the reusable artifacts first:
@@ -194,6 +196,24 @@ python build-tools/ci-scripts/build-android-package.py
 ~~~
 
 Install the newly generated APK with `adb install -r`.
+
+## Android memory defaults
+
+Android builds use a more conservative starting profile than desktop builds:
+
+- The tile-store memory budget defaults to 20% of physical system RAM instead
+  of the desktop default of 50%. This is a tile-store budget, not a hard limit
+  on the entire application process.
+- Animation rendering defaults to one image clone to avoid multiplying
+  document memory during parallel frame rendering.
+- Automatic idle-time animation-cache generation is disabled by default.
+  Animation playback and explicit rendering remain available; background
+  cache generation can be enabled in Performance settings.
+
+These are initial mobile defaults, not benchmarked guarantees for every device.
+The Performance settings can still override the defaults, and Android may
+terminate a process under system memory pressure before the tile-store limit
+is reached.
 
 ## Debugging
 
