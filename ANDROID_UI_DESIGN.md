@@ -2,233 +2,278 @@
 
 **Status: design proposal — not yet implemented.**
 
-This document translates the supplied ibisPaint screenshots into an IllustrationS interface plan. The screenshots are references for layout and interaction patterns, not assets to copy. IllustrationS keeps Krita's painting engine, document model, brush system and editing capabilities; this plan changes how the tools are presented on a phone.
+This document defines two responsive phone workspace modes inspired by the supplied ibisPaint screenshots. The existing left tool rail + central canvas + right layer panel composition is retained as **Landscape mode**. A separate **Portrait (upright) mode** is designed for a phone held vertically.
 
-The target is a portrait phone with an estimated logical width of about 430 dp. The runtime must measure the actual Android window size and density rather than hard-code that estimate.
+The screenshots are references for useful layout patterns, not assets to copy. IllustrationS keeps Krita's painting engine, document model, brush system and editing capabilities. The goal is to reorganize their presentation for touch-first use, not reproduce the desktop interface or replace the drawing engine.
 
-## 1. Design direction
+The initial phone target reports 720 × 1650 pixels, 6.71 inches and 268 dpi. That suggests roughly 430 × 985 dp only if Android uses 268 dpi as its effective density. The app must measure the real window dimensions, density and system insets at runtime.
 
-The phone workspace should borrow the useful structure visible in the references:
+## 1. Design principles
 
-- A narrow, icon-first vertical tool rail on the left.
-- A large central canvas with minimal permanent obstruction.
-- A layer panel that can appear along the right side.
-- A compact bottom quick-action bar.
-- Floating or popover controls for brush size, opacity and color.
-- A color editor with a wheel, square/value area, sliders and saved swatches.
+- **Canvas first:** the drawing area should receive the largest uninterrupted region possible.
+- **Portrait is a first-class workspace:** upright use must not be a squeezed version of landscape.
+- **Keep frequent tools reachable:** prioritize one-thumb access for common actions.
+- **Panels are contextual:** do not permanently occupy scarce canvas space with desktop-style dockers.
+- **Same tools, different presentation:** changing orientation must not change document semantics, brush behavior or available features.
+- **Progressive disclosure:** common controls stay visible; advanced settings appear in sheets, drawers or expandable sections.
+- **Respect Android windowing:** adapt to actual available width and height, including split-screen, foldables, system bars and display scaling.
 
-The goal is **canvas first, controls one tap away**. Do not shrink Krita's desktop dockers until they fit. Reorganize them into a small set of phone-friendly surfaces.
+Use a clean neutral visual language, clear active states, readable icons and labels, and consistent touch targets. Avoid controls that float over the canvas without a clear relationship to the active tool.
 
-Visual character: clean neutral panels, compact icons with clear active states, readable labels when a panel is expanded, and enough contrast to distinguish controls from the artwork. Avoid permanently floating windows that obscure the drawing.
+## 2. Portrait mode — upright phone
 
-## 2. Portrait workspace layout
+**This is the default phone layout for a narrow, vertically held device.** It is intentionally different from the landscape layout: no permanent left and right sidebars.
 
-### Top app bar
+### Top document bar
 
-A compact top bar holds document-level actions:
+A compact top bar contains:
 
 - Back/document navigation.
-- Current document name and unsaved-change indicator.
+- Document name, with a clear unsaved-change indicator.
 - Undo and redo.
-- Overflow menu for save, export, settings and less-used commands.
+- A menu for save, export, settings and less-used document actions.
 
-The bar should remain compact. The canvas can enter an optional distraction-reduced mode that hides nonessential chrome, while leaving a clear way to restore it.
-
-### Left vertical tool rail
-
-Use a narrow vertical rail with icons and touch-friendly hit areas. It should be scrollable or grouped rather than trying to show every Krita tool at once.
-
-Initial primary tools:
-
-1. Brush.
-2. Eraser.
-3. Color sampler.
-4. Fill.
-5. Selection.
-6. Transform.
-7. Text.
-8. Shape tools.
-9. Assistant/reference tools.
-10. Hand/canvas navigation.
-
-Related tools should live in long-press or expandable groups. The active tool must be visually obvious. A short label or tooltip should appear when a tool is selected, without permanently taking width from the canvas.
-
-The rail must not force the user to scroll through a huge desktop-style toolbox. The most common tools are always visible; secondary tools are grouped.
+Keep it to one compact row. Avoid placing numerous brush controls here; those belong near the bottom where they are easier to reach. In distraction-reduced mode, the bar can collapse while remaining easy to restore.
 
 ### Central canvas
 
-The canvas receives the remaining width and height. It is the dominant surface.
+The canvas fills nearly all space between the top bar and bottom tool dock.
 
-- Keep the drawing centered and preserve accurate zoom/pan behavior.
+- Do not reserve a permanent vertical tool rail or layer panel in this mode.
+- Keep the canvas centered and preserve its zoom and pan when controls open or close.
 - Pinch to zoom; two-finger drag to pan; optional two-finger twist to rotate.
-- Do not let opening a panel unexpectedly resize or move the document unless the user chooses a docked layout.
+- Provide visible fit-canvas and 100% zoom actions in a small canvas menu.
 - Preserve stylus pressure, tilt, rotation and supported hardware-button behavior.
-- Finger input should default to navigation when a stylus is being used; provide a clear setting for finger drawing.
-- Provide fit-canvas and 100% zoom actions.
-- Do not lower the actual artwork resolution to match the phone display.
+- When a stylus is active, fingers may default to canvas navigation; make finger drawing an explicit setting.
+- Do not reduce the actual document resolution to match the phone display.
 
-### Bottom quick-action bar
+A small optional floating shortcut may expose the active foreground color or navigation tool, but it must be movable or dismissible and must not become a second permanent toolbar.
 
-A compact bottom bar provides frequent context-sensitive actions:
+### Bottom tool dock — primary portrait control surface
 
-- Active brush/preset shortcut.
-- Brush size and opacity shortcut.
-- Foreground color swatch, opening the color editor.
-- Color history or palette shortcut.
-- Layer-panel toggle.
-- Optional undo/redo shortcuts when the top bar is hidden.
+Use a compact two-row dock attached to the bottom edge, above Android's navigation inset. This replaces the landscape side rail.
 
-The bar should adapt to the active tool. For example, the Fill tool can expose tolerance and reference-layer options instead of brush size. Avoid showing controls that do not apply to the current tool.
+**Row 1: context controls**
+
+Show only the controls relevant to the selected tool. For the Brush tool, the initial layout is:
+
+- Current brush preset shortcut.
+- Brush size.
+- Opacity.
+- Foreground color swatch.
+- A More control for flow, stabilizer and pressure settings.
+
+When Fill, Selection, Transform, Text or a shape tool is active, replace those controls with that tool's relevant options. Avoid showing brush-only controls for unrelated tools.
+
+**Row 2: primary tools**
+
+A horizontally scrollable, icon-first strip for the most-used tools:
+
+1. Brush.
+2. Eraser.
+3. Smudge/blender.
+4. Color sampler.
+5. Fill.
+6. Selection.
+7. Transform.
+8. Shape tools.
+9. Text.
+10. More/secondary tools.
+
+Use grouped tool choices for related variants. Keep the active tool obvious, and show a brief name when selected. The strip must not require the user to navigate a long list of every desktop tool.
+
+The bottom dock may collapse to a slim handle or a single tool row to provide more canvas space. It must be possible to restore it without relying on an undocumented gesture.
+
+### Layers in portrait mode
+
+Do **not** use a permanently docked right-side layer panel on a narrow upright phone. It would leave too little horizontal room for the canvas.
+
+Tapping the Layers action opens a focused **full-width layer sheet** from the bottom, expanding to most of the available height. It should be easy to dismiss and should not discard the current canvas position.
+
+The sheet contains:
+
+- Layer list with thumbnail, name and selected-state highlight.
+- Visibility and lock toggles.
+- Add paint layer, group, duplicate and delete actions.
+- Drag/reorder support with a clear drag handle.
+- Layer type and clipping/alpha-inheritance indicators where relevant.
+- A compact selected-layer properties area for opacity and blend mode.
+- Advanced properties in a collapsible section rather than permanently displayed for every layer.
+
+The sheet should keep the selected layer visible while its properties are edited. Destructive operations require deliberate confirmation where appropriate and remain undoable. When enough vertical space is available, the sheet can expand nearly full-screen; it should not attempt to squeeze the entire layer manager into a tiny floating card.
+
+### Color editor in portrait mode
+
+Tapping the color swatch opens a large bottom sheet, generally around half to two-thirds of the available height, with an expand-to-full-screen option.
+
+- Hue wheel.
+- Saturation/value square or equivalent picker.
+- Foreground/background color swap.
+- Recent colors and palette swatches.
+- Expandable RGB/HSV/hex numeric controls.
+- Clear dismiss and reset behavior.
+
+Keep the currently selected color visible on the invoking button. Do not leave a permanent color wheel covering the canvas.
+
+### Brush preset browser in portrait mode
+
+Open the preset browser as a tall, scrollable sheet or full-screen panel. A short popover is too cramped for meaningful preset discovery.
+
+- Search field at the top.
+- Horizontal category chips for Flat Color & Linework, Soft Shading, Highlights & Details, Hatching & Screentones, and Texture & Accents.
+- Favorites and recently used access.
+- Preset thumbnails and stroke previews.
+- Friendly IllustrationS display names, with original Krita resource identity available in details.
+- Brush settings in a separate expandable section.
+
+The browser should remember the last category and search state during the current editing session.
+
+## 3. Landscape mode — retain the supplied reference layout
+
+**The layout previously described in this plan is retained as Landscape mode.** It follows the second supplied ibisPaint screenshot: a left-side vertical tool rail, wide central canvas, right-side layer area and a bottom quick-action bar.
+
+### Top document bar
+
+- Document navigation and name.
+- Unsaved-change state.
+- Undo and redo.
+- Overflow menu for save, export and settings.
+
+### Left vertical tool rail
+
+Keep an icon-first vertical rail on the left. Show the most-used tools and group secondary variants in expandable or long-press groups. The active tool should have a clear state and a brief label when selected.
+
+### Central canvas
+
+The canvas occupies the broad center region. Preserve stylus and touch behavior, zoom/pan/rotation, fit-canvas and 100% zoom. Opening a layer panel should not unexpectedly recenter or zoom the artwork.
 
 ### Right-side layer panel
 
-The supplied reference keeps layers on the right. On a 430 dp phone, a permanently docked layer panel would consume too much canvas width, so the default phone behavior should be a **right-side overlay drawer**.
+When the available window width is sufficient, keep the layer panel docked on the right as shown in the reference. On narrower landscape windows, it may become an overlay drawer.
 
-The drawer should contain:
+Include layer thumbnails, names, visibility, lock, selection, opacity, blend mode, add/group/duplicate/delete and expandable advanced properties.
 
-- Layer thumbnail and name.
-- Visibility toggle.
-- Lock state.
-- Opacity and blend mode.
-- Selected-layer highlight.
-- Add layer, group, duplicate and delete actions.
-- A compact layer-type or properties tab when relevant.
+### Bottom quick-action bar
 
-Keep the layer list itself simple. Show advanced layer properties in a secondary panel or expandable section. The drawer should be resizable where practical and dismissible with a swipe or a clear close action.
+Keep frequently used context actions along the bottom:
 
-In landscape or on larger windows, the layer drawer may become a persistent docked panel if enough canvas width remains.
+- Active brush/preset.
+- Size and opacity.
+- Foreground color and palette shortcut.
+- Layer visibility/panel toggle.
+- Context-specific settings for non-brush tools.
 
-## 3. Floating controls and popovers
+Color and brush editors may appear as compact floating panels or popovers in landscape, provided they do not obstruct the focal canvas area.
 
-The first reference shows compact floating controls and a prominent color editor. IllustrationS should use those as contextual surfaces, not as permanent windows.
+## 4. Shared contextual panels
 
-### Brush quick controls
+The two layouts share the same features and state. Only the way panels are presented changes.
 
-Tapping the brush controls opens a small anchored popover or bottom sheet with:
+### Brush controls
 
-- Size.
-- Opacity.
-- Flow.
-- Stabilizer/smoothing.
-- Pressure toggle or pressure curve entry when supported.
+Expose size, opacity and the active preset quickly. Put flow, stabilizer/smoothing, pressure curve and advanced dynamics in an expandable panel. These controls must update the same underlying Krita brush settings rather than introduce duplicate IllustrationS-only brush behavior.
 
-The most frequently adjusted one or two values can remain on the bottom bar. Advanced dynamics belong in the full brush editor.
+### Preset browser
+
+Use the same tags, aliases, favorites, search and stroke previews in both modes. Portrait uses a tall sheet; landscape can use a wider floating or docked panel.
 
 ### Color editor
 
-Tapping the foreground swatch opens a color panel with:
+Use the same picker, palettes, recent colors and numeric controls in both modes. Portrait opens a bottom sheet; landscape opens a compact floating panel or dockable color area.
 
-- Hue wheel.
-- Saturation/value or equivalent square.
-- Foreground/background color swap.
-- Recent colors.
-- Palette swatches.
-- Numeric color controls and sliders in an expandable area.
+### Tool options
 
-The color editor should not permanently occupy the left side of the canvas. Make it a floating panel or bottom sheet that can be dismissed quickly.
+Tool options are contextual. Brush options should not remain visible when the user switches to Fill, Selection, Transform, Text or Shape. Preserve the active tool and its settings when switching between portrait and landscape.
 
-### Brush preset browser
+## 5. Orientation and responsive behavior
 
-The preset browser should be a bottom sheet or full-height panel, depending on window size.
+The app should not choose a layout from the physical device orientation alone. Use actual available window width/height in dp, system insets and windowing mode.
 
-- Show stroke previews and preset thumbnails.
-- Display IllustrationS purpose tags: Flat Color & Linework, Soft Shading, Highlights & Details, Hatching & Screentones, and Texture & Accents.
-- Show friendly display aliases first while retaining original Krita preset identity in details.
-- Provide search, favorites and recently used presets.
-- Expose brush settings without making the user navigate through many desktop tabs.
+- **Auto:** choose Portrait mode when the usable window is narrow and tall; choose Landscape mode when it is wide enough to support the side rail and layer panel without crushing the canvas.
+- **Portrait:** allow the user to explicitly keep the bottom-dock workspace.
+- **Landscape:** allow the user to explicitly keep the side-rail workspace.
+- **Tablet/desktop:** retain Krita's established docking behavior where appropriate.
 
-## 4. Interaction model
+The threshold must be determined by testing the real UI, not hard-coded from the phone's diagonal. A 430 dp-wide window should use Portrait mode. A landscape phone should use the landscape composition only when its actual usable width gives the canvas sufficient room.
 
-| Interaction | Default behavior |
-|---|---|
-| Stylus tip | Draw with the active tool |
-| One finger on canvas while stylus is active | Navigate canvas |
-| Two fingers | Pan and zoom |
-| Two-finger twist | Rotate canvas, if enabled |
-| Tap left tool | Select tool |
-| Long-press grouped tool | Open related tools |
-| Tap foreground color | Open color editor |
-| Tap brush shortcut | Open preset browser |
-| Tap layer toggle | Open right-side layer drawer |
-| Swipe drawer toward edge | Dismiss drawer |
+On rotation or a window-size change:
 
-Gestures must be discoverable and configurable. Do not make a critical operation available only through an undocumented gesture. Provide a visible hand/navigation tool and reset-view action as alternatives.
+- Preserve the document, selected layer, active tool, brush preset, color, zoom and canvas center.
+- Move tools and panels into their corresponding mode without resetting their values.
+- Do not duplicate a panel or leave it trapped off-screen.
+- Animate layout transitions gently, but never delay drawing input.
+- Keep system bars and gesture-navigation areas clear.
 
-## 5. Layout adaptation
+Store an optional user override for Auto/Portrait/Landscape. Default to Auto on phones, with upright Portrait mode selected automatically for the narrow target device.
 
-Use Android's actual window size in dp and available window insets, not the phone's marketing diagonal or a fixed pixel resolution.
+## 6. Interaction model
 
-### Compact portrait window
+| Interaction | Portrait mode | Landscape mode |
+|---|---|---|
+| Stylus tip | Draw with active tool | Draw with active tool |
+| One finger while stylus is active | Navigate canvas | Navigate canvas |
+| Two fingers | Pan and zoom | Pan and zoom |
+| Two-finger twist | Rotate canvas, if enabled | Rotate canvas, if enabled |
+| Select a tool | Bottom tool dock | Left tool rail |
+| Open tool options | Bottom context row/sheet | Bottom bar or contextual popover |
+| Open layers | Full-width layer sheet | Right dock or overlay drawer |
+| Open color | Bottom color sheet | Floating color panel/popover |
+| Browse presets | Tall/full-screen sheet | Wide floating or docked browser |
 
-- Left icon rail remains visible.
-- Canvas occupies the center.
-- Right layer panel overlays the canvas when opened.
-- Bottom bar provides the most important context actions.
-- Color, brush settings and preset selection use floating sheets.
+Gestures must be discoverable and configurable. Do not make a critical operation available only through an undocumented gesture. Always provide visible controls as alternatives.
 
-### Landscape phone window
-
-- Keep the left tool rail.
-- Use the extra horizontal space for a docked or wider layer panel when the remaining canvas is still usable.
-- Keep brush and color controls contextual.
-- Avoid simply stretching the portrait layout.
-
-### Tablet, desktop and resizable windows
-
-- Retain Krita's established docking behavior where appropriate.
-- Allow layer and tool panels to dock persistently.
-- Reuse the same tools and document systems; only the presentation changes.
-
-Do not force phone-specific layout rules onto tablet or desktop users.
-
-## 6. Component priorities
+## 7. Component priorities
 
 | Component | Priority | First implementation |
 |---|---|---|
-| Phone workspace shell | P0 | Top bar, left tool rail, canvas and bottom bar |
-| Tool grouping and active states | P0 | Primary tools always visible, secondary tools grouped |
-| Layer drawer | P0 | Right overlay with visibility, selection and basic actions |
-| Color editor | P1 | Wheel, value area, recent colors and swatches |
-| Brush quick controls | P1 | Size, opacity, flow and stabilizer |
+| Responsive workspace shell | P0 | Auto mode selection and preserve canvas state |
+| Portrait bottom tool dock | P0 | Context row plus scrollable primary-tool row |
+| Portrait layer sheet | P0 | Full-width layer list and selected-layer properties |
+| Landscape reference layout | P0 | Left tool rail, central canvas, right layers and bottom bar |
+| Top document bar | P0 | Navigation, document state, undo/redo and menu |
+| Color editor | P1 | Portrait sheet and landscape floating panel |
+| Brush quick controls | P1 | Context-specific size, opacity, flow and stabilizer |
 | Preset browser | P1 | Thumbnails, stroke preview, tags, search and favorites |
-| Contextual tool options | P1 | Bottom sheet changes with active tool |
-| Customizable layout | P2 | Reorder/hide tools and choose docked/overlay behavior |
-| Tablet/desktop adaptation | P2 | Keep existing docking flexibility |
+| Customization | P2 | Tool order, visibility, dock behavior and layout override |
+| Tablet/desktop adaptation | P2 | Preserve established docking flexibility |
 
-## 7. Accessibility and usability requirements
+## 8. Accessibility and usability requirements
 
-- Touch targets must be comfortably tappable.
+- Touch targets must be comfortably tappable in both layouts.
 - Icons need clear active, inactive and disabled states.
 - Frequently used actions should have labels or accessible descriptions.
 - Do not depend on color alone to communicate state.
 - Support system display scaling and font scaling without clipping controls.
-- Keep the canvas usable when a software keyboard appears.
+- Keep sheets usable when a software keyboard appears.
 - Ensure panels can be dismissed and reopened without losing the current tool or document state.
-- Make destructive layer operations deliberate and provide undo.
+- Make destructive layer operations deliberate and undoable.
+- Avoid placing frequently used actions in the very top corners on a tall phone; prioritize reachable bottom controls.
 
-## 8. Implementation sequence
+## 9. Implementation sequence
 
 1. Measure actual Android window size, density and insets; fix screen compatibility declarations.
-2. Build the phone workspace shell around the existing canvas widget.
-3. Add the left tool rail and group secondary tools.
-4. Implement the right overlay layer drawer.
-5. Add the bottom context bar and tool-specific option sheets.
-6. Add the color editor and brush quick controls.
-7. Adapt the preset chooser with friendly aliases and purpose categories.
-8. Test portrait, landscape, stylus, finger navigation, keyboard appearance and panel transitions on the target phone.
+2. Implement Auto/Portrait/Landscape mode selection and a shared workspace state model.
+3. Build the upright Portrait workspace first: top bar, canvas, two-row bottom tool dock and full-width layer sheet.
+4. Add the shared color editor, brush quick controls and tall preset browser.
+5. Retain and adapt the existing side-rail/right-layer composition as Landscape mode.
+6. Add friendly preset aliases and purpose categories to the browser.
+7. Validate rotation and window resizing without losing canvas position, selected layer or brush state.
+8. Test stylus, finger navigation, one-handed access, keyboard appearance and panel transitions on the target phone.
 9. Preserve and validate the existing tablet/desktop workspace.
 
-## 9. Non-goals
+## 10. Non-goals
 
 - Do not copy ibisPaint branding, icons, proprietary assets or exact screen artwork.
-- Do not replace Krita's canvas or painting engine to achieve this layout.
-- Do not permanently reserve both left and right sidebars on a narrow phone screen.
+- Do not replace Krita's canvas or painting engine to achieve these layouts.
+- Do not force the landscape sidebars into a narrow portrait window.
+- Do not permanently show a right-side layer panel in upright phone mode.
 - Do not remove advanced Krita tools; group them and make them discoverable.
-- Do not claim the interface is implemented until it has been built and tested on a phone.
+- Do not claim either layout is implemented until it has been built and tested on a device.
 
 ## Reference interpretation
 
-- The first supplied screenshot informs the compact floating brush controls and color-wheel panel.
-- The second supplied screenshot informs the left vertical tool rail, central canvas, right-side layers and bottom quick-action bar.
+- The first supplied screenshot informs compact floating brush controls and a prominent color-wheel panel.
+- The second supplied screenshot defines **Landscape mode**: left vertical tool rail, wide central canvas, right-side layers and bottom quick-action bar.
+- The upright Portrait mode is a separate adaptation for a narrow, tall phone: central canvas, compact top document bar, two-row bottom tool dock, and full-width contextual sheets for layers, color and presets.
 
 The result should feel familiar to someone who has used ibisPaint while remaining recognizably IllustrationS and retaining Krita's capabilities.
