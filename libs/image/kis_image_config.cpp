@@ -194,8 +194,16 @@ int KisImageConfig::poolLimit() const
 
 qreal KisImageConfig::memoryHardLimitPercent(bool requestDefault) const
 {
+#if defined Q_OS_ANDROID
+    // Keep the tile store conservative on Android: the tile budget is only
+    // one part of the process's native, Qt, and graphics memory usage.
+    constexpr qreal defaultLimit = 20.0;
+#else
+    constexpr qreal defaultLimit = 50.0;
+#endif
+
     return !requestDefault ?
-        m_config.readEntry("memoryHardLimitPercent", 50.) : 50.;
+        m_config.readEntry("memoryHardLimitPercent", defaultLimit) : defaultLimit;
 }
 
 void KisImageConfig::setMemoryHardLimitPercent(qreal value)
@@ -583,7 +591,13 @@ void KisImageConfig::setMaxNumberOfThreads(int value)
 
 int KisImageConfig::frameRenderingClones(bool defaultValue) const
 {
+#if defined Q_OS_ANDROID
+    // Each animation-rendering clone can retain another copy of image state.
+    // Keep the mobile default serial; users can still override it in settings.
+    const int defaultClonesCount = 1;
+#else
     const int defaultClonesCount = qMax(1, maxNumberOfThreads(defaultValue) / 2);
+#endif
     return defaultValue ? defaultClonesCount : m_config.readEntry("frameRenderingClones", defaultClonesCount);
 }
 
