@@ -4,12 +4,13 @@
 
 This document maps the tools and major feature systems present in the IllustrationS/Krita source tree into the planned phone interface. It complements [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md), which defines Portrait and Landscape layouts.
 
-The reference screenshots suggest two separate ideas:
+The reference screenshots and ibisPaint documentation show three separate layers of control:
 
-1. A **Tool Menu** for choosing which tool is active.
-2. A small **contextual quick-options strip** for settings that belong to the active tool, such as stabilization, rulers/assistants, snapping and curve behavior.
+1. The **Tool Selector** opens the menu for choosing the active tool.
+2. The **Properties** action opens quick settings for the current tool.
+3. The **upper utility strip** provides shortcuts such as View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources.
 
-These must not be confused. Tapping the brush-shaped Tool Menu opens the general tool picker. Tapping a tool activates it. Pressing and holding a tool opens that tool's settings. The small quick-options strip exposes only a few commonly used settings without opening the full settings panel.
+These must not be confused. Tapping the brush-shaped Tool Selector opens the general Tool Picker. Tapping a tool activates it. Pressing and holding a tool opens that exact tool's settings. Brush presets live in Brush Properties, not in the Tool Picker.
 
 ## 1. Interface model: mirror the useful ibisPaint structure, keep Krita capabilities
 
