@@ -69,6 +69,13 @@ public:
         m_swapper.checkFreeMemory();
     }
 
+    // Ask the swapper worker to reclaim cold tile memory after an OS
+    // low-memory notification. The request is processed asynchronously.
+    inline void requestMemoryTrim(bool severe)
+    {
+        m_swapper.requestMemoryTrim(severe);
+    }
+
     /**
      * \see m_memoryMetric
      */
