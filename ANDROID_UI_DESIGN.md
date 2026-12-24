@@ -70,7 +70,7 @@ A small optional floating shortcut may expose the active foreground color or nav
 
 ### Floating Reference Board
 
-Provide a movable reference window over the canvas, inspired by the official ibisPaint Reference Window workflow. It is separate from the bottom Tool Menu and from the Layers sheet.
+Provide a movable reference window over the canvas, inspired by the official ibisPaint Reference Window workflow. It is separate from the bottom Tool Selector and from the Layers sheet.
 
 - Open it from View / Canvas Aids and a quick-access button.
 - Drag its title bar to move it; drag a corner to resize it.
@@ -78,7 +78,7 @@ Provide a movable reference window over the canvas, inspired by the official ibi
 - Support multiple reference images with thumbnails and previous/next navigation.
 - Provide Reference mode (shows selected reference) and Canvas Overview mode (shows a reduced whole-canvas preview).
 - Include a per-image **Image Opacity** slider, saturation control, fit/reset transform, rotate and flip.
-- Long-press a point in the reference image to activate a loupe and Quick Eyedropper.
+- In Reference Mode, long-press a point in the reference image to sample its source pixel with a loupe. In Canvas Overview, long-press the mini-canvas to sample the corresponding composited canvas pixel.
 - Add **Place on Canvas** to show a reference as a separate canvas overlay, with adjustable opacity for tracing and comparison.
 - Canvas overlays can be canvas-pinned (move/scale with document coordinates) or screen-pinned (stay in the viewport).
 - Add an Interaction Lock so painting gestures pass through an overlay while locked; unlock to move/scale/rotate the image.
@@ -246,7 +246,7 @@ The reference board is a shared workspace feature in both orientations. It is no
 - Its floating window is screen-pinned and independently movable/resizable.
 - Reference Mode displays imported references; Canvas Overview displays the whole document and viewport.
 - Per-image opacity and saturation are adjustable.
-- Quick Eyedropper samples a reference pixel with a loupe. Offer source-pixel and displayed-pixel sampling.
+- Quick Eyedropper is mode-specific: Reference Pixel in Reference Mode, Canvas Pixel in Canvas Overview, and optional displayed-overlay sampling as an IllustrationS extension.
 - Place on Canvas creates/uses a separate reference-image object for canvas-aligned tracing. It must never silently rasterize into a paint layer.
 - A locked overlay passes drawing input through to the active tool. Unlock to manipulate the reference.
 - Reuse Krita's reference-image model and storage paths where possible instead of implementing duplicate reference-image storage.
