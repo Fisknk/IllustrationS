@@ -173,7 +173,7 @@ Planned on top: floating screen-pinned Reference Board, Canvas Overview viewport
 
 - The existing Pop-up Palette is implemented in `libs/ui/kis_popup_palette.cpp/.h`. It already includes tagged preset access, color selection/history, rotation, zoom, fit/100%, Canvas Only and mirror features. Add a visible phone action rather than depending on desktop right-click.
 - The existing sensor curve editor is `plugins/paintops/libpaintop/KisCurveOptionWidget.cpp/.h` and `libs/ui/widgets/kis_curve_widget.cpp/.h`.
-- Dynamic sensor registry and IDs are in `plugins/paintops/libpaintop/KisDynamicSensorFactoryRegistry.cpp` and `KisDynamicSensorIds.h`. Preserve sensor-specific curves and preset shapes; do not confuse them with the Bézier Curve Tool.
+- Dynamic sensor registry and IDs are in `plugins/paintops/libpaintop/KisDynamicSensorFactoryRegistry.cpp` and `KisDynamicSensorIds.h`. Preserve sensor-specific curves and preset shapes. Keep three concepts distinct: Bézier Curve Tool (vector path), Spline Assistant (stroke guide), and Sensor Response Curve (input-to-brush mapping).
 - Reuse the existing brush-resource manager and tag model for Quick Palette and Resource Library.
 
 ### Brush and assistants
@@ -277,6 +277,8 @@ The user's exact Android OS version/build is not yet recorded. The Gradle packag
 - Brush presets are reached through Brush Properties, not Tool Picker.
 - Properties reflects the active tool; quick Size/Opacity is shown for Brush/Eraser.
 - Stabilizer choices and settings map to the actual Krita smoothing modes.
+- Quick Palette opens from a visible action and preserves tagged presets, colors/history, zoom, rotation, Canvas Only and Mirror View.
+- Sensor Response Curve is separate from Bézier path drawing and Spline Assistant; sensor curves, point editing, preset shapes and saved curve data work.
 
 ### Reference Board
 - The board can move, resize, collapse, hide and restore.
@@ -287,7 +289,7 @@ The user's exact Android OS version/build is not yet recorded. The Gradle packag
 - References save/reopen and remain separate from normal paint exports.
 
 ### Existing Krita functionality
-- Layers/masks, color management, brush engines, selection, transform, fill, assistants, filters, generators and animation remain reachable when built.
+- Layers/masks, color management, brush engines and sensor curves, selection, all built transform modes, fill, assistants, Quick Palette, resource management, filters, generators, workspaces and animation remain reachable when built.
 - No dead entries appear for unbuilt optional tools/panels.
 - Desktop/landscape workflows remain intact.
 
