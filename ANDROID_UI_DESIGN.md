@@ -22,22 +22,22 @@ Use a clean neutral visual language, clear active states, readable icons and lab
 
 For the full source-backed mapping of Krita tools, brush engines, stabilizers, Bézier/path tools, assistants, rulers, layer types, color systems, filters, generators, dockers and extensions, see [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md). The feature map is the coverage checklist; this document defines where those features appear in the phone workspace.
 
-### Contextual quick-options strip
+### Upper utility strip — inspired by ibisPaint's upper-right controls
 
-Add a narrow row just below the top document bar and above the canvas. This corresponds to the small row of compact controls in the latest reference screenshot.
+The compact icon row shown at the top of the supplied ibisPaint reference is a **utility/action strip**, not a second tool picker. Keep it just below the document bar. Its initial categories are:
 
-- The strip belongs to the **currently active tool**; its controls change when the active tool changes.
-- Show around four to six high-frequency controls, with horizontal scrolling and a More button for the rest.
-- Simple settings can be toggled or cycled directly. Multi-value settings open a small anchored popover.
-- For the Brush tool, common entries include smoothing/stabilization mode, Snap to Assistants, assistant/ruler visibility, and symmetry/mirror.
-- For Bézier Curve, show curve auto-smoothing and angle snapping.
-- For Selection, show selection operation mode and quick feather/invert actions.
-- For Transform, show the relevant transform mode and interpolation shortcut.
-- Do not show brush-only options while another tool is active.
-- More opens the complete settings for the active tool. The same settings are also available by pressing and holding that tool in the Tool Menu.
-- Keep the strip collapsible so it can give the canvas more room.
+1. **View** — Reference Board visibility, canvas overview, grid/guides, pixel grid, canvas-only view and zoom interpolation.
+2. **Selection Area** — actions on the current selection (replace/add/subtract/intersect, invert, feather, grow/shrink, deselect); this is not the same as the Selection tools in the Tool Selector.
+3. **Stabilizer** — quick access to the active brush's smoothing mode and its details.
+4. **Shape** — shape-drawing choices and shape-specific controls.
+5. **Ruler / Canvas Aids** — assistants, guides, grid, snapping and symmetry aids.
+6. **Material / Resources** — patterns, gradients, textures and other installed resources. Do not imply that ibisPaint's online material service exists in IllustrationS.
 
-The strip is a quick-access surface, not a replacement for full settings. Every available Krita feature should remain findable through tool settings, Canvas Aids, Color, Layers, Animation, Effects, Document or global search. Do not put all of Krita's options on this row.
+The strip may scroll horizontally on narrow windows. Each item opens a compact contextual popover or panel; it does not become a permanent full-width settings dock.
+
+Some controls are context-sensitive. For example, the Stabilizer button is relevant to brush-like tools; Bézier Curve can expose curve/node options; Selection Area exposes selection operations; Shape exposes the selected shape's settings. Keep unrelated options hidden.
+
+The strip is only a shortcut surface. Every available Krita feature remains discoverable through the Tool Selector, Properties, Color, Layers, View/Canvas Aids, Effects, Animation, Document or global search.
 
 ## 2. Portrait mode — upright phone
 
@@ -56,7 +56,7 @@ Keep it to one compact row. Avoid placing numerous brush controls here; those be
 
 ### Central canvas
 
-The canvas fills nearly all space between the top bar and bottom tool dock.
+The canvas fills nearly all space between the top document bar, upper utility strip and bottom main toolbar.
 
 - Do not reserve a permanent vertical tool rail or layer panel in this mode.
 - Keep the canvas centered and preserve its zoom and pan when controls open or close.
@@ -86,29 +86,43 @@ Provide a movable reference window over the canvas, inspired by the official ibi
 
 The reference board may be moved over any part of the canvas, but it must not block ordinary drawing when interaction is locked. See [REFERENCE_BOARD_DESIGN.md](REFERENCE_BOARD_DESIGN.md) for storage, color sampling and acceptance criteria.
 
-### Bottom tool dock — primary portrait control surface
+### Bottom main toolbar — primary portrait control surface
 
-Use a compact dock attached to the bottom edge, above Android's navigation inset. This replaces the landscape side rail. The **brush-shaped button is the Tool Menu button**: it opens the tool picker; it is not a shortcut directly to brush presets.
+Use a compact main toolbar attached to the bottom edge, above Android's navigation inset. This adapts the structure documented in ibisPaint's Main Toolbar. It is not a row of every available tool.
 
-**Tool Menu behavior**
+The toolbar has distinct actions:
 
-- Tap the brush-shaped Tool Menu button to open a compact tool picker containing the available tool families (Brush, Eraser, Smudge/Blender, Color Sampler, Fill, Selection, Transform, Shape, Text and secondary tools).
-- Tap a tool in the picker to activate that tool and close the picker.
-- Press and hold a tool item to open that tool's settings. This should work consistently for Brush, Eraser, Fill, Selection, Transform, Shape, Text and other configurable tools.
-- For Brush, its settings include the brush preset browser plus size, opacity, flow, stabilizer and pressure controls. For Fill, show fill-specific settings; for Selection, selection-specific settings; and so on.
-- A long-press should open settings for the tool being held, not merely settings for whichever tool happened to be active previously.
-- Keep a visible settings affordance in the picker as an accessible alternative to long-press. Do not make tool settings discoverable only through a hidden gesture.
-- The active tool remains visibly indicated after the picker closes.
+| Button | Behavior |
+|---|---|
+| **Brush / Eraser Toggle** | Quickly switches between the current Brush and Eraser configurations without replacing the user's selected brush preset. |
+| **Tool Selector** | Shows the current tool's icon (often a brush icon). Tapping it opens the Tool Picker; it does not open the brush-preset list directly. |
+| **Properties** | Opens the current tool's quick properties. For Brush/Eraser this includes quick Size and Opacity sliders and a route to full settings; for other tools it shows their relevant properties. |
+| **Color** | Opens the color selector, recent colors and palettes. |
+| **Canvas Only / Fullscreen** | Toggles a distraction-reduced canvas view while preserving a way to restore the toolbar. |
+| **Undo / Redo** | Direct actions with clear disabled states when unavailable. |
+| **Layers** | Opens the Portrait Layers sheet. |
+| **Back / Document** | Returns to document navigation or closes the current document through a deliberate save/discard flow. |
 
-**Context row**
+At approximately 430 dp width, use compact icon buttons with comfortable touch targets and let the main toolbar scroll horizontally or move less-frequent actions into a clearly labelled More menu when needed. Do not shrink hit targets to fit every desktop command.
 
-Show only controls relevant to the active tool. For Brush, provide a quick route to the current preset, size, opacity and foreground color; put flow, stabilizer and pressure controls in the expanded Brush settings. When Fill, Selection, Transform, Text or a shape tool is active, replace brush-only controls with that tool's relevant options.
+**Tool Selector behavior**
 
-**Other bottom actions**
+- Tap the current-tool button to open the Tool Picker with the source-backed Krita tools grouped by task.
+- Tap a tool entry to activate it and close the picker.
+- Press and hold a tool entry to open that tool's settings. This applies to Brush, Eraser, Fill, Selection, Transform, Shape/Path, Text and other configurable tools.
+- Show a visible settings affordance on each tool entry as an alternative to long-press.
+- Tool settings must apply to the exact tool being held, not the previously active tool.
+- The active tool remains visually indicated after the picker closes.
 
-Keep Layers, Color and other frequent actions as separate buttons. The Layers action opens the layer sheet; the Color action opens the color editor. Neither should be conflated with the Tool Menu.
+**Properties behavior**
 
-The bottom dock may collapse to a slim handle or a smaller action row to provide more canvas space. It must be possible to restore it without relying on an undocumented gesture.
+- Properties is distinct from the Tool Picker and the Color panel.
+- For Brush/Eraser, expose Quick Size and Quick Opacity sliders immediately, plus a Brush window/preset browser and a route to the complete brush settings.
+- For Fill, Selection, Transform, Shape/Path, Text and other tools, show the active tool's relevant high-frequency properties.
+- Full settings remain available by long-pressing the tool entry or choosing Settings from the Properties surface.
+- Do not show brush-only settings for unrelated tools.
+
+The toolbar may collapse to a small handle or compact row to give the canvas more space. It must be possible to restore it with a visible control; do not rely only on an undocumented gesture.
 
 ### Layers in portrait mode
 
@@ -197,20 +211,21 @@ The same Floating Reference Board is available in Landscape mode. It can float o
 
 The two layouts share the same features and state. Only the way panels are presented changes.
 
-### Tool picker and per-tool settings
+### Tool Selector, Brush/Eraser Toggle and Properties
 
-Keep tool selection separate from brush preset selection:
+These are three different controls and must remain distinct:
 
-- Tapping the brush-shaped Tool Menu button opens the menu of tool families.
-- Tapping a tool selects it.
-- Pressing and holding a tool opens that tool's settings.
-- The Brush tool's settings include brush presets and brush-specific parameters; they are not the general tool picker.
-- Each other tool opens its own relevant options, using the same underlying Krita settings and behavior.
-- Provide an explicit settings button as an alternative to long-press, and ensure long-press does not interfere with normal tap selection.
+- **Brush/Eraser Toggle:** swaps quickly between the current brush and eraser configurations.
+- **Tool Selector:** opens the general Krita Tool Picker. The button shows the active tool icon; when Brush is active it may look like a brush icon.
+- **Properties:** opens quick controls for the active tool. For brush-like tools, this includes size and opacity quick sliders; other tools expose their own high-frequency properties.
+- **Long-press a tool entry:** opens the full settings for that specific tool. Also provide a visible Settings action so long-press is never the only discovery path.
+- **Brush Preset Browser:** lives inside Brush Properties/Brush Settings, not inside the general Tool Picker.
+
+Do not create a second drawing tool engine or duplicate settings model. These controls should route to the existing Krita tool manager, paint-op preset/resource system and per-tool option widgets.
 
 ### Brush controls
 
-Expose size, opacity and the active preset quickly. Put flow, stabilizer/smoothing, pressure curve and advanced dynamics in an expandable panel. These controls must update the same underlying Krita brush settings rather than introduce duplicate IllustrationS-only brush behavior.
+Keep quick Size and Opacity controls close at hand. The full Brush Settings surface should organize the inherited features into readable sections: Presets, Basic, Tip/Shape, Fade, Dynamics/Sensors, Texture, Color/Blending, Stabilization and Advanced/Engine (only show relevant sections for the active engine). Include brush favorites, recently used presets, custom aliases and stroke previews. Preserve all supported engine controls; do not reduce Krita's brush system to a small fixed subset.
 
 ### Preset browser
 
@@ -265,13 +280,17 @@ Store an optional user override for Auto/Portrait/Landscape. Default to Auto on 
 | One finger while stylus is active | Navigate canvas | Navigate canvas |
 | Two fingers | Pan and zoom | Pan and zoom |
 | Two-finger twist | Rotate canvas, if enabled | Rotate canvas, if enabled |
-| Tap brush-shaped Tool Menu button | Open the tool picker | Open tool picker if using compact tool access |
-| Tap a tool in picker/rail | Activate that tool | Activate that tool |
-| Press and hold a tool | Open that tool's settings | Open that tool's settings |
-| Open Brush presets | Brush settings/preset browser, not the general tool picker | Brush settings/preset browser |
+| Tap current-tool icon / Tool Selector | Open the Tool Picker | Open tool picker or select from left rail |
+| Tap a tool entry | Activate that tool | Activate that tool |
+| Press and hold a tool entry | Open that tool's settings | Open that tool's settings |
+| Tap Brush/Eraser Toggle | Swap Brush and Eraser | Swap Brush and Eraser |
+| Tap Properties | Open active tool's quick properties | Open active tool's quick properties |
+| Open Brush presets | Brush Properties/Brush Settings, not Tool Picker | Brush Properties/Brush Settings |
+| Tap upper View shortcut | Open view actions / Reference Board | Open view actions / Reference Board |
+| Tap Stabilizer shortcut | Open Brush Smoothing controls | Open Brush Smoothing controls |
+| Tap Ruler shortcut | Open Canvas Aids / Assistants | Open Canvas Aids / Assistants |
 | Open layers | Full-width layer sheet | Right dock or overlay drawer |
 | Open color | Bottom color sheet | Floating color panel/popover |
-| Browse presets | Tall/full-screen sheet | Wide floating or docked browser |
 
 Gestures must be discoverable and configurable. Do not make a critical operation available only through an undocumented gesture. Always provide visible controls as alternatives.
 
@@ -280,7 +299,7 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 | Component | Priority | First implementation |
 |---|---|---|
 | Responsive workspace shell | P0 | Auto mode selection and preserve canvas state |
-| Portrait bottom tool dock | P0 | Context row plus scrollable primary-tool row |
+| Portrait main toolbar | P0 | Tool Selector, Brush/Eraser Toggle, Properties, Color, Undo/Redo, Layers and View actions |\n| Portrait upper utility strip | P0 | View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources shortcuts |
 | Portrait layer sheet | P0 | Full-width layer list and selected-layer properties |
 | Landscape reference layout | P0 | Left tool rail, central canvas, right layers and bottom bar |
 | Top document bar | P0 | Navigation, document state, undo/redo and menu |
