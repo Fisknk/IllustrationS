@@ -84,11 +84,34 @@ The Properties button is not the Tool Picker. It displays quick options for the 
 
 Only show properties that exist for the active tool. Tool settings are surfaced from Krita's existing per-tool option widgets/action system; IllustrationS should not invent a second set of brush or document parameters.
 
+## 2. Krita Quick Palette
+
+Krita's existing Pop-up Palette is a distinctive on-canvas quick-access feature, not just a generic context menu. The phone interface should preserve it as **Quick Palette**.
+
+Source:
+- `libs/ui/kis_popup_palette.cpp`
+- `libs/ui/kis_popup_palette.h`
+
+Provide a visible Quick Palette action in the Portrait Main Toolbar and a matching Landscape shortcut. Preserve:
+- Tagged brush preset ring.
+- Foreground/background color indicators.
+- Color selector and recent-color history.
+- Canvas rotation control.
+- Zoom, Fit Canvas and 100% zoom.
+- Canvas Only.
+- Mirror View.
+- Configurable on-canvas docker/HUD area, including Brush HUD where built.
+
+Do not require right-click on a phone. A dedicated visible action is the default; optional stylus-secondary-button and custom canvas-input mappings can be configured. Avoid assigning a default one-finger long-press on the canvas because it conflicts with drawing, Tool Picker long-press and Reference Board Quick Eyedropper.
+
+See [KRITA_FEATURE_COVERAGE_AUDIT.md](KRITA_FEATURE_COVERAGE_AUDIT.md) for the detailed mobile adaptation and tests.
+
 ## 2. Global navigation and feature discovery
 
 - **Tool Picker:** every source-backed tool, grouped by task; secondary tools are searchable.
 - **Properties:** quick settings for the active tool; full settings are also reached by long-press on its Tool Picker entry.
 - **Brush Presets:** a separate browser inside Brush Properties, with categories, favorites, recent brushes, search, thumbnails and stroke previews.
+- **Quick Palette:** adapt Krita's existing on-canvas Pop-up Palette for tagged brush presets, foreground/background colors, recent colors, canvas rotation, zoom, Fit/100%, Canvas Only and Mirror View.
 - **Color:** color wheel/selector, numeric fields, recent colors, palettes and mixer.
 - **Layers:** layer stack, layer types, masks and selected-layer properties.
 - **Canvas Aids:** rulers, guides, grid, assistants, snapping, symmetry and mirror axes.
@@ -217,6 +240,7 @@ Organize the inherited brush editor into understandable sections:
 6. **Color & blending** — color source, mixing, blending mode and relevant engine-specific behavior.
 7. **Texture** — texture source, scale, strength, pattern and application mode.
 8. **Advanced / Engine** — engine-specific controls, masked brush and less common parameters.
+9. **Sensor Curves** — an editable curve for each supported brush-property/input-sensor pairing, with sensor selector, curve presets, control points and reset.
 
 Keep the full inherited settings available. Use progressive disclosure, not a reduced brush engine.
 
@@ -257,6 +281,26 @@ The actual Krita Freehand Brush options in this source use five smoothing modes.
 - Snap Eraser — separately allow or disable snapping while erasing.
 
 The source also has action names for switching directly between No Smoothing, Basic, Weighted, Stabilizer and Pixel Perfect. The quick Stabilizer button can cycle or open a compact mode chooser; a small settings arrow opens these mode-specific details.
+
+### Sensor-response curves (separate from Bézier drawing paths)
+
+Krita also has an editable cubic curve widget for mapping input sensors to brush properties. This is likely the graph/curve control that can be confused with the Bézier Curve drawing tool, but they are different features.
+
+The current dynamic sensor registry contains Pressure, Pressure In, Speed, Tangential Pressure, Rotation, X-Tilt, Y-Tilt, Tilt Direction, Tilt Elevation, Drawing Angle, Distance, Time, Fade, Perspective, Fuzzy Dab and Fuzzy Stroke. Only show sensors supported by the selected paint property/engine and available input device.
+
+The existing curve widget supports adding, moving and removing control points, corner/smooth behavior and curve presets:
+- Linear and Reverse Linear.
+- J and L.
+- S and Reverse S.
+- U and Arch.
+
+IllustrationS should expose this as **Brush Settings > Dynamics > Response Curve**. Use a larger touch graph, visible add/remove/reset actions and the existing serialized curve model. Do not replace it with a generic Bézier path editor.
+
+Relevant source:
+- `plugins/paintops/libpaintop/KisCurveOptionWidget.cpp/.h`
+- `libs/ui/widgets/kis_curve_widget.cpp/.h`
+- `plugins/paintops/libpaintop/KisDynamicSensorFactoryRegistry.cpp`
+- `plugins/paintops/libpaintop/KisDynamicSensorIds.h`
 
 ### Mapping ibisPaint stabilizer behavior accurately
 
@@ -448,6 +492,7 @@ These should live in a **Canvas / View** menu, not the Tool Picker:
 - Canvas-only / distraction-free view.
 - Full-screen.
 - Zoom, fit canvas and 100%.
+- Krita Quick Palette: tagged presets, current colors, color history, rotation, zoom, fit/100%, Canvas Only and Mirror View.
 - Canvas rotation and reset rotation.
 - Mirror View (changes the view, not the document pixels).
 - Wrap Around Mode for seamless texture work.
@@ -590,7 +635,8 @@ Do not promise one-to-one behavior where the current source does not provide it:
 
 ## 16. Source inventory and compatibility notes
 
-This map was checked against the current IllustrationS source tree:
+This map was checked against the current IllustrationS source tree. For a deeper audit of Krita-specific features that are easy to miss in a phone redesign (Pop-up Palette, editable sensor curves, resource bundles/tags, saved workspaces, advanced transforms, canvas-only/view modes and Android platform restrictions), see [KRITA_FEATURE_COVERAGE_AUDIT.md](KRITA_FEATURE_COVERAGE_AUDIT.md).
+
 
 - Tools: `plugins/tools/` and its tool subdirectories.
 - Brush engines: `plugins/paintops/`.
