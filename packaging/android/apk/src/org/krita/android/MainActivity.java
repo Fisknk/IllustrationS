@@ -10,6 +10,7 @@ package org.krita.android;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.content.ComponentCallbacks2;
 import android.app.AlertDialog;
 import android.app.ApplicationExitInfo;
 import android.app.ForegroundServiceStartNotAllowedException;
@@ -113,6 +114,31 @@ public class MainActivity extends QtActivity {
             }
         }
         return null;
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+
+        // Running-level notifications use smaller values than background
+        // notifications, so handle both ranges without matching exact levels.
+        if (!haveLibsLoaded || level < ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            return;
+        }
+
+        boolean severe =
+            (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL &&
+             level < ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) ||
+            level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND;
+        JNIWrappers.onTrimMemory(severe);
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        if (haveLibsLoaded) {
+            JNIWrappers.onTrimMemory(true);
+        }
     }
 
     @Override
