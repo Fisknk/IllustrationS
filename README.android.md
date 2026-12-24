@@ -20,57 +20,85 @@ that script is not present here.
 Use a separate build directory for each ABI. The examples below build
 `arm64-v8a`.
 
-## Prerequisites
+## Prerequisites and pinned Android toolchains
 
-Install or prepare:
+The native CMake/dependency build and the Gradle APK packaging step have
+separate Android toolchain configuration. Do not replace one version with
+the other.
 
-- JDK 17.
-- Python 3.10 or newer.
-- Git, CMake, Ninja or Make, and the usual Linux build utilities.
-- Android command-line tools / SDK.
-- The Android NDK version selected by the current Krita Android toolchain.
-  The upstream Android manual currently documents NDK r22b; check the
-  dependency-management toolchain and CI configuration before changing it.
-- Android SDK Platform 33, Platform Tools, and Build Tools 30.0.3 and 34.0.0.
+| Part | Current repository / CI setting |
+|---|---|
+| Host | Linux x86_64; CI image `krita-android-sdk36-2204` |
+| Java | JDK 17 |
+| Python | Python 3.10+ |
+| Native CMake / Qt dependency toolchain | Krita Android workflow currently documents NDK r22b; verify the resolved CI dependency environment |
+| Gradle wrapper | Gradle 8.13 |
+| Android Gradle Plugin | 8.12.0 |
+| Gradle packaging NDK | 27.3.13750724 |
+| Gradle packaging Build Tools | 36.0.0 |
+| Android target SDK | 36 |
+| Android minimum SDK in Gradle | 24 |
+| Primary ABI | `arm64-v8a` |
 
-The Gradle wrapper in `packaging/android/apk` downloads the Gradle version
-required by this source tree; a separate system Gradle installation is not
-needed.
+The CI image is named `krita-android-sdk36-2204`. The Gradle project reads
+`compileSdk` from `androidCompileSdkVersion`, which is not declared directly
+in the checked-in `build.gradle`; it is supplied by the generated Android
+packaging project/tooling. Confirm that generated value in
+`_build/krita_build_apk` during a real packaging run before changing the
+compile SDK.
 
-The Android build also needs Krita's Android dependency set, including its Qt
-Android build. Fetch and prepare those dependencies through
+The native CMake build follows the Krita Android toolchain and dependency
+workflow. The upstream Android build guide documents NDK r22b, and the CI
+configuration refers to that native toolchain environment. The generated
+Gradle package project separately pins NDK 27.3.13750724, Build Tools 36.0.0,
+target SDK 36 and minimum SDK 24. Keep both NDK revisions installed when the
+build workflow requires both; do not overwrite the native toolchain NDK with
+the Gradle packaging NDK.
+
+The Gradle wrapper in `packaging/android/apk` downloads Gradle 8.13, so a
+separate system Gradle installation is not needed. The Android build also
+needs Krita's Qt/Android dependency set. Fetch and prepare it through
 `krita-deps-management` and `krita-ci-utilities`; do not substitute an
 arbitrary desktop Qt installation.
 
 ## 1. Set up the Android SDK and NDK
 
-Install the Android command-line tools and the NDK using Google's official
-Android Studio / command-line-tools downloads. Keep the SDK and NDK paths
-consistent for every build. For example:
+Install the Android command-line tools and SDK components using Google's
+official Android Studio / command-line-tools downloads. Keep the SDK location
+consistent for every build:
 
 ~~~bash
 export ANDROID_ROOT="$HOME/Android"
 export KDECI_ANDROID_SDK_ROOT="$ANDROID_ROOT/sdk"
-export KDECI_ANDROID_NDK_ROOT="$ANDROID_ROOT/android-ndk-r22b"
 export ANDROID_HOME="$KDECI_ANDROID_SDK_ROOT"
 export PATH="$KDECI_ANDROID_SDK_ROOT/platform-tools:$KDECI_ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
 ~~~
 
-Adjust the NDK directory if you extracted it somewhere else. Install the SDK
-components and accept their licenses:
+Install the SDK platform and packaging tools used by the current CI/Gradle
+configuration, plus the two NDK revisions required by their respective
+stages. NDK r22b corresponds to package revision 22.1.7171670:
 
 ~~~bash
 sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" --licenses
 sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" platform-tools
-sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "platforms;android-33"
-sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "build-tools;30.0.3"
-sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "build-tools;34.0.0"
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "platforms;android-36"
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "build-tools;36.0.0"
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "ndk;22.1.7171670"
+sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "ndk;27.3.13750724"
 ~~~
 
-Do not use the NDK r18b / API 21 commands from the former README. The Android
-minimum API level in the current Krita build documentation is 23. When the
-upstream CI image or dependency manifest changes its pinned SDK/NDK versions,
-follow those versions rather than mixing toolchains.
+For the native CMake/dependency stage, set `KDECI_ANDROID_NDK_ROOT` to the
+r22b installation selected by the Krita dependency-management workflow. The
+Gradle packaging project uses its separately pinned NDK
+27.3.13750724 from the Android SDK side-by-side NDK directory. Keep both
+installed; do not point both stages at an arbitrary single NDK version.
+
+The checked-in Android manifest declares an OpenGL ES 3.0 minimum and the
+Gradle package configuration currently declares `minSdkVersion 24`. Do not
+use the old NDK r18b / Android API 21 commands from the former README. When
+the CI image, dependency-management manifest or Gradle packaging project
+changes, update this matrix from the generated configuration and CI rather
+than copying versions from an unrelated Krita release or the online manual.
 
 ## 2. Fetch the Android build dependencies
 
