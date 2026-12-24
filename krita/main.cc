@@ -59,6 +59,7 @@
 #include <QtAndroid>
 #include <KisAndroidCrashHandler.h>
 #include <KisAndroidUtils.h>
+#include "tiles3/kis_tile_data_store.h"
 #endif
 
 #if defined Q_OS_WIN
@@ -159,6 +160,14 @@ void resetRotation()
 #endif
 
 #ifdef Q_OS_ANDROID
+extern "C" JNIEXPORT void JNICALL
+Java_org_krita_android_JNIWrappers_onTrimMemory(JNIEnv* /*env*/,
+                                               jobject /*obj*/,
+                                               jboolean severe)
+{
+    KisTileDataStore::instance()->requestMemoryTrim(severe == JNI_TRUE);
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_org_krita_android_JNIWrappers_saveState(JNIEnv* /*env*/,
                                              jobject /*obj*/,
