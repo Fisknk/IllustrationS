@@ -103,7 +103,8 @@ The target rendering language combines bold, clean shapes with selected soft tra
 
 **Planned; high priority.** See [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md) for the two-mode specification.
 
-- Treat upright **Portrait mode** as the default on narrow phone windows: compact top document bar, central canvas, bottom Tool Menu button, contextual tool settings, and full-width sheets for layers, color and presets.
+- Treat upright **Portrait mode** as the default on narrow phone windows: compact top document bar, a contextual quick-options strip, central canvas, bottom Tool Menu button, contextual tool settings, and full-width sheets for layers, color and presets.
+- Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) as the feature coverage checklist so the complete Krita tool and feature inventory remains reachable through the phone UI without overloading the main workspace.
 - In Portrait mode, tapping the brush-shaped Tool Menu button opens the general tool picker; tapping a tool activates it; pressing and holding a tool opens that tool's settings. Brush preset selection lives inside Brush settings, not the general tool picker.
 - Retain the existing ibis-inspired **Landscape mode** composition: left vertical tool rail, central canvas, right-side layer panel and bottom quick-action bar.
 - Do not force landscape sidebars into a narrow portrait window or permanently reserve a right-side layer panel in upright mode.
@@ -185,7 +186,9 @@ This is the concrete Android execution plan for the initial low-end phone target
 **Goal: implement two responsive workspaces described in [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md), with upright Portrait mode as the default for a narrow phone and the previously planned side-rail composition retained as Landscape mode.**
 
 - Build a compact top document bar with navigation, document state, undo/redo and overflow actions.
+- Add the small contextual quick-options strip below the top bar. It changes with the active tool and exposes a few high-frequency controls such as smoothing, assistant snapping, rulers, symmetry or curve snapping, with a More button for full settings.
 - Implement **Portrait mode first**: central canvas, bottom Tool Menu button, context-sensitive tool options and full-width sheets for layers, color and brush presets.
+- Map the full inherited Krita feature set into the phone UI using [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md): tools, brush engines, stabilizers, Bézier/path tools, assistants/rulers, layers/masks, colors, filters, generators, animation, panels and extensions. Preserve access without putting every feature on the main toolbar.
 - In Portrait mode, tapping the brush-shaped Tool Menu button opens the general tool picker; tapping a tool activates it; pressing and holding a tool opens that specific tool's settings. Brush settings include brush presets and brush parameters, while other tools expose their own options.
 - Keep an explicit settings affordance as an alternative to long-press so important controls are discoverable and accessible.
 - In Portrait mode, keep the canvas free of permanent left/right rails. Do not squeeze the right-side layer panel into the narrow display.
