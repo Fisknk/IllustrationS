@@ -55,6 +55,7 @@ Krita's Android toolchain and packaging scripts.
 - [Krita feature-to-phone UI map](ANDROID_FEATURE_UI_MAP.md)
 - [Reference Board and canvas overlay design](REFERENCE_BOARD_DESIGN.md)
 - [Android implementation readiness and source integration plan](IMPLEMENTATION_READINESS.md)
+- [Krita-specific feature preservation audit](KRITA_FEATURE_COVERAGE_AUDIT.md)
 - [Krita build instructions](https://docs.krita.org/en/untranslatable_pages/building_krita.html)
 - [Krita development documentation](https://docs.krita.org/en/untranslatable_pages.html)
 - [Repository coding notes](HACKING)
