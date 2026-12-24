@@ -101,14 +101,18 @@ The target rendering language combines bold, clean shapes with selected soft tra
 
 ### B1. Phone-first interface
 
-**Planned; high priority.**
+**Planned; high priority.** See [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md) for the detailed layout and interaction specification based on the supplied ibisPaint references.
 
+- Use a canvas-first workspace: compact top app bar, icon-first left tool rail, central canvas, context-sensitive bottom quick-action bar, and right-side layer drawer.
+- On compact portrait phones, make the layer panel an overlay rather than permanently consuming canvas width. Permit docked panels when a larger landscape/tablet window has room.
+- Provide floating or sheet-based color wheel, brush controls and preset browser instead of permanent desktop-style dockers.
+- Group secondary tools so common tools remain immediately available without showing the entire desktop toolbox.
 - Correct Android screen support declarations for ordinary phone-sized screens.
-- Use adaptive layouts for portrait and landscape.
-- Keep the canvas dominant and move secondary panels into compact drawers, sheets or contextual popovers.
+- Use actual Android window size, density and insets to adapt portrait, landscape, tablet and resizable windows.
 - Make brush, color, layer and undo controls reachable with one hand where practical.
 - Increase touch target sizes without wasting the available canvas area.
-- Support stylus and finger input as separate interaction modes.
+- Preserve stylus pressure/tilt and distinguish stylus drawing from finger navigation.
+- Keep Krita's existing tools, document model and painting engine; this is a presentation/layout adaptation, not a drawing-engine rewrite.
 
 ### B2. Canvas interaction
 
@@ -179,16 +183,18 @@ This is the concrete Android execution plan for the initial low-end phone target
 
 ### Phase 2 - Make the application usable on phones
 
-**Goal: reorganize the interface for a narrow touch-first screen instead of shrinking the desktop layout. This is the first major user-facing milestone.**
+**Goal: implement the canvas-first phone workspace specified in [ANDROID_UI_DESIGN.md](ANDROID_UI_DESIGN.md), instead of shrinking the desktop layout. This is the first major user-facing milestone.**
 
-- Enable normal-sized Android screen support.
-- Replace permanently visible desktop-style dockers with collapsible panels or contextual drawers.
-- Provide a compact tool selector and a bottom tool-options area.
-- Keep the canvas as the main workspace.
-- Adapt the layer panel for narrow screens.
-- Support portrait and landscape layouts.
-- Preserve stylus, finger and gesture interaction, with clear separation between drawing and canvas navigation.
-- Keep touch targets large enough to use comfortably without consuming excessive canvas area.
+- Build a compact top app bar with document navigation, title, undo/redo and overflow actions.
+- Build an icon-first left tool rail with grouped secondary tools and clear active states.
+- Keep the central canvas dominant.
+- Add a context-sensitive bottom quick-action bar for the active tool, brush settings, foreground color and layer access.
+- Implement a right-side overlay layer drawer for compact portrait windows; allow docked panels when a larger window has room.
+- Implement contextual color-wheel, brush-settings and preset-browser sheets/popovers.
+- Enable normal-sized Android screen support and adapt to actual Android window size, density and insets.
+- Support portrait and landscape layouts, stylus drawing, finger navigation, pinch zoom, two-finger pan and discoverable alternatives to gestures.
+- Keep touch targets comfortable without permanently consuming canvas width.
+- Preserve Krita's painting engine and document behavior; change the interface presentation, not the rendering architecture.
 
 The target device reports a 720 × 1650 display at 268 dpi, approximately 430 × 985 dp if that density is used by Android. Confirm the actual window size and density at runtime before locking layout breakpoints.
 
