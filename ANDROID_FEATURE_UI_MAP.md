@@ -120,7 +120,7 @@ The phone Tool Menu should group them by task:
 | Dynamic Brush | Dynamic Brush | Advanced paint tools |
 | Multibrush | Symmetry / Multibrush | Advanced paint tools |
 | Calligraphy | Calligraphy | Advanced paint tools |
-| Comic Panel Editing | Comic Panels | Comic / Layout group |
+| Comic Panel Editing | Comic Panels | Official manual-listed, but no corresponding plugin is listed in this checkout's plugins/tools/CMakeLists.txt; keep hidden until build/runtime availability is verified |
 | Lazy Brush | Colorize Mask Editor | Color / Advanced group; appears when working with a Colorize Mask |
 | Knife tool (vector-layer shape cutter) | Cut / Split Vector Shape | Vector / Comic group; contextual to vector layers |
 
@@ -190,6 +190,19 @@ Krita's source tree has these brush-engine modules under `plugins/paintops/`. Th
 | Tangent Normal | Tangent-space normal-map painting | Brush Settings > Engine / Technical |
 
 The MyPaint engine is conditional on `LibMyPaint_FOUND` in the source build. Do not show it as available if the engine was not compiled.
+
+### Current source/build availability rules
+
+The current checkout's top-level `plugins/tools/CMakeLists.txt` explicitly adds Basic, Default, Selection, Crop, Polygon, Polyline, Transform, Dynamic Brush, Karbon, Lazy Brush, Smart Patch, SVG Text, Enclose & Fill and Knife tool modules. This is the more reliable availability check than relying on a tool icon or a newer manual page.
+
+Other current build conditions:
+- MyPaint brush engine: built only when `LibMyPaint_FOUND`.
+- SeExpr generator: built only when `KSeExpr_FOUND`.
+- Small Color Selector docker: excluded on Android by the `NOT ANDROID` condition.
+- LUT docker: excluded on Android by the `NOT ANDROID` condition (and requires OCIO).
+- The official Krita Manual may describe tools that are not included in this exact fork snapshot. The Comic Panel tool appears in the manual and has icon assets in this source tree, but no matching plugin directory is in the current top-level tools CMake list. Do not surface it as available until verified in an actual Android build.
+
+The phone UI should query the compiled tool/action/resource registry where possible. Build-time availability takes precedence over static menu definitions; hide absent features or label them unavailable rather than showing dead buttons.
 
 ### Brush Settings sections
 
@@ -588,5 +601,26 @@ This map was checked against the current IllustrationS source tree:
 - Canvas/rendering and tool-option infrastructure: `libs/ui/`, `libs/ui/opengl/`, `plugins/tools/`.
 
 The current source CMake identifies itself as Krita **5.4.0-prealpha** (Qt 5 build configuration), while the official public manual pages used for names and workflows are Krita Manual 5.3. The fork's current source tree is authoritative for what is actually compiled; the manual is used to explain what each feature does. Runtime availability still depends on build options and optional dependencies.
+
+### Reference documentation
+
+ibisPaint documentation used to understand the interaction patterns:
+- [Main Toolbar and Tool Selection](https://ibispaint.com/lecture/index.jsp?no=4)
+- [Reference Window](https://ibispaint.com/lecture/index.jsp?lang=en&no=166)
+- [View Menu and Grid](https://ibispaint.com/lecture/index.jsp?no=168)
+- [Stabilizer](https://ibispaint.com/lecture/index.jsp?no=50)
+- [Brush Parameters](https://ibispaint.com/lecture/index.jsp?no=118)
+- [Layer Window Details](https://ibispaint.com/lecture/index.jsp?lang=en&no=156)
+- [Shape Tool and Smart Shape](https://ibispaint.com/lecture/index.jsp?no=214)
+- [Material Tool](https://ibispaint.com/lecture/index.jsp?no=42)
+
+Krita documentation used to map its native equivalents:
+- [Krita Tools](https://docs.krita.org/en/reference_manual/tools.html)
+- [Freehand Brush Tool and smoothing](https://docs.krita.org/en/reference_manual/tools/freehand_brush.html)
+- [Assistant Tool](https://docs.krita.org/en/reference_manual/tools/assistant.html)
+- [Transform Tool](https://docs.krita.org/en/reference_manual/tools/transform.html)
+- [Selections](https://docs.krita.org/en/user_manual/selections.html)
+- [Layers Docker](https://docs.krita.org/en/reference_manual/dockers/layers.html)
+- [Reference Images Tool](https://docs.krita.org/en/reference_manual/tools/reference_images_tool.html)
 
 This is a feature-to-interface plan, not a claim that the phone UI or every optional plugin is already implemented. The objective is to preserve Krita's breadth while making common work fast and the advanced parts findable.
