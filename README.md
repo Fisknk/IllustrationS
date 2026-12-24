@@ -45,13 +45,16 @@ The presence of inherited Krita code does not mean that the final IllustrationS 
 
 ## Building and development
 
-The current source tree inherits Krita's CMake-based build system. Until the project has its own complete build and Android setup documentation, use the upstream Krita developer documentation as the reference for the inherited build process:
+The source tree inherits Krita's CMake-based build system. Android builds use
+Krita's Android toolchain and packaging scripts.
 
+- [IllustrationS Android build instructions](README.android.md)
 - [Krita build instructions](https://docs.krita.org/en/untranslatable_pages/building_krita.html)
 - [Krita development documentation](https://docs.krita.org/en/untranslatable_pages.html)
 - [Repository coding notes](HACKING)
 
-Project-specific build steps may change as IllustrationS is adapted and should be documented here when they are established.
+The Android guide documents the currently supported Linux-host workflow and
+explains how to build an APK or Android App Bundle.
 
 ## Upstream project and licensing
 
