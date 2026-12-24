@@ -136,7 +136,17 @@ If a feature has no direct Krita equivalent, label it as a planned IllustrationS
 - `libs/ui/KisMainWindow.cpp` owns the application main window and creates QDockWidgets through docker factories.
 - `KisMainWindow::createDockWidget()` creates, places, shows/hides and restores dock widgets using saved window-state settings.
 - Android-specific main-window code currently fixes the main window to the available screen geometry and listens for orientation changes. The app also disables animated docker movement on Android because those animations have been slow and have caused crashes in some circumstances.
+- `KisMainWindow::orientationChanged()` already repositions top-level popup windows when the device rotates. A new responsive workspace must preserve tool/panel state without fighting this popup handling.
 - Preserve the existing canvas/view and desktop docking system. Add an Android-specific workspace/presentation layer that changes how controls are hosted; do not replace the canvas.
+
+### Android activity and interface scaling
+
+- `packaging/android/apk/src/org/krita/android/MainActivity.java` already enters full-screen mode in `onStart()`, routes Android back-key handling, handles open-file intents, forwards touchpad generic-motion events to Qt, and forwards `onTrimMemory()` / `onLowMemory()` to native code.
+- The memory-pressure callback path is already present. Do not add a second Java callback or duplicate JNI bridge; verify the current native receiver and trim behavior during device testing.
+- `packaging/android/apk/src/org/krita/android/ScalingDialog.java` already offers a 5%-step interface-scale slider and a remember/show-on-startup option.
+- `libs/ui/KisAndroidScaling.cpp/.h` persists Android scale preferences and changes Qt's platform-screen density adjustment; `KisMainWindow.cpp` listens for scale changes and refreshes the window.
+- Reuse this scale mechanism. Do not add a separate IllustrationS scale factor that fights Qt's existing density adjustment. The phone layout must still be measured using the scaled runtime window dimensions and Android system insets.
+- The current MainActivity hides system chrome for full-screen drawing. Keep portrait bottom controls above the gesture/navigation area and test immersive-mode transitions so the controls remain reachable.
 
 ### Active tool and tool properties
 
@@ -175,7 +185,7 @@ These are prerequisites to resolve before the first device build, not reasons to
 
 1. **Phone availability:** the base checked-in manifest explicitly sets `normalScreens=false` and `smallScreens=false`, while enabling large/xlarge screens. The activity is resizable and has unspecified orientation, but those attributes do not override the supports-screens restriction. The checked-in debug and next flavor manifests do not currently override the screen-support declaration. Enable and test normal phone screens in the final merged manifest; confirm the final APK manifest, not just the source XML.
 2. **Build toolchain:** the repository currently separates native and Gradle packaging pins. Native CMake/dependency setup follows the Krita Android toolchain (the manual documents NDK r22b; CI base-image configuration references that native environment). The Gradle wrapper is 8.13, Android Gradle Plugin is 8.12.0, and the generated Gradle packaging project pins NDK 27.3.13750724, Build Tools 36.0.0, target SDK 36 and min SDK 24. CI image is `krita-android-sdk36-2204`. The Gradle `compileSdk` reads `androidCompileSdkVersion`, not defined directly in the checked-in `build.gradle`; inspect the generated `_build/krita_build_apk` project to confirm it. Keep the native and packaging NDK roles separate; validate the actual resolved CMake environment before changing pins.
-3. **Window sizing:** replace assumptions based only on orientation or physical pixels with runtime available window dimensions, density and insets. Preserve canvas center/zoom and active document state when switching workspaces.
+3. **Window sizing:** replace assumptions based only on orientation or physical pixels with runtime available window dimensions, Qt's current interface scale, density and Android system insets. The main window is currently fixed to the primary screen's available geometry and has an orientation-change handler; verify that the new responsive shell behaves correctly with full-screen mode, scale changes, rotation, split-screen and keyboard appearance. Preserve canvas center/zoom and active document state when switching workspaces.
 4. **Tool option width:** existing option widgets may enforce a 300 px minimum width. Verify how they behave in a ~430 dp portrait window and build a reusable scrollable/sheet host before adapting individual tools.
 5. **Gesture conflicts:** reserve different gesture areas/targets for Tool Selector long-press, Reference Board Quick Eyedropper long-press, canvas gestures and stylus drawing. Do not let a reference window steal stylus strokes.
 6. **Reference image memory:** reference images may be high resolution. Avoid extra full-size copies; use display-resolution previews while retaining the original pixels for source sampling as needed.
