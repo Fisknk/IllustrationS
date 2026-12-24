@@ -21,6 +21,7 @@ The initial phone target reports 720 × 1650 pixels, 6.71 inches and 268 dpi. Th
 Use a clean neutral visual language, clear active states, readable icons and labels, and consistent touch targets. Avoid controls that float over the canvas without a clear relationship to the active tool.
 
 For the full source-backed mapping of Krita tools, brush engines, stabilizers, Bézier/path tools, assistants, rulers, layer types, color systems, filters, generators, dockers and extensions, see [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md). The feature map is the coverage checklist; this document defines where those features appear in the phone workspace.
+The source integration points, constraints and staged pre-code plan are recorded in [IMPLEMENTATION_READINESS.md](IMPLEMENTATION_READINESS.md).
 
 ### Upper utility strip — inspired by ibisPaint's upper-right controls
 
