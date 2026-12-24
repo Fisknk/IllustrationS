@@ -22,6 +22,7 @@ Use a clean neutral visual language, clear active states, readable icons and lab
 
 For the full source-backed mapping of Krita tools, brush engines, stabilizers, Bézier/path tools, assistants, rulers, layer types, color systems, filters, generators, dockers and extensions, see [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md). The feature map is the coverage checklist; this document defines where those features appear in the phone workspace.
 The source integration points, constraints and staged pre-code plan are recorded in [IMPLEMENTATION_READINESS.md](IMPLEMENTATION_READINESS.md).
+The Krita-specific preservation audit—including Quick Palette, sensor curves, resource management and platform limits—is in [KRITA_FEATURE_COVERAGE_AUDIT.md](KRITA_FEATURE_COVERAGE_AUDIT.md).
 
 ### Upper utility strip — inspired by ibisPaint's upper-right controls
 
@@ -237,6 +238,18 @@ Do not create a second drawing tool engine or duplicate settings model. These co
 
 Keep quick Size and Opacity controls close at hand. The full Brush Settings surface should organize the inherited features into readable sections: Presets, Basic, Tip/Shape, Fade, Dynamics/Sensors, Texture, Color/Blending, Stabilization and Advanced/Engine (only show relevant sections for the active engine). Include brush favorites, recently used presets, custom aliases and stroke previews. Preserve all supported engine controls; do not reduce Krita's brush system to a small fixed subset.
 
+#### Sensor response Curve Editor
+
+Krita's brush settings include an editable curve that maps an input sensor to a brush property. This is separate from the Bézier Curve Tool and the Spline Assistant.
+
+- Place it under Brush Settings > Dynamics / Sensor Response.
+- Provide a large touch-friendly graph with draggable control points.
+- Include sensor selection, add/remove point, reset, enable/disable, and corner/smooth point controls.
+- Preserve Krita's native preset shapes: Linear, Reverse Linear, J, L, S, Reverse S, U and Arch.
+- Expose only sensors supported by the active brush option and available input device.
+- Preserve the existing serialized curve data in brush presets; do not implement a second curve model.
+
+
 ### Preset browser
 
 Use the same tags, aliases, favorites, search and stroke previews in both modes. Portrait uses a tall sheet; landscape can use a wider floating or docked panel.
@@ -316,6 +329,8 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 | Top document bar | P0 | Document title/unsaved state and document menu |
 | Color editor | P1 | Portrait sheet and landscape floating panel |
 | Brush quick controls | P1 | Context-specific size, opacity, flow and stabilizer |
+| Krita Quick Palette | P1 | Touch-adapted tagged presets, color history, zoom and canvas controls |
+| Brush sensor Curve Editor | P1 | Touch-adapted cubic response curves and input sensor selection |
 | Preset browser | P1 | Thumbnails, stroke preview, tags, search and favorites |
 | Floating Reference Board | P1 | Movable/resizable multi-image window, opacity, Canvas Overview and Quick Eyedropper |
 | Canvas Overlay references | P1 | Canvas-pinned/screen-pinned placement, opacity and interaction lock |
