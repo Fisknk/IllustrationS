@@ -215,6 +215,54 @@ The Performance settings can still override the defaults, and Android may
 terminate a process under system memory pressure before the tile-store limit
 is reached.
 
+## Android memory-pressure response and profiling
+
+IllustrationS forwards Android low-memory notifications to the native tile
+store. The request is handled by the tile-swapper worker rather than performing
+the swap on Android's UI thread:
+
+- A normal trim asks the tile store to move cold tile data toward 75% of its
+  configured hard-limit target.
+- A severe trim asks it to move cold tile data toward 50% of that target.
+- The app does not close the document or intentionally discard layer or undo
+  data. Tiles moved to the existing swap file are loaded again when needed.
+- A trim can reclaim less than the requested amount when tiles are actively
+  in use or the swap file cannot accept more data. This does not guarantee
+  that Android will keep the process alive.
+
+### Capture a device profile
+
+Build and install an APK, connect the device with USB debugging enabled, and
+open a representative drawing in IllustrationS. Keep that same document open
+during the test. From the repository root, run the profiling helper in a
+Linux/WSL shell:
+
+~~~bash
+# Release build:
+bash packaging/android/profile-memory-pressure.sh org.krita
+
+# Debug build:
+bash packaging/android/profile-memory-pressure.sh org.krita.debug
+~~~
+
+The helper captures `dumpsys meminfo` at baseline and after synthetic
+`RUNNING_LOW`, `RUNNING_CRITICAL`, `HIDDEN`, and `BACKGROUND` notifications.
+It pauses before each notification so you can inspect the canvas and continue
+when ready. It writes the snapshots to a timestamped text file in the current
+directory. Nightly builds use `org.krita.next`; pass that ID instead.
+
+Compare **TOTAL PSS**, **Native Heap**, and **Graphics** in each snapshot.
+After each trim, verify that the open document still displays correctly and
+that painting, undo/redo, panning, and zooming still work. Memory may rise
+again as swapped tiles are needed by the canvas; that is expected. Repeat with
+a small document first, then a larger multi-layer document. Synthetic
+notifications are useful for exercising the callback, but they do not replace
+testing under genuine device memory pressure.
+
+The trim-level callbacks and their availability vary across Android versions.
+See the [Android ComponentCallbacks2 reference](https://developer.android.com/reference/android/content/ComponentCallbacks2)
+for the platform's current callback semantics.
+
 ## Debugging
 
 Capture Android logs while launching the app:
