@@ -106,7 +106,7 @@ Full specification: [REFERENCE_BOARD_DESIGN.md](REFERENCE_BOARD_DESIGN.md).
 
 ## 3. Feature coverage and availability contract
 
-Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) as the coverage checklist. It maps:
+Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) as the coverage checklist and [KRITA_FEATURE_COVERAGE_AUDIT.md](KRITA_FEATURE_COVERAGE_AUDIT.md) as the second-pass preservation audit. Together they map:
 - Painting, vector, selection, transform, fill, text, crop, assistant, reference-image and utility tools.
 - Brush engines and their settings.
 - Stabilization and pen sensors.
@@ -169,6 +169,13 @@ Already present: import from file, paste, create from current layer/visible canv
 
 Planned on top: floating screen-pinned Reference Board, Canvas Overview viewport, explicit sampling modes/loupe, screen-pinned overlay support and input pass-through lock.
 
+### Brush, sensor curves and Pop-up Palette
+
+- The existing Pop-up Palette is implemented in `libs/ui/kis_popup_palette.cpp/.h`. It already includes tagged preset access, color selection/history, rotation, zoom, fit/100%, Canvas Only and mirror features. Add a visible phone action rather than depending on desktop right-click.
+- The existing sensor curve editor is `plugins/paintops/libpaintop/KisCurveOptionWidget.cpp/.h` and `libs/ui/widgets/kis_curve_widget.cpp/.h`.
+- Dynamic sensor registry and IDs are in `plugins/paintops/libpaintop/KisDynamicSensorFactoryRegistry.cpp` and `KisDynamicSensorIds.h`. Preserve sensor-specific curves and preset shapes; do not confuse them with the Bézier Curve Tool.
+- Reuse the existing brush-resource manager and tag model for Quick Palette and Resource Library.
+
 ### Brush and assistants
 
 - Freehand Brush smoothing: `plugins/tools/basictools/kis_tool_brush.cc/.h`.
@@ -221,6 +228,8 @@ The user's exact Android OS version/build is not yet recorded. The Gradle packag
 - Reuse existing tool option widgets; make the host work at phone width.
 - Implement Properties and Brush/Eraser toggle.
 - Add quick Size/Opacity and Brush Settings/Preset browser.
+- Adapt Krita's Pop-up Palette into a visible, touch-sized Quick Palette; preserve tags, preset slots, color, rotation, zoom and Canvas Only.
+- Adapt the existing sensor-response curve editor to touch; preserve curve points, sensor options, preset shapes and saved preset data.
 
 ### Phase 3 — Layers and Color
 
@@ -294,6 +303,7 @@ The user's exact Android OS version/build is not yet recorded. The Gradle packag
 - No Vulkan renderer rewrite without measured evidence.
 - No copy of ibisPaint branding, proprietary icons, assets or online service.
 - No reimplementation of existing Krita tool/brush/document settings in parallel.
+- No removal of the Pop-up Palette, brush sensor curves, resource tagging/bundles, saved workspaces, advanced transforms or non-destructive animation merely to simplify the phone interface.
 - No renaming of original preset IDs or file formats just to make the UI friendlier.
 - No claim that planned UI exists until it is built and verified.
 
@@ -320,5 +330,11 @@ The user's exact Android OS version/build is not yet recorded. The Gradle packag
 - [Selections](https://docs.krita.org/en/user_manual/selections.html)
 - [Layers Docker](https://docs.krita.org/en/reference_manual/dockers/layers.html)
 - [Reference Images Tool](https://docs.krita.org/en/reference_manual/tools/reference_images_tool.html)
+- [Pop-up Palette](https://docs.krita.org/en/reference_manual/popup-palette.html)
+- [Resource Management](https://docs.krita.org/en/reference_manual/resource_management.html)
+- [View Menu](https://docs.krita.org/en/reference_manual/main_menu/view_menu.html)
+- [Transform Masks](https://docs.krita.org/en/reference_manual/layers_and_masks/transformation_masks.html)
+- [Animation Timeline](https://docs.krita.org/en/reference_manual/dockers/animation_timeline.html)
+- [HDR Display limitations](https://docs.krita.org/en/reference_manual/hdr_display.html)
 
 This readiness plan does not modify the application. It defines the work and validation that should precede and guide the first implementation pass.
