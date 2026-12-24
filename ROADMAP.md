@@ -103,6 +103,20 @@ The target rendering language combines bold, clean shapes with selected soft tra
 - Support embedded-in-document and linked-file storage, including missing-file relinking.
 - Profile large reference-image memory use on the 4 GB Android target and avoid redundant full-size image copies.
 
+### A8. Preserve Krita-specific workflows in the phone UI
+
+**Planned; feature mapping expanded.** See [KRITA_FEATURE_COVERAGE_AUDIT.md](KRITA_FEATURE_COVERAGE_AUDIT.md), [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) and [IMPLEMENTATION_READINESS.md](IMPLEMENTATION_READINESS.md).
+
+- Preserve Krita's Pop-up Palette as a touch-accessible Quick Palette: tagged presets, foreground/background colors, recent colors, canvas rotation, zoom, fit/100%, Canvas Only and Mirror View.
+- Adapt the existing editable brush sensor-response Curve Editor for touch, preserving Pressure, Speed, Tilt, Rotation, Distance, Time, Drawing Angle and other supported sensors, plus Linear/Reverse/J/L/S/U/Arch curve presets.
+- Keep sensor-response curves distinct from the Bézier Curve Tool and Spline Assistant.
+- Preserve advanced Transform modes: Free, Perspective, Warp, Cage and Liquify; keep Transform Masks and Animation Curves integration.
+- Expose resource tags, bundles, import/disable/enable, favorites and Resource Manager capabilities through a Resource Library.
+- Preserve saved workspaces, toolbar customization, shortcuts and canvas-input profiles.
+- Keep Wrap Around, Instant Preview, Mirror View, Canvas Only, soft proofing and gamut warnings available where the Android build supports them.
+- Do not promise HDR display output or optional tools/panels unless the current Android build and device actually support them.
+- Drive feature visibility from the runtime build/action/resource registry; do not show dead entries for manual-only or unbuilt capabilities.
+
 ## Roadmap B - Product and engineering
 
 ### B0. Build and hardware baseline
@@ -122,7 +136,10 @@ The target rendering language combines bold, clean shapes with selected soft tra
 - Treat upright **Portrait mode** as the default on narrow phone windows: top document bar, upper utility strip (View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources), central canvas and bottom Main Toolbar.
 - The Portrait Main Toolbar separates Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers and Back/Document actions. Properties exposes quick settings for the active tool; Brush/Eraser have quick Size and Opacity sliders.
 - In Portrait mode, tapping Tool Selector opens the general Tool Picker; tapping a tool activates it; pressing and holding a tool opens that exact tool's settings. Brush preset selection lives inside Brush Properties, not in the general Tool Picker.
-- Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) as the feature coverage checklist so all source-backed Krita tools and feature systems remain reachable without overloading the main workspace.
+- Use [ANDROID_FEATURE_UI_MAP.md](ANDROID_FEATURE_UI_MAP.md) and [KRITA_FEATURE_COVERAGE_AUDIT.md](KRITA_FEATURE_COVERAGE_AUDIT.md) as the feature coverage checklists.
+- Add a touch-accessible Krita Quick Palette and preserve tagged preset selection, color history, canvas rotation, zoom, Canvas Only and Mirror View.
+- Adapt the native brush sensor-response Curve Editor for touch, keeping it distinct from Bézier path tools and the Spline Assistant.
+- Preserve the advanced Transform modes, resource management, workspaces, input profiles and non-destructive animation features through named panels/settings.
 - Retain the existing ibis-inspired **Landscape mode** composition: left vertical tool rail, central canvas, right-side Layers panel and bottom quick-action bar.
 - Do not force landscape sidebars into a narrow portrait window or permanently reserve a right-side Layers panel in upright mode.
 - Add Auto / Portrait / Landscape workspace preference. Auto should use actual available window dimensions and insets, not physical device orientation alone.
@@ -207,6 +224,8 @@ This is the concrete Android execution plan for the initial low-end phone target
 - Implement the Portrait Main Toolbar with separate Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers and Back/Document actions.
 - Tool Selector tap opens the general Tool Picker; tapping an entry selects it; long-press opens that exact tool's settings. Brush presets remain inside Brush Properties. Provide an explicit Settings affordance as an alternative to long-press.
 - Properties provides quick settings for the active tool; Brush/Eraser expose quick Size and Opacity sliders.
+- Adapt Krita's existing Pop-up Palette into a visible touch-sized Quick Palette, preserving tagged presets, colors, recent color history, zoom, rotation, Canvas Only and Mirror View.
+- Adapt Krita's existing brush sensor-response Curve Editor for touch, including sensor selection, editable control points, corner/smooth behavior and the native Linear/Reverse/J/L/S/U/Arch presets.
 - Implement Portrait Layers and Color sheets; keep the canvas free of permanent left/right rails.
 - Adapt Krita's existing Reference Images tool into the movable Reference Board: multiple images, move/resize/hide, per-image opacity/saturation, Canvas Overview and explicit Reference Pixel / Canvas Pixel Quick Eyedropper modes.
 - Add Canvas Overlay mode for tracing and comparison, with canvas-pinned/screen-pinned placement and Interaction Lock for drawing pass-through.
@@ -280,7 +299,7 @@ Use the Android profiling helper at `packaging/android/profile-memory-pressure.s
 
 ### Two prerequisites before serious optimization
 
-1. **Reconcile the Android build instructions.** The current `README.android.md` documents NDK r22b and Build Tools 30.0.3/34.0.0, while `packaging/android/apk/build.gradle` pins NDK `27.3.13750724` and Build Tools `36.0.0`. Determine which versions are required by the native dependency build and which are required by Gradle packaging/CI. Document the validated combination instead of assuming the values are interchangeable.
+1. **Keep the Android toolchain stages distinct.** The current `README.android.md` documents the native CMake/dependency workflow's NDK r22b role separately from the generated Gradle packaging project's NDK `27.3.13750724`, Build Tools `36.0.0`, target SDK 36 and min SDK 24. Confirm the actual resolved CMake/CI environment and generated `compileSdk` during a clean packaging build; do not revert to the old Build Tools 30.0.3/34.0.0 guide values or force both stages onto one NDK.
 2. **Treat phone screen support as a product requirement.** Correct the Android screen support declarations and validate the interface at the actual device's logical window size before describing phone support as complete.
 
 ### Target architecture
@@ -296,13 +315,13 @@ Do not rewrite Krita's rendering engine or create a separate Android drawing bac
 
 ## Recommended implementation order
 
-1. Fix screen support declarations and establish a reproducible ARM64 APK build.
-2. Validate the current renderer and memory-pressure path on the target phone.
-3. Build the phone-first canvas and compact tool/layer interface.
-4. Add the Style Shelf, purpose tags and preset display aliases.
-5. Tune memory, cache and texture behavior using real profiling data.
-6. Refine advanced effects, screentones and non-destructive finishing.
-7. Expand compatibility and release testing.
+1. Fix normal-phone screen support, reconcile the Android toolchain, and establish a reproducible ARM64 APK build.
+2. Validate the existing GLES renderer, input path and Android memory-pressure handling on the target phone.
+3. Build the Portrait workspace shell and retain the planned Landscape workspace.
+4. Implement Tool Picker, Properties, Brush/Eraser toggle, Quick Palette, brush Curve Editor, Layers and Color.
+5. Adapt the Reference Board and Canvas Overlay using Krita's existing reference-image model.
+6. Expose Resource Library, workspaces, advanced transforms, Canvas Aids and non-destructive/animation workflows.
+7. Tune memory and renderer behavior using real profiling, then complete feature-availability and release tests.
 
 ## Initial device test target
 
