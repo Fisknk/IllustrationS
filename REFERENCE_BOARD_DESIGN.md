@@ -167,6 +167,8 @@ This is a view aid and must not create a duplicate paint layer or consume a seco
 - Preserve the ability to resize and move it freely.
 - The board can remain visible next to the landscape right-side layer panel when there is sufficient room.
 
+The ibisPaint manual describes its Floating Layer Window as a tablet/PC feature, not a phone feature. IllustrationS should therefore use a full-width Layers sheet in Portrait mode and retain a docked/right-side panel in Landscape mode when the window is wide enough. The Reference Board is a separate feature and remains movable in both phone orientations.
+
 ### Tablet / desktop
 
 - Keep the same feature model.
