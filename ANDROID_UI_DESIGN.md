@@ -96,7 +96,8 @@ The toolbar has distinct actions:
 | **Brush / Eraser Toggle** | Quickly switches between the current Brush and Eraser configurations without replacing the user's selected brush preset. |
 | **Tool Selector** | Shows the current tool's icon (often a brush icon). Tapping it opens the Tool Picker; it does not open the brush-preset list directly. |
 | **Properties** | Opens the current tool's quick properties. For Brush/Eraser this includes quick Size and Opacity sliders and a route to full settings; for other tools it shows their relevant properties. |
-| **Color** | Opens the color selector, recent colors and palettes. |
+| **Quick Palette** | Opens Krita's on-canvas Pop-up Palette: tagged brush presets, foreground/background colors, color history, canvas rotation, zoom, Fit/100%, Canvas Only and Mirror View. |
+| **Color** | Opens the full color selector, recent colors and palettes. |
 | **Canvas Only / Fullscreen** | Toggles a distraction-reduced canvas view while preserving a way to restore the toolbar. |
 | **Undo / Redo** | Direct actions with clear disabled states when unavailable. |
 | **Layers** | Opens the Portrait Layers sheet. |
@@ -112,6 +113,14 @@ At approximately 430 dp width, use compact icon buttons with comfortable touch t
 - Show a visible settings affordance on each tool entry as an alternative to long-press.
 - Tool settings must apply to the exact tool being held, not the previously active tool.
 - The active tool remains visually indicated after the picker closes.
+
+**Quick Palette behavior**
+
+- Preserve Krita's existing circular Pop-up Palette and adapt its sizing/targets for touch; do not rebuild a second radial palette from scratch.
+- Open it from the dedicated Main Toolbar button. Optional stylus-secondary-button or user-configured canvas-input mappings can also open it.
+- Preserve tagged preset selection, foreground/background colors, color history, color selector, canvas rotation, zoom, fit/100%, Canvas Only and Mirror View.
+- Never require right-click on a touchscreen.
+- Do not assign a default one-finger long-press on the canvas; that can conflict with drawing and the Reference Board Quick Eyedropper.
 
 **Properties behavior**
 
