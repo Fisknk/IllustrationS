@@ -303,7 +303,7 @@ Gestures must be discoverable and configurable. Do not make a critical operation
 | Portrait upper utility strip | P0 | View, Selection Area, Stabilizer, Shape, Ruler and Material/Resources shortcuts |
 | Portrait layer sheet | P0 | Full-width layer list and selected-layer properties |
 | Landscape reference layout | P0 | Left tool rail, central canvas, right layers and bottom bar |
-| Top document bar | P0 | Navigation, document state, undo/redo and menu |
+| Top document bar | P0 | Back/document navigation, title/unsaved state and document menu |
 | Color editor | P1 | Portrait sheet and landscape floating panel |
 | Brush quick controls | P1 | Context-specific size, opacity, flow and stabilizer |
 | Preset browser | P1 | Thumbnails, stroke preview, tags, search and favorites |
