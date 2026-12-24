@@ -6,6 +6,7 @@
 
 #include <QMutex>
 #include <QSemaphore>
+#include <QAtomicInt>
 
 #include "tiles3/swap/kis_tile_data_swapper.h"
 #include "tiles3/swap/kis_tile_data_swapper_p.h"
@@ -41,6 +42,7 @@ public:
     KisTileDataStore *store;
     KisStoreLimits limits;
     QMutex cycleLock;
+    QAtomicInt requestedTrimLevel;
 };
 
 KisTileDataSwapper::KisTileDataSwapper(KisTileDataStore *store)
@@ -49,6 +51,7 @@ KisTileDataSwapper::KisTileDataSwapper(KisTileDataStore *store)
 {
     m_d->shouldExitFlag = 0;
     m_d->store = store;
+    m_d->requestedTrimLevel = 0;
 }
 
 KisTileDataSwapper::~KisTileDataSwapper()
@@ -59,6 +62,19 @@ KisTileDataSwapper::~KisTileDataSwapper()
 void KisTileDataSwapper::kick()
 {
     m_d->semaphore.release();
+}
+
+void KisTileDataSwapper::requestMemoryTrim(bool severe)
+{
+    const int requestedLevel = severe ? 2 : 1;
+    int currentLevel = m_d->requestedTrimLevel.loadAcquire();
+
+    while (currentLevel < requestedLevel &&
+           !m_d->requestedTrimLevel.testAndSetOrdered(currentLevel, requestedLevel)) {
+        currentLevel = m_d->requestedTrimLevel.loadAcquire();
+    }
+
+    kick();
 }
 
 void KisTileDataSwapper::terminateSwapper()
@@ -83,9 +99,13 @@ void KisTileDataSwapper::run()
         if (m_d->shouldExitFlag)
             return;
 
-        QThread::msleep(DELAY);
-
-        doJob();
+        const int requestedTrimLevel = m_d->requestedTrimLevel.fetchAndStoreOrdered(0);
+        if (requestedTrimLevel > 0) {
+            doTrimMemory(requestedTrimLevel > 1);
+        } else {
+            QThread::msleep(DELAY);
+            doJob();
+        }
     }
 }
 
@@ -179,6 +199,25 @@ public:
         return td->age() > 0;
     }
 };
+
+void KisTileDataSwapper::doTrimMemory(bool severe)
+{
+    QMutexLocker locker(&m_d->cycleLock);
+
+    const qint32 currentMemory = m_d->store->memoryMetric();
+    const qint32 hardLimit = m_d->limits.hardLimit();
+    if (hardLimit <= 0) {
+        return;
+    }
+
+    // Leave room for active work. A severe notification asks the store to
+    // retain only half of its normal hard-limit target; a normal trim keeps
+    // three quarters. Tiles remain recoverable from the swap file.
+    const qint32 targetMemory = severe ? hardLimit / 2 : (hardLimit * 3) / 4;
+    if (currentMemory > targetMemory) {
+        pass<AggressiveSwapStrategy>(currentMemory - targetMemory);
+    }
+}
 
 
 template<class strategy>
