@@ -270,22 +270,21 @@ jobs:
           # Also align Qt's generated deployment metadata with the app's
           # Gradle target SDK (36).
           gles3_patch = root / "ext_qt/0003-android-gles3-and-target-sdk.patch"
-          gles3_patch.write_text(
-              """diff --git a/mkspecs/features/android/default_pre.prf b/mkspecs/features/android/default_pre.prf
---- a/mkspecs/features/android/default_pre.prf
-+++ b/mkspecs/features/android/default_pre.prf
-@@ -68 +68 @@
--QMAKE_LIBS_OPENGL_ES2   = -lGLESv2
-+QMAKE_LIBS_OPENGL_ES2   = -lGLESv3
-diff --git a/mkspecs/android-clang/qmake.conf b/mkspecs/android-clang/qmake.conf
---- a/mkspecs/android-clang/qmake.conf
-+++ b/mkspecs/android-clang/qmake.conf
-@@ -47 +47 @@
--ANDROID_TARGET_SDK_VERSION = 31
-+ANDROID_TARGET_SDK_VERSION = 36
-""",
-              encoding="utf-8",
-          )
+          patch_lines = [
+              "diff --git a/mkspecs/features/android/default_pre.prf b/mkspecs/features/android/default_pre.prf",
+              "--- a/mkspecs/features/android/default_pre.prf",
+              "+++ b/mkspecs/features/android/default_pre.prf",
+              "@@ -68 +68 @@",
+              "-QMAKE_LIBS_OPENGL_ES2   = -lGLESv2",
+              "+QMAKE_LIBS_OPENGL_ES2   = -lGLESv3",
+              "diff --git a/mkspecs/android-clang/qmake.conf b/mkspecs/android-clang/qmake.conf",
+              "--- a/mkspecs/android-clang/qmake.conf",
+              "+++ b/mkspecs/android-clang/qmake.conf",
+              "@@ -47 +47 @@",
+              "-ANDROID_TARGET_SDK_VERSION = 31",
+              "+ANDROID_TARGET_SDK_VERSION = 36",
+          ]
+          gles3_patch.write_text("\\n".join(patch_lines) + "\\n", encoding="utf-8")
 
           print("Qt source pinned to the public Qt 5.15.19 superproject commit.")
           print("Retained the required NDK ranlib, GLESv3, target-SDK and 16 KB alignment fixes.")
