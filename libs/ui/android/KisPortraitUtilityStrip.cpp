@@ -34,6 +34,7 @@ KisPortraitUtilityStrip::KisPortraitUtilityStrip(KisViewManager *viewManager, QW
     addButton(layout, tr("Shape"), 3);
     addButton(layout, tr("Ruler"), 4);
     addButton(layout, tr("Material"), 5);
+    addButton(layout, tr("More"), 6);
 
     scrollArea->setWidget(content);
 
@@ -61,6 +62,9 @@ void KisPortraitUtilityStrip::addButton(QHBoxLayout *layout, const QString &text
         break;
     case 4:
         connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::rulerCanvasAidsRequested);
+        break;
+    case 6:
+        connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::moreRequested);
         break;
     default:
         break;

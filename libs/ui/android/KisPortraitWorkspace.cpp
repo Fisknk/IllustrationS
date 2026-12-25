@@ -12,6 +12,7 @@
 #include "KisBrushPresetBrowser.h"
 #include "KisCanvasAidsPanel.h"
 #include "KisReferenceBoardWindow.h"
+#include "KisMorePanel.h"
 
 #include <QStackedWidget>
 #include "KisPortraitUtilityStrip.h"
@@ -35,6 +36,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_brushPresetBrowser(new KisBrushPresetBrowser(viewManager, this))
     , m_canvasAidsPanel(new KisCanvasAidsPanel(viewManager, this))
     , m_referenceBoardWindow(new KisReferenceBoardWindow(viewManager, this))
+    , m_morePanel(new KisMorePanel(viewManager, this))
 {
     QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
     canvasLayout->setContentsMargins(0, 0, 0, 0);
@@ -50,6 +52,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     m_sheetStack->addWidget(m_colorSheet);
     m_sheetStack->addWidget(m_brushPresetBrowser);
     m_sheetStack->addWidget(m_canvasAidsPanel);
+    m_sheetStack->addWidget(m_morePanel);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -65,6 +68,16 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     connect(m_documentBar, &KisPortraitDocumentBar::settingsRequested, this, &KisPortraitWorkspace::settingsRequested);
 
     connect(m_utilityStrip, &KisPortraitUtilityStrip::rulerCanvasAidsRequested, this, &KisPortraitWorkspace::rulerCanvasAidsUtilityRequested);
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::moreRequested, this, [this]() {
+        const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_morePanel;
+        if (visible) {
+            m_sheetHost->hide();
+            return;
+        }
+        m_sheetStack->setCurrentWidget(m_morePanel);
+        m_sheetHost->show();
+    });
+
     connect(m_utilityStrip, &KisPortraitUtilityStrip::referenceBoardRequested, this, [this]() {
         if (m_referenceBoardWindow) {
             m_referenceBoardWindow->showBoard();

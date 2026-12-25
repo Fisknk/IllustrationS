@@ -25,6 +25,7 @@ public:
 signals:
     void rulerCanvasAidsRequested();
     void referenceBoardRequested();
+    void moreRequested();
 
 private:
     KisViewManager *m_viewManager;
