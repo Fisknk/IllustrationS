@@ -174,10 +174,17 @@ python krita-deps-management/tools/concatenate-files.py \
     -o krita-deps-management/all-deps-to-build.yml
 
 cd "$REPO/krita-deps-management"
+
+# Use the dependency manager's stage-aware aggregate targets. This prevents
+# ExternalProject recipes from installing directly into the shared prefix
+# during the build phase and lets the CI helper capture their files via DESTDIR.
+export KDECI_BUILD_TARGET=ext_build
+export KDECI_INSTALL_TARGET=ext_install
 python ci-utilities/seed-package-registry.py \
     --platform "Android/$KDECI_ANDROID_ABI" \
     --seed-file all-deps-to-build.yml \
     --skip-dependencies-fetch
+unset KDECI_BUILD_TARGET KDECI_INSTALL_TARGET
 
 unset CMAKE_TOOLCHAIN_FILE
 cd "$REPO"
