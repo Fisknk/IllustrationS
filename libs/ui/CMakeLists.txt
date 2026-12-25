@@ -534,6 +534,8 @@ elseif(ANDROID)
         android/KisPortraitUtilityStrip.cpp
         android/KisPortraitMainToolbar.cpp
         android/KisPortraitWorkspace.cpp
+        android/KisToolPickerModel.cpp
+        android/KisToolPickerView.cpp
     )
     if(KRITA_QT_HAS_ANDROID_QPLATFORMSCREEN_DENSITY_ADJUSTMENT)
         list(APPEND kritaui_LIB_SRCS
