@@ -1,0 +1,167 @@
+name: IllustrationS Android Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag name (only used for release builds)
+        required: true
+        default: v0.1.0
+        type: string
+      build_type:
+        description: Build configuration
+        required: true
+        default: debug
+        type: choice
+        options:
+          - debug
+          - release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: illustrations-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    permissions:
+      contents: write
+
+    env:
+      ANDROID_ROOT: /home/runner/Android
+      ANDROID_HOME: /home/runner/Android/sdk
+      ANDROID_SDK_ROOT: /home/runner/Android/sdk
+      KDECI_ANDROID_SDK_ROOT: /home/runner/Android/sdk
+      KDECI_ANDROID_NDK_ROOT: /home/runner/Android/sdk/ndk/27.3.13750724
+      KDECI_ANDROID_ABI: arm64-v8a
+
+    steps:
+      - name: Check available disk space
+        run: df -h
+
+      - name: Checkout IllustrationS
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build unzip wget
+
+      - name: Install Android SDK and NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$KDECI_ANDROID_SDK_ROOT/cmdline-tools"
+          cd "$KDECI_ANDROID_SDK_ROOT/cmdline-tools"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip
+          mv cmdline-tools latest
+          rm cmdline-tools.zip
+          SDKMANAGER="$KDECI_ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --sdk_root="$KDECI_ANDROID_SDK_ROOT" --licenses
+          "$SDKMANAGER" --sdk_root="$KDECI_ANDROID_SDK_ROOT" platform-tools "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
+          test -d "$KDECI_ANDROID_NDK_ROOT"
+          "$KDECI_ANDROID_NDK_ROOT/ndk-build" --version
+          df -h
+
+      - name: Fetch Krita build infrastructure
+        run: |
+          set -euo pipefail
+          git clone https://invent.kde.org/packaging/krita-deps-management.git "$GITHUB_WORKSPACE/krita-deps-management"
+          git clone https://invent.kde.org/packaging/krita-ci-utilities.git "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities"
+
+      - name: Prepare dependency environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          python3 -m venv "$GITHUB_WORKSPACE/PythonEnv"
+          source "$GITHUB_WORKSPACE/PythonEnv/bin/activate"
+          python -m pip install --upgrade pip
+          python -m pip install -r "$GITHUB_WORKSPACE/krita-deps-management/requirements.txt"
+          python "$GITHUB_WORKSPACE/krita-deps-management/tools/setup-env.py" -v "$GITHUB_WORKSPACE/PythonEnv" --android-abi "$KDECI_ANDROID_ABI" --root "$GITHUB_WORKSPACE"
+          source "$GITHUB_WORKSPACE/base-env"
+          python "$GITHUB_WORKSPACE/krita-deps-management/tools/generate-deps-file.py" -s "$GITHUB_WORKSPACE/krita-deps-management/latest/krita-deps.yml" -o "$GITHUB_WORKSPACE/.kde-ci.yml"
+          python "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities/run-ci-build.py" --project krita --branch master --platform "Android/$KDECI_ANDROID_ABI" --only-env
+          source "$GITHUB_WORKSPACE/env"
+          df -h
+
+      - name: Configure and compile IllustrationS
+        shell: bash
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/base-env"
+          source "$GITHUB_WORKSPACE/env"
+          export KDECI_ANDROID_NDK_ROOT="/home/runner/Android/sdk/ndk/27.3.13750724"
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p _build
+          cd _build
+          if [ "$BUILD_TYPE" = "debug" ]; then
+            CMAKE_BUILD_TYPE="Debug"
+            HIDE_ASSERTS="OFF"
+          else
+            CMAKE_BUILD_TYPE="RelWithDebInfo"
+            HIDE_ASSERTS="ON"
+          fi
+          cmake -G Ninja -DCMAKE_BUILD_TYPE="$CMAKE_BUILD_TYPE" -DHIDE_SAFE_ASSERTS="$HIDE_ASSERTS" -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/_install" -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/krita-deps-management/tools/android-toolchain-krita.cmake" -DANDROID_ENABLE_STDIO_FORWARDING=ON "$GITHUB_WORKSPACE"
+          cmake --build . --target install --parallel 2
+          df -h
+
+      - name: Package Android APK
+        shell: bash
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/base-env"
+          source "$GITHUB_WORKSPACE/env"
+          cd "$GITHUB_WORKSPACE"
+          python build-tools/ci-scripts/build-android-package.py --package-type "$BUILD_TYPE"
+          find _packaging -maxdepth 1 -type f -name '*.apk' -ls
+          test -n "$(find _packaging -maxdepth 1 -type f -name '*.apk' -print -quit)"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: illustrations-android-${{ inputs.build_type }}
+          path: _packaging/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main' && inputs.build_type == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][a-zA-Z0-9.-]+)?$ ]]; then
+            echo "Invalid release tag: $RELEASE_TAG"
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists."
+            exit 1
+          fi
+          APK="$(find _packaging -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          gh release create "$RELEASE_TAG" "$APK" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "IllustrationS Android release."
