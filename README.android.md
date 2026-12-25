@@ -169,7 +169,13 @@ python krita-deps-management/ci-utilities/run-ci-build.py \
     --platform "Android/$KDECI_ANDROID_ABI" \
     --only-env --only-build --skip-dependencies-fetch --env "$REPO/env"
 
-# Build the Android dependency set from the ext_* source recipes.
+# Qt source compatibility note:
+# The pinned KDE ext_qt recipe references invent.kde.org/szaman/qt5.git,
+# which returns HTTP 403 from GitHub-hosted runners. The Android workflow
+# redirects it to the public qt/qt5 GitHub superproject at Qt 5.15.19
+# (dc2ac680fa9d0ef7b0d9520859593d13951bedea), and keeps the required
+# NDK ranlib, 16 KB alignment and QtDeclarative patches. Apply the same
+# ext_qt recipe and patch-file adjustments before this manual seeding step.
 export CMAKE_TOOLCHAIN_FILE="$REPO/krita-deps-management/tools/android-toolchain.cmake"
 python krita-deps-management/tools/concatenate-files.py \
     -i krita-deps-management/latest/deps-build-tools.yml \
