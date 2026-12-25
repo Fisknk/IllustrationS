@@ -359,3 +359,15 @@ Build-only checks that still require a real Android toolchain and device:
 - [HDR Display limitations](https://docs.krita.org/en/reference_manual/hdr_display.html)
 
 This readiness plan does not modify the application. It defines the work and validation that should precede and guide the first implementation pass.
+
+## Reference-image path verification (Phase 5.1)
+
+Confirmed in source:
+- `plugins/tools/defaulttool/CMakeLists.txt` compiles `referenceimagestool/ToolReferenceImages.cpp`, `ToolReferenceImagesWidget.cpp`, `KisReferenceImageCollection.cpp`, `ReferenceImageCropStrategy.cpp` and `ReferenceImageCropCommand.cpp` into `krita_flaketools`.
+- `libs/ui/CMakeLists.txt` compiles `KisReferenceImagesDecoration.cpp`, `KisReferenceImage.cpp` and `flake/KisReferenceImagesLayer.cpp` into `kritaui`.
+- `ToolReferenceImages` uses `KisReferenceImage::fromFile`, `KisReferenceImageCollection`, and `KisReferenceImagesLayer`.
+- `KisReferenceImage` exposes opacity/saturation/crop/filename and save/load helpers.
+
+Still needs a device:
+- No Android build or run was performed in this environment.
+- Runtime loading of reference images, canvas decoration, and touch interaction are unverified.
