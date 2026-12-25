@@ -136,6 +136,27 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-android-arm64-deps-
 
+      - name: Prepare Android release signing
+        if: inputs.build_type == 'release'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for secret_name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!secret_name:-}" ]]; then
+              echo "::error::Release signing secret $secret_name is missing."
+              exit 1
+            fi
+          done
+          mkdir -p "$RUNNER_TEMP/illustrations-signing"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/illustrations-signing/release.p12"
+          test -s "$RUNNER_TEMP/illustrations-signing/release.p12"
+          chmod 600 "$RUNNER_TEMP/illustrations-signing/release.p12"
+
       - name: Prepare dependency environment and build dependencies from source
         shell: bash
         run: |
@@ -182,7 +203,52 @@ jobs:
             -i "$DEPS_REPO/latest/krita-deps.yml" \
             -o "$DEPS_REPO/all-deps-to-build.yml"
 
+          # Confirm the selected Android dependency recipes are all embedded
+          # in this checkout. This guarantees the source-seeding path won't
+          # need to clone any package project from invent.kde.org.
+          python - <<'PY'
+          import pathlib
+          import sys
+          import yaml
+
+          root = pathlib.Path("$GITHUB_WORKSPACE/krita-deps-management")
+          seed_files = [
+              root / "latest/deps-build-tools.yml",
+              root / "latest/krita-deps.yml",
+          ]
+          required = set()
+          for seed_file in seed_files:
+              for entry in yaml.safe_load(seed_file.read_text(encoding="utf-8")) or []:
+                  required.update((entry.get("require") or {}).keys())
+
+          metadata_root = root / "repo-metadata/projects-invent"
+          metadata = {}
+          for metadata_file in metadata_root.rglob("metadata.yaml"):
+              item = yaml.safe_load(metadata_file.read_text(encoding="utf-8")) or {}
+              if item.get("repopath"):
+                  metadata[item["repopath"]] = item
+
+          errors = []
+          for dep in sorted(required):
+              item = metadata.get(dep)
+              if item is None:
+                  errors.append(f"{dep}: no local metadata")
+                  continue
+              if item.get("hasrepo", False):
+                  errors.append(f"{dep}: requires a remote source repository")
+                  continue
+              project_id = item.get("identifier")
+              if not project_id or not (root / project_id).is_dir():
+                  errors.append(f"{dep}: local source recipe is missing")
+          if errors:
+              print("Cannot build every selected dependency from the checked-in source recipes:")
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"Verified {len(required)} Android dependency recipes are available locally.")
+          PY
+
           cd "$DEPS_REPO"
+          unset KDECI_GITLAB_SERVER KDECI_PACKAGE_PROJECT KDECI_GITLAB_TOKEN
           python "$CI_UTILS_REPO/seed-package-registry.py" \
             --platform "Android/$KDECI_ANDROID_ABI" \
             --seed-file "$DEPS_REPO/all-deps-to-build.yml" \
@@ -191,27 +257,6 @@ jobs:
           unset CMAKE_TOOLCHAIN_FILE
           source "$GITHUB_WORKSPACE/env"
           df -h
-
-      - name: Prepare Android release signing
-        if: inputs.build_type == 'release'
-        shell: bash
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          for secret_name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [[ -z "${!secret_name:-}" ]]; then
-              echo "::error::Release signing secret $secret_name is missing."
-              exit 1
-            fi
-          done
-          mkdir -p "$RUNNER_TEMP/illustrations-signing"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/illustrations-signing/release.p12"
-          test -s "$RUNNER_TEMP/illustrations-signing/release.p12"
-          chmod 600 "$RUNNER_TEMP/illustrations-signing/release.p12"
 
       - name: Configure and compile IllustrationS
         shell: bash
