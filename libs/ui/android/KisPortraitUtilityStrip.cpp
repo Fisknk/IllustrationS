@@ -57,22 +57,10 @@ void KisPortraitUtilityStrip::addButton(QHBoxLayout *layout, const QString &text
 
     switch (index) {
     case 0:
-        connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::viewRequested);
-        break;
-    case 1:
-        connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::selectionAreaRequested);
-        break;
-    case 2:
-        connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::stabilizerRequested);
-        break;
-    case 3:
-        connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::shapeRequested);
+        connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::referenceBoardRequested);
         break;
     case 4:
         connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::rulerCanvasAidsRequested);
-        break;
-    case 5:
-        connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::materialResourcesRequested);
         break;
     default:
         break;

@@ -23,12 +23,8 @@ public:
     explicit KisPortraitUtilityStrip(KisViewManager *viewManager, QWidget *parent = nullptr);
 
 signals:
-    void viewRequested();
-    void selectionAreaRequested();
-    void stabilizerRequested();
-    void shapeRequested();
     void rulerCanvasAidsRequested();
-    void materialResourcesRequested();
+    void referenceBoardRequested();
 
 private:
     KisViewManager *m_viewManager;

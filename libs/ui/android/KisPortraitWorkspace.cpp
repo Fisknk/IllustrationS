@@ -62,12 +62,10 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
 
     connect(m_documentBar, &KisPortraitDocumentBar::settingsRequested, this, &KisPortraitWorkspace::settingsRequested);
 
-    connect(m_utilityStrip, &KisPortraitUtilityStrip::viewRequested, this, &KisPortraitWorkspace::viewUtilityRequested);
-    connect(m_utilityStrip, &KisPortraitUtilityStrip::selectionAreaRequested, this, &KisPortraitWorkspace::selectionAreaUtilityRequested);
-    connect(m_utilityStrip, &KisPortraitUtilityStrip::stabilizerRequested, this, &KisPortraitWorkspace::stabilizerUtilityRequested);
-    connect(m_utilityStrip, &KisPortraitUtilityStrip::shapeRequested, this, &KisPortraitWorkspace::shapeUtilityRequested);
     connect(m_utilityStrip, &KisPortraitUtilityStrip::rulerCanvasAidsRequested, this, &KisPortraitWorkspace::rulerCanvasAidsUtilityRequested);
-    connect(m_utilityStrip, &KisPortraitUtilityStrip::materialResourcesRequested, this, &KisPortraitWorkspace::materialResourcesUtilityRequested);
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::referenceBoardRequested, this, [this]() {
+        // Reference board handling is wired in Phase 5.2.
+    });
 
     connect(m_mainToolbar, &KisPortraitMainToolbar::brushEraserToggleRequested, this, &KisPortraitWorkspace::brushEraserToggleRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::toolPickerRequested, this, &KisPortraitWorkspace::toolPickerRequested);
