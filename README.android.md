@@ -317,3 +317,9 @@ Android build documentation and CI configuration:
 When a command here conflicts with the current `android.yml` or the
 dependency-management toolchain, the CI configuration and toolchain are the
 authoritative references.
+
+## GitHub Actions build
+
+Run the workflow from the Actions tab: choose "Android build", then "Run workflow".
+Set the release tag and build type. The APK is uploaded as a build artifact and,
+on the default branch, attached to the GitHub release for that tag.
