@@ -284,7 +284,7 @@ jobs:
               "-ANDROID_TARGET_SDK_VERSION = 31",
               "+ANDROID_TARGET_SDK_VERSION = 36",
           ]
-          gles3_patch.write_text("\\n".join(patch_lines) + "\\n", encoding="utf-8")
+          gles3_patch.write_text("\n".join(patch_lines) + "\n", encoding="utf-8")
 
           print("Qt source pinned to the public Qt 5.15.19 superproject commit.")
           print("Retained the required NDK ranlib, GLESv3, target-SDK and 16 KB alignment fixes.")
