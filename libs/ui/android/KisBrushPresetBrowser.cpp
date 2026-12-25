@@ -25,7 +25,6 @@
 KisBrushPresetBrowser::KisBrushPresetBrowser(KisViewManager *viewManager, QWidget *parent)
     : QWidget(parent)
     , m_viewManager(viewManager)
-    , m_tabs(nullptr)
     , m_chooser(new KisPaintOpPresetsChooserPopup(this))
     , m_canvas(nullptr)
 {
