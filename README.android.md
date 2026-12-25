@@ -31,7 +31,7 @@ the other.
 | Host | Linux x86_64; CI image `krita-android-sdk36-2204` |
 | Java | JDK 17 |
 | Python | Python 3.10+ |
-| Native CMake / Qt dependency toolchain | Krita Android workflow currently documents NDK r22b; verify the resolved CI dependency environment |
+| Native CMake / Qt dependency toolchain | NDK r27d (27.3.13750724) |
 | Gradle wrapper | Gradle 8.13 |
 | Android Gradle Plugin | 8.12.0 |
 | Gradle packaging NDK | 27.3.13750724 |
@@ -47,13 +47,12 @@ packaging project/tooling. Confirm that generated value in
 `_build/krita_build_apk` during a real packaging run before changing the
 compile SDK.
 
-The native CMake build follows the Krita Android toolchain and dependency
-workflow. The upstream Android build guide documents NDK r22b, and the CI
-configuration refers to that native toolchain environment. The generated
-Gradle package project separately pins NDK 27.3.13750724, Build Tools 36.0.0,
-target SDK 36 and minimum SDK 24. Keep both NDK revisions installed when the
-build workflow requires both; do not overwrite the native toolchain NDK with
-the Gradle packaging NDK.
+The native CMake build and generated Gradle package both use NDK
+27.3.13750724 (r27d) in the current Android build configuration. Install this
+one NDK revision and keep `KDECI_ANDROID_NDK_ROOT` pointed at it for both
+stages. The Gradle project also uses Build Tools 36.0.0, target SDK 36 and
+minimum SDK 24. Older NDK r22b guidance from older Krita builds does not match
+the current Android CI/dependency setup used here.
 
 The Gradle wrapper in `packaging/android/apk` downloads Gradle 8.13, so a
 separate system Gradle installation is not needed. The Android build also
@@ -75,23 +74,21 @@ export PATH="$KDECI_ANDROID_SDK_ROOT/platform-tools:$KDECI_ANDROID_SDK_ROOT/cmdl
 ~~~
 
 Install the SDK platform and packaging tools used by the current CI/Gradle
-configuration, plus the two NDK revisions required by their respective
-stages. NDK r22b corresponds to package revision 22.1.7171670:
+configuration, plus the NDK revision used by both native compilation and
+Gradle packaging:
 
 ~~~bash
 sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" --licenses
 sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" platform-tools
 sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "platforms;android-36"
 sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "build-tools;36.0.0"
-sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "ndk;22.1.7171670"
 sdkmanager --sdk_root="$KDECI_ANDROID_SDK_ROOT" "ndk;27.3.13750724"
 ~~~
 
-For the native CMake/dependency stage, set `KDECI_ANDROID_NDK_ROOT` to the
-r22b installation selected by the Krita dependency-management workflow. The
-Gradle packaging project uses its separately pinned NDK
-27.3.13750724 from the Android SDK side-by-side NDK directory. Keep both
-installed; do not point both stages at an arbitrary single NDK version.
+For both the native CMake/dependency stage and Gradle packaging, set
+`KDECI_ANDROID_NDK_ROOT` to the SDK side-by-side installation at
+`$KDECI_ANDROID_SDK_ROOT/ndk/27.3.13750724`. The GitHub Actions workflow
+exports this same path before compilation and packaging.
 
 The checked-in Android manifest declares an OpenGL ES 3.0 minimum and the
 Gradle package configuration currently declares `minSdkVersion 24`. Do not
@@ -267,17 +264,17 @@ Linux/WSL shell:
 
 ~~~bash
 # Release build:
-bash packaging/android/profile-memory-pressure.sh org.krita
+bash packaging/android/profile-memory-pressure.sh com.fisknk.illustrations
 
 # Debug build:
-bash packaging/android/profile-memory-pressure.sh org.krita.debug
+bash packaging/android/profile-memory-pressure.sh com.fisknk.illustrations.debug
 ~~~
 
 The helper captures `dumpsys meminfo` at baseline and after synthetic
 `RUNNING_LOW`, `RUNNING_CRITICAL`, `HIDDEN`, and `BACKGROUND` notifications.
 It pauses before each notification so you can inspect the canvas and continue
 when ready. It writes the snapshots to a timestamped text file in the current
-directory. Nightly builds use `org.krita.next`; pass that ID instead.
+directory. Nightly builds use `com.fisknk.illustrations.next`; pass that ID instead.
 
 Compare **TOTAL PSS**, **Native Heap**, and **Graphics** in each snapshot.
 After each trim, verify that the open document still displays correctly and
@@ -317,6 +314,42 @@ Android build documentation and CI configuration:
 When a command here conflicts with the current `android.yml` or the
 dependency-management toolchain, the CI configuration and toolchain are the
 authoritative references.
+
+## Release APK signing
+
+Debug APKs use Gradle's standard debug signing and need no extra setup. Release
+APKs are signed with your own upload key; the workflow stops before compilation
+if the signing key is missing instead of producing an unsigned release APK.
+
+Create a keystore locally with the JDK's `keytool`:
+
+~~~powershell
+keytool -genkeypair -v -keystore illustrations-release.jks -alias illustrations-release -keyalg RSA -keysize 2048 -validity 10000
+[Convert]::ToBase64String([System.IO.File]::ReadAllBytes(".\\illustrations-release.jks")) | Set-Clipboard
+~~~
+
+In GitHub, open **Settings → Secrets and variables → Actions** and add these
+repository secrets:
+
+- `ANDROID_KEYSTORE_BASE64`: the Base64 text copied by the PowerShell command.
+- `ANDROID_KEYSTORE_PASSWORD`: the keystore password.
+- `ANDROID_KEY_ALIAS`: `illustrations-release` (or the alias you chose).
+- `ANDROID_KEY_PASSWORD`: the key password.
+
+Keep the `.jks` file and its passwords private, back up the keystore securely,
+and never commit it to the repository. Losing the signing key can prevent
+updating installations signed with it.
+
+The Release application ID is `com.fisknk.illustrations`; Debug uses
+`com.fisknk.illustrations.debug`. They install side-by-side and use different
+signing keys.
+
+## GitHub Actions build
+
+Run **IllustrationS Android Build** from the Actions tab and choose **Run workflow**.
+Debug needs no repository secrets. Release requires the four signing secrets
+above. The APK is uploaded as an artifact, and a successful signed Release
+build on `main` is also attached to the requested GitHub release tag.
 
 ## GitHub Actions build
 
