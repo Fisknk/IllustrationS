@@ -10,6 +10,7 @@
 #include "KisLayersSheet.h"
 #include "KisColorSheet.h"
 #include "KisBrushPresetBrowser.h"
+#include "KisCanvasAidsPanel.h"
 
 #include <QStackedWidget>
 #include "KisPortraitUtilityStrip.h"
@@ -21,7 +22,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     : QWidget(parent)
     , m_viewManager(viewManager)
     , m_documentBar(new KisPortraitDocumentBar(viewManager, this))
-    , m_utilityStrip(new KisPortraitUtilityStrip(this))
+    , m_utilityStrip(new KisPortraitUtilityStrip(viewManager, this))
     , m_canvasHost(new QWidget(this))
     , m_canvasWidget(nullptr)
     , m_mainToolbar(new KisPortraitMainToolbar(viewManager, this))
@@ -31,6 +32,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_layersSheet(new KisLayersSheet(viewManager, this))
     , m_colorSheet(new KisColorSheet(viewManager, this))
     , m_brushPresetBrowser(new KisBrushPresetBrowser(viewManager, this))
+    , m_canvasAidsPanel(new KisCanvasAidsPanel(viewManager, this))
 {
     QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
     canvasLayout->setContentsMargins(0, 0, 0, 0);
@@ -45,6 +47,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     m_sheetStack->addWidget(m_layersSheet);
     m_sheetStack->addWidget(m_colorSheet);
     m_sheetStack->addWidget(m_brushPresetBrowser);
+    m_sheetStack->addWidget(m_canvasAidsPanel);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -101,6 +104,16 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
         emit colorRequested();
     });
 
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::rulerCanvasAidsRequested, this, [this]() {
+        const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_canvasAidsPanel;
+        if (visible) {
+            m_sheetHost->hide();
+            return;
+        }
+        m_sheetStack->setCurrentWidget(m_canvasAidsPanel);
+        m_sheetHost->show();
+    });
+
     connect(m_propertiesSheet, &KisPropertiesSheet::brushPresetBrowserRequested, this, [this]() {
         const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_brushPresetBrowser;
         if (visible) {
@@ -150,6 +163,11 @@ KisColorSheet *KisPortraitWorkspace::colorSheet() const
 KisBrushPresetBrowser *KisPortraitWorkspace::brushPresetBrowser() const
 {
     return m_brushPresetBrowser;
+}
+
+KisCanvasAidsPanel *KisPortraitWorkspace::canvasAidsPanel() const
+{
+    return m_canvasAidsPanel;
 }
 {
     return m_propertiesSheet;
