@@ -502,6 +502,11 @@ set(kritaui_LIB_SRCS
     KisAndroidFileProxy.cpp
 )
 
+list(APPEND kritaui_LIB_SRCS
+    KisWorkspaceMode.cpp
+    KisWorkspaceState.cpp
+)
+
 if (KSeExpr_FOUND)
     set(kritaui_LIB_SRCS ${kritaui_LIB_SRCS}
         widgets/kis_seexpr_script_chooser.cpp
