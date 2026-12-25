@@ -5,6 +5,7 @@
 #include "KisPortraitUtilityStrip.h"
 
 #include "KisViewManager.h"
+#include "kactioncollection.h"
 
 #include <QAction>
 #include <QFrame>
@@ -79,7 +80,7 @@ QMenu *KisPortraitUtilityStrip::createMenu(int index)
     if (!m_viewManager) {
         return menu;
     }
-    KisActionCollection *collection = m_viewManager->actionCollection();
+    KisKActionCollection *collection = m_viewManager->actionCollection();
     auto addAction = [menu, collection](const QString &name) {
         if (!collection) return;
         QAction *action = collection->action(name);

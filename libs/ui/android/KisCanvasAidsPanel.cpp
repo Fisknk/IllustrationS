@@ -5,6 +5,7 @@
 #include "KisCanvasAidsPanel.h"
 
 #include "KisViewManager.h"
+#include "kactioncollection.h"
 
 #include <QAction>
 #include <QGroupBox>
@@ -18,7 +19,7 @@ KisCanvasAidsPanel::KisCanvasAidsPanel(KisViewManager *viewManager, QWidget *par
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(4, 4, 4, 4);
 
-    KisActionCollection *collection = m_viewManager ? m_viewManager->actionCollection() : nullptr;
+    KisKActionCollection *collection = m_viewManager ? m_viewManager->actionCollection() : nullptr;
 
     QVBoxLayout *currentSectionLayout = nullptr;
     auto makeButton = [this, collection, &currentSectionLayout](const QString &name) {

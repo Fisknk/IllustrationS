@@ -5,6 +5,7 @@
 #include "KisMorePanel.h"
 
 #include "KisViewManager.h"
+#include "kactioncollection.h"
 
 #include <QAction>
 #include <QScrollArea>
@@ -24,7 +25,7 @@ KisMorePanel::KisMorePanel(KisViewManager *viewManager, QWidget *parent)
     QVBoxLayout *layout = new QVBoxLayout(content);
     layout->setContentsMargins(4, 4, 4, 4);
 
-    KisActionCollection *collection = viewManager ? viewManager->actionCollection() : nullptr;
+    KisKActionCollection *collection = viewManager ? viewManager->actionCollection() : nullptr;
     if (collection) {
         for (QAction *action : collection->actions()) {
             QString name = action->objectName();

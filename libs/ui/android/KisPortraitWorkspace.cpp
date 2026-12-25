@@ -288,6 +288,3 @@ KisReferenceBoardWindow *KisPortraitWorkspace::referenceBoardWindow() const
 {
     return m_referenceBoardWindow;
 }
-{
-    return m_propertiesSheet;
-}
