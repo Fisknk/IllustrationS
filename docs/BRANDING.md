@@ -18,3 +18,13 @@
 
 ## Rule
 All branding assets are original artwork. Do not copy Krita or ibisPaint icons.
+## Generated launcher icons
+- mdpi: 48x48
+- hdpi: 72x72
+- xhdpi: 96x96
+- xxhdpi: 144x144
+- xxxhdpi: 192x192
+- Files: packaging/android/apk/res/mipmap-*/ic_launcher.png and ic_launcher_round.png
+
+## Regenerate
+Run packaging/android/apk/assets/branding/generate_icons.py

@@ -19,3 +19,6 @@
 - The More panel filters actions by name substring, which can include or miss entries. File: libs/ui/android/KisMorePanel.cpp
 - Branding assets are SVG source only; PNG mipmap sizes and splash drawable are not generated. File: packaging/android/apk/assets/branding/
 - No icon or layout has been seen on a device yet. File: docs/BRANDING.md
+
+- First-run and empty-state screens are not wired into the app flow yet. File: libs/ui/android/KisPortraitWorkspace.cpp
+- Splash drawable and theme are not added yet. File: packaging/android/apk/res/
