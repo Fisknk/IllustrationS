@@ -8,6 +8,8 @@
 #include <QWidget>
 
 #include <QPointer>
+#include <QList>
+#include <QMetaObject>
 
 class KisViewManager;
 class QDoubleSpinBox;
