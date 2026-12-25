@@ -277,10 +277,17 @@ jobs:
 
           cd "$DEPS_REPO"
           unset KDECI_GITLAB_SERVER KDECI_PACKAGE_PROJECT KDECI_GITLAB_TOKEN
+          # Dependency recipes expose stage-aware aggregate targets.
+          # Build only the ExternalProject build steps first; then let the CI
+          # helper run the install steps with DESTDIR set so files are staged
+          # and captured in each dependency package.
+          export KDECI_BUILD_TARGET=ext_build
+          export KDECI_INSTALL_TARGET=ext_install
           python "$CI_UTILS_REPO/seed-package-registry.py" \
             --platform "Android/$KDECI_ANDROID_ABI" \
             --seed-file "$DEPS_REPO/all-deps-to-build.yml" \
             --skip-dependencies-fetch
+          unset KDECI_BUILD_TARGET KDECI_INSTALL_TARGET
 
           unset CMAKE_TOOLCHAIN_FILE
           cd "$GITHUB_WORKSPACE"
