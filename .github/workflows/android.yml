@@ -66,6 +66,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential patch pkg-config ninja-build unzip wget ccache
 
+      - name: Validate release tag before building
+        if: inputs.build_type == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][a-zA-Z0-9.-]+)?$ ]]; then
+            echo "::error::Invalid release tag: $RELEASE_TAG"
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $RELEASE_TAG already exists."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::Git tag $RELEASE_TAG already exists."
+            exit 1
+          fi
+
       - name: Install modern CMake and Meson
         shell: bash
         run: |
@@ -210,6 +231,17 @@ jobs:
           # Fail before compiling if the keystore password or alias is invalid.
           keytool -list -keystore "$RUNNER_TEMP/illustrations-signing/release.p12" \
             -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          # Also test the private-key password now, rather than after a full build.
+          SIGN_TEST_DIR="$(mktemp -d)"
+          trap 'rm -rf "$SIGN_TEST_DIR"' EXIT
+          printf 'IllustrationS signing preflight\n' > "$SIGN_TEST_DIR/probe.txt"
+          jar --create --file "$SIGN_TEST_DIR/probe.jar" -C "$SIGN_TEST_DIR" probe.txt
+          jarsigner -keystore "$RUNNER_TEMP/illustrations-signing/release.p12" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+            -keypass "$ANDROID_KEY_PASSWORD" \
+            -signedjar "$SIGN_TEST_DIR/probe-signed.jar" \
+            "$SIGN_TEST_DIR/probe.jar" "$ANDROID_KEY_ALIAS" >/dev/null
+          jarsigner -verify "$SIGN_TEST_DIR/probe-signed.jar" >/dev/null
 
       - name: Prepare dependency environment and build dependencies from source
         shell: bash
@@ -470,4 +502,4 @@ jobs:
           fi
           APK="$(find _packaging -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$APK"
-          gh release create "$RELEASE_TAG" "$APK" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "IllustrationS Android release."
+          gh release create "$RELEASE_TAG" "$APK" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "IllustrationS Android release." --target "$GITHUB_SHA"
