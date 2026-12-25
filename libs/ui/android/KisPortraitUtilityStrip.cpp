@@ -58,9 +58,6 @@ void KisPortraitUtilityStrip::addButton(QHBoxLayout *layout, const QString &text
     }
 
     switch (index) {
-    case 0:
-        connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::referenceBoardRequested);
-        break;
     case 4:
         connect(button, &QToolButton::clicked, this, &KisPortraitUtilityStrip::rulerCanvasAidsRequested);
         break;
@@ -98,7 +95,8 @@ QMenu *KisPortraitUtilityStrip::createMenu(int index)
         addAction(QStringLiteral("view_lock_guides"));
         addAction(QStringLiteral("view_toggle_painting_assistants"));
         addAction(QStringLiteral("view_toggle_assistant_previews"));
-        // reference board visibility is deferred to Phase 5
+        QAction *referenceBoardAction = menu->addAction(tr("Reference Board"));
+        connect(referenceBoardAction, &QAction::triggered, this, &KisPortraitUtilityStrip::referenceBoardRequested);
         break;
     case 1: // Selection Area
         addAction(QStringLiteral("selection_tool_mode_replace"));
