@@ -7,7 +7,7 @@ ADB_BIN="${ADB:-adb}"
 
 if [[ -z "$APP_ID" ]]; then
     echo "Usage: $0 <application-id> [output-file]" >&2
-    echo "Release: org.krita | Debug: org.krita.debug | Nightly: org.krita.next" >&2
+    echo "Release: com.fisknk.illustrations | Debug: com.fisknk.illustrations.debug | Nightly: com.fisknk.illustrations.next" >&2
     exit 2
 fi
 
