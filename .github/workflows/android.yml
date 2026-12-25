@@ -281,13 +281,14 @@ jobs:
             -o "$GITHUB_WORKSPACE/.kde-ci.yml"
 
           # Generate the normal build environment without contacting the
-          # private GitLab package registry. --only-build together with
-          # --skip-dependencies-fetch makes run-ci-build skip registry setup.
+          # private GitLab package registry. run-ci-build only bypasses
+          # Package.Registry initialization when BOTH --only-build and
+          # --skip-dependencies-fetch are present; --only-env alone does not.
           python "$CI_UTILS_REPO/run-ci-build.py" \
             --project krita \
             --branch master \
             --platform "Android/$KDECI_ANDROID_ABI" \
-            --only-env --skip-dependencies-fetch --env "$GITHUB_WORKSPACE/env"
+            --only-env --only-build --skip-dependencies-fetch --env "$GITHUB_WORKSPACE/env"
 
           # Krita's dependency manager includes the ext_* source recipes.
           # Seed every Android dependency locally; do not publish packages.
@@ -375,7 +376,7 @@ jobs:
             --project krita \
             --branch master \
             --platform "Android/$KDECI_ANDROID_ABI" \
-            --only-env --skip-dependencies-fetch --env "$GITHUB_WORKSPACE/env"
+            --only-env --only-build --skip-dependencies-fetch --env "$GITHUB_WORKSPACE/env"
 
           source "$GITHUB_WORKSPACE/env"
           df -h
