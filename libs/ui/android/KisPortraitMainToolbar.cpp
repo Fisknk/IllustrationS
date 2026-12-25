@@ -12,8 +12,8 @@
 
 #include <QAction>
 #include <QHBoxLayout>
-#include <QLabel>
-#include <QSlider>
+#include <QFrame>
+#include <QScrollArea>
 #include <QToolButton>
 
 KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWidget *parent)
@@ -29,15 +29,12 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     , m_redoButton(new QToolButton(this))
     , m_layersButton(new QToolButton(this))
     , m_backDocumentButton(new QToolButton(this))
-    , m_sizeSlider(new QSlider(Qt::Horizontal, this))
-    , m_opacitySlider(new QSlider(Qt::Horizontal, this))
-    , m_fullSettingsButton(new QToolButton(this))
 {
     // Touch targets: at least 40 x 40 px for every button.
     const QList<QToolButton *> buttons = {
         m_brushEraserButton, m_toolSelectorButton, m_propertiesButton, m_colorButton,
         m_quickPaletteButton, m_canvasOnlyButton, m_undoButton, m_redoButton, m_layersButton,
-        m_backDocumentButton, m_fullSettingsButton
+        m_backDocumentButton
     };
     for (QToolButton *button : buttons) {
         button->setMinimumSize(40, 40);
@@ -53,14 +50,16 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     m_redoButton->setText(tr("Redo"));
     m_layersButton->setText(tr("Layers"));
     m_backDocumentButton->setText(tr("Back"));
-    m_fullSettingsButton->setText(tr("Settings"));
 
-    m_sizeSlider->setRange(1, 100);
-    m_opacitySlider->setRange(0, 100);
-    m_sizeSlider->setMinimumWidth(80);
-    m_opacitySlider->setMinimumWidth(80);
 
-    QHBoxLayout *layout = new QHBoxLayout(this);
+    QScrollArea *scrollArea = new QScrollArea(this);
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scrollArea->setFrameShape(QFrame::NoFrame);
+
+    QWidget *content = new QWidget(scrollArea);
+    QHBoxLayout *layout = new QHBoxLayout(content);
     layout->setContentsMargins(4, 2, 4, 2);
     layout->setSpacing(4);
     layout->addWidget(m_brushEraserButton);
@@ -74,17 +73,6 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     layout->addWidget(m_layersButton);
     layout->addWidget(m_backDocumentButton);
 
-    // Quick controls for brush-like tools. Full settings are opened by the
-    // Properties request; the sliders are placeholders until Phase 2 wires
-    // them to the active tool.
-    QHBoxLayout *quickLayout = new QHBoxLayout();
-    quickLayout->addWidget(new QLabel(tr("Size"), this));
-    quickLayout->addWidget(m_sizeSlider);
-    quickLayout->addWidget(new QLabel(tr("Opacity"), this));
-    quickLayout->addWidget(m_opacitySlider);
-    quickLayout->addWidget(m_fullSettingsButton);
-    layout->addLayout(quickLayout);
-
     connect(m_brushEraserButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::slotBrushEraserToggle);
     connect(m_quickPaletteButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::slotQuickPalette);
     connect(m_toolSelectorButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::toolPickerRequested);
@@ -92,7 +80,11 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     connect(m_colorButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::colorRequested);
     connect(m_layersButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::layersSheetRequested);
     connect(m_backDocumentButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::backDocumentRequested);
-    connect(m_fullSettingsButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::propertiesRequested);
+
+    scrollArea->setWidget(content);
+    QHBoxLayout *outerLayout = new QHBoxLayout(this);
+    outerLayout->setContentsMargins(0, 0, 0, 0);
+    outerLayout->addWidget(scrollArea);
 
     if (m_viewManager && m_viewManager->actionCollection()) {
         KisKActionCollection *collection = m_viewManager->actionCollection();
@@ -107,16 +99,6 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
             m_canvasOnlyButton->setDefaultAction(action);
         }
     }
-}
-
-QSlider *KisPortraitMainToolbar::sizeSlider() const
-{
-    return m_sizeSlider;
-}
-
-QSlider *KisPortraitMainToolbar::opacitySlider() const
-{
-    return m_opacitySlider;
 }
 
 void KisPortraitMainToolbar::slotBrushEraserToggle()
