@@ -6,6 +6,8 @@
 #define KIS_TOOL_PICKER_VIEW_H
 
 #include <QWidget>
+#include <QList>
+#include <QString>
 
 class KisToolPickerModel;
 class KisViewManager;
