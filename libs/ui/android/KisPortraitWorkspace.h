@@ -8,6 +8,7 @@
 #include <QWidget>
 
 class KisPortraitDocumentBar;
+class KisPropertiesSheet;
 class KisPortraitMainToolbar;
 class KisPortraitUtilityStrip;
 class KisViewManager;
@@ -52,6 +53,9 @@ private:
     QWidget *m_canvasWidget;
     KisPortraitMainToolbar *m_mainToolbar;
     QWidget *m_sheetHost;
-};
+    KisPropertiesSheet *m_propertiesSheet;
+
+public:
+    KisPropertiesSheet *propertiesSheet() const;
 
 #endif // KIS_PORTRAIT_WORKSPACE_H

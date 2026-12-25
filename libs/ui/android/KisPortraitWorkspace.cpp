@@ -6,6 +6,7 @@
 
 #include "KisPortraitDocumentBar.h"
 #include "KisPortraitMainToolbar.h"
+#include "KisPropertiesSheet.h"
 #include "KisPortraitUtilityStrip.h"
 #include "KisViewManager.h"
 
@@ -20,12 +21,17 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_canvasWidget(nullptr)
     , m_mainToolbar(new KisPortraitMainToolbar(viewManager, this))
     , m_sheetHost(new QWidget(this))
+    , m_propertiesSheet(new KisPropertiesSheet(viewManager, this))
 {
     QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
     canvasLayout->setContentsMargins(0, 0, 0, 0);
     m_canvasHost->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     m_sheetHost->hide();
+
+    QVBoxLayout *sheetLayout = new QVBoxLayout(m_sheetHost);
+    sheetLayout->setContentsMargins(0, 0, 0, 0);
+    sheetLayout->addWidget(m_propertiesSheet);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -49,7 +55,14 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
 
     connect(m_mainToolbar, &KisPortraitMainToolbar::brushEraserToggleRequested, this, &KisPortraitWorkspace::brushEraserToggleRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::toolPickerRequested, this, &KisPortraitWorkspace::toolPickerRequested);
-    connect(m_mainToolbar, &KisPortraitMainToolbar::propertiesRequested, this, &KisPortraitWorkspace::propertiesRequested);
+    connect(m_mainToolbar, &KisPortraitMainToolbar::propertiesRequested, this, [this]() {
+        const bool visible = m_sheetHost->isVisible();
+        m_sheetHost->setVisible(!visible);
+        if (!visible) {
+            m_propertiesSheet->show();
+        }
+        emit propertiesRequested();
+    });
     connect(m_mainToolbar, &KisPortraitMainToolbar::colorRequested, this, &KisPortraitWorkspace::colorRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, &KisPortraitWorkspace::layersSheetRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::backDocumentRequested, this, &KisPortraitWorkspace::backDocumentRequested);
@@ -68,4 +81,9 @@ void KisPortraitWorkspace::setCanvasWidget(QWidget *canvas)
     }
     m_canvasHost->layout()->addWidget(canvas);
     m_canvasWidget = canvas;
+}
+
+KisPropertiesSheet *KisPortraitWorkspace::propertiesSheet() const
+{
+    return m_propertiesSheet;
 }

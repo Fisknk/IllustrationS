@@ -3217,6 +3217,13 @@ void KisMainWindow::newOptionWidgets(KoCanvasController *controller, const QList
         w->setFont(KisUiFont::dockFont());
     }
 
+#ifdef Q_OS_ANDROID
+    if (d->portraitWorkspace && d->portraitWorkspace->propertiesSheet()) {
+        d->portraitWorkspace->propertiesSheet()->setOptionWidgets(optionWidgetList);
+        return;
+    }
+#endif
+
     if (d->toolOptionsDocker) {
         d->toolOptionsDocker->setOptionWidgets(optionWidgetList);
     }
