@@ -16,6 +16,7 @@ class KisPaletteModel;
 class KisPaletteView;
 class KisPaletteChooser;
 class QGridLayout;
+class QShowEvent;
 class QScrollArea;
 
 /**
