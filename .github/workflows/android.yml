@@ -73,7 +73,12 @@ jobs:
           mv cmdline-tools latest
           rm cmdline-tools.zip
           SDKMANAGER="$KDECI_ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          # sdkmanager may close stdin after accepting all licenses. With pipefail,
+          # that makes the upstream "yes" process's SIGPIPE fail the whole step.
+          # Disable pipefail for this pipeline so the sdkmanager exit status wins.
+          set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$KDECI_ANDROID_SDK_ROOT" --licenses
+          set -o pipefail
           "$SDKMANAGER" --sdk_root="$KDECI_ANDROID_SDK_ROOT" platform-tools "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
           test -d "$KDECI_ANDROID_NDK_ROOT"
           "$KDECI_ANDROID_NDK_ROOT/ndk-build" --version
