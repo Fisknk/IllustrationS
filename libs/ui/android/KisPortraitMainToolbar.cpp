@@ -6,6 +6,8 @@
 
 #include "KisViewManager.h"
 
+#include "kactioncollection.h"
+
 #include <QAction>
 #include <QHBoxLayout>
 #include <QLabel>
