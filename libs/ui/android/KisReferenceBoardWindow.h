@@ -11,6 +11,15 @@
 
 class KisViewManager;
 class KisReferenceImage;
+class KoColor;
+class QCheckBox;
+class QEvent;
+class QHideEvent;
+class QHBoxLayout;
+class QMouseEvent;
+class QObject;
+class QPushButton;
+class QShowEvent;
 class QLabel;
 class QSlider;
 class QComboBox;
