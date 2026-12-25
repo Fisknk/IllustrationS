@@ -17,9 +17,9 @@ class KisCanvasAidsPanel : public QWidget
 public:
     explicit KisCanvasAidsPanel(KisViewManager *viewManager, QWidget *parent = nullptr);
 
+    void refresh();
+
 private:
-    void addSection(const QString &title);
-    void addAction(const QString &actionName);
     KisViewManager *m_viewManager;
 };
 
