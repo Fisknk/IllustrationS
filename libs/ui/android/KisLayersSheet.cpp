@@ -22,6 +22,7 @@
 #include <QListView>
 #include <QPushButton>
 #include <QShowEvent>
+#include <QToolButton>
 #include <QSlider>
 #include <QVBoxLayout>
 
@@ -38,6 +39,8 @@ KisLayersSheet::KisLayersSheet(KisViewManager *viewManager, QWidget *parent)
     , m_listView(new QListView(this))
     , m_opacitySlider(new QSlider(Qt::Horizontal, this))
     , m_compositeCombo(new QComboBox(this))
+    , m_visibilityButton(new QToolButton(this))
+    , m_lockButton(new QToolButton(this))
     , m_advancedWidget(new QWidget(this))
 {
     m_filteringModel->setNodeModel(m_nodeModel);
@@ -57,9 +60,15 @@ KisLayersSheet::KisLayersSheet(KisViewManager *viewManager, QWidget *parent)
     QPushButton *addButton = new QPushButton(tr("Add"), this);
     QPushButton *duplicateButton = new QPushButton(tr("Duplicate"), this);
     QPushButton *deleteButton = new QPushButton(tr("Delete"), this);
+    m_visibilityButton->setText(tr("Eye"));
+    m_visibilityButton->setCheckable(true);
+    m_lockButton->setText(tr("Lock"));
+    m_lockButton->setCheckable(true);
     actions->addWidget(addButton);
     actions->addWidget(duplicateButton);
     actions->addWidget(deleteButton);
+    actions->addWidget(m_visibilityButton);
+    actions->addWidget(m_lockButton);
     layout->addLayout(actions);
 
     layout->addWidget(m_listView, 1);
@@ -87,6 +96,8 @@ KisLayersSheet::KisLayersSheet(KisViewManager *viewManager, QWidget *parent)
     connect(addButton, &QPushButton::clicked, this, &KisLayersSheet::addPaintLayer);
     connect(duplicateButton, &QPushButton::clicked, this, &KisLayersSheet::duplicateLayer);
     connect(deleteButton, &QPushButton::clicked, this, &KisLayersSheet::removeLayer);
+    connect(m_visibilityButton, &QToolButton::clicked, this, &KisLayersSheet::toggleVisibility);
+    connect(m_lockButton, &QToolButton::clicked, this, &KisLayersSheet::toggleLock);
     connect(m_opacitySlider, &QSlider::valueChanged, this, &KisLayersSheet::opacityChanged);
     connect(m_compositeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &KisLayersSheet::compositeOpChanged);
 
@@ -128,7 +139,13 @@ void KisLayersSheet::setCanvas(KoCanvasBase *canvas)
         if (m_nodeManager) {
             connect(m_nodeManager, SIGNAL(sigUiNeedChangeActiveNode(KisNodeSP)),
                     m_filteringModel, SLOT(setActiveNode(KisNodeSP)));
+            connect(m_nodeManager, SIGNAL(sigUiNeedChangeActiveNode(KisNodeSP)),
+                    this, SLOT(updateLayerState()));
+            connect(m_nodeManager, SIGNAL(sigNodeActivated(KisNodeSP)),
+                    this, SLOT(updateLayerState()));
         }
+        connect(m_nodeModel, &QAbstractItemModel::dataChanged,
+                this, &KisLayersSheet::updateLayerState);
     }
 }
 
@@ -143,6 +160,7 @@ void KisLayersSheet::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
     updateCanvas();
+    updateLayerState();
 }
 
 void KisLayersSheet::addPaintLayer()
@@ -177,4 +195,34 @@ void KisLayersSheet::compositeOpChanged(int index)
 {
     Q_UNUSED(index);
     // Composite op is handled by Krita's node manager through its own actions.
+}
+
+void KisLayersSheet::toggleVisibility()
+{
+    if (m_nodeManager) {
+        m_nodeManager->toggleVisibility();
+    }
+    updateLayerState();
+}
+
+void KisLayersSheet::toggleLock()
+{
+    if (m_nodeManager) {
+        m_nodeManager->toggleLock();
+    }
+    updateLayerState();
+}
+
+void KisLayersSheet::updateLayerState()
+{
+    KisNodeSP node = m_nodeManager ? m_nodeManager->activeNode() : KisNodeSP();
+    if (!node) {
+        m_visibilityButton->setEnabled(false);
+        m_lockButton->setEnabled(false);
+        return;
+    }
+    m_visibilityButton->setEnabled(true);
+    m_lockButton->setEnabled(true);
+    m_visibilityButton->setChecked(node->visible());
+    m_lockButton->setChecked(node->locked());
 }

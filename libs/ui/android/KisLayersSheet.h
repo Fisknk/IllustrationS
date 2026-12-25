@@ -18,6 +18,7 @@ class KisNodeFilterProxyModel;
 class QComboBox;
 class QListView;
 class QSlider;
+class QToolButton;
 
 /**
  * Portrait bottom sheet for the layer stack.
@@ -41,6 +42,9 @@ private slots:
     void updateCanvas();
     void addPaintLayer();
     void duplicateLayer();
+    void toggleVisibility();
+    void toggleLock();
+    void updateLayerState();
     void removeLayer();
     void opacityChanged(int value);
     void compositeOpChanged(int index);
@@ -54,6 +58,8 @@ private:
     QListView *m_listView;
     QSlider *m_opacitySlider;
     QComboBox *m_compositeCombo;
+    QToolButton *m_visibilityButton;
+    QToolButton *m_lockButton;
     QWidget *m_advancedWidget;
 };
 
