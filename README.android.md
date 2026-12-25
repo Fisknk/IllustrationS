@@ -31,10 +31,9 @@ the other.
 | Host | Linux x86_64; CI image `krita-android-sdk36-2204` |
 | Java | JDK 17 |
 | Python | Python 3.10+ |
-| Native CMake / Qt dependency toolchain | NDK r27d (27.3.13750724) |
+| Android NDK (native build and Gradle packaging) | NDK r27d (27.3.13750724) |
 | Gradle wrapper | Gradle 8.13 |
 | Android Gradle Plugin | 8.12.0 |
-| Gradle packaging NDK | 27.3.13750724 |
 | Gradle packaging Build Tools | 36.0.0 |
 | Android target SDK | 36 |
 | Android minimum SDK in Gradle | 24 |
@@ -325,7 +324,7 @@ Create a keystore locally with the JDK's `keytool`:
 
 ~~~powershell
 keytool -genkeypair -v -storetype PKCS12 -keystore illustrations-release.p12 -alias illustrations-release -keyalg RSA -keysize 2048 -validity 10000
-[Convert]::ToBase64String([System.IO.File]::ReadAllBytes(".\\illustrations-release.p12")) | Set-Clipboard
+[Convert]::ToBase64String([System.IO.File]::ReadAllBytes(".\illustrations-release.p12")) | Set-Clipboard
 ~~~
 
 In GitHub, open **Settings → Secrets and variables → Actions** and add these
@@ -336,7 +335,7 @@ repository secrets:
 - `ANDROID_KEY_ALIAS`: `illustrations-release` (or the alias you chose).
 - `ANDROID_KEY_PASSWORD`: the key password.
 
-Keep the `.jks` file and its passwords private, back up the keystore securely,
+Keep the `.p12` file and its passwords private, back up the keystore securely,
 and never commit it to the repository. Losing the signing key can prevent
 updating installations signed with it.
 
