@@ -119,6 +119,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
             m_sheetHost->hide();
             return;
         }
+        m_morePanel->refresh();
         m_sheetStack->setCurrentWidget(m_morePanel);
         m_sheetHost->show();
     });
@@ -206,6 +207,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
             m_sheetHost->hide();
             return;
         }
+        m_canvasAidsPanel->refresh();
         m_sheetStack->setCurrentWidget(m_canvasAidsPanel);
         m_sheetHost->show();
     });
