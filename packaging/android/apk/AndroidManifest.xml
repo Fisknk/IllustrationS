@@ -146,10 +146,14 @@
 
     </application>
 
+    <!-- Phone screen support: normalScreens is true so a 720x1650 phone
+         (~430 dp wide at 268 dpi) can install and run the app.
+         smallScreens stays false because the target and tested layout is not
+         designed for very small screens. -->
     <supports-screens
         android:xlargeScreens="true"
         android:largeScreens="true"
-        android:normalScreens="false"
+        android:normalScreens="true"
         android:smallScreens="false"/>
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
