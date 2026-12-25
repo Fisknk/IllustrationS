@@ -11,6 +11,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMetaObject>
+#include <QPushButton>
 #include <QScrollArea>
 #include <QSlider>
 #include <QVBoxLayout>
@@ -57,6 +58,10 @@ KisPropertiesSheet::KisPropertiesSheet(KisViewManager *viewManager, QWidget *par
     layout->addWidget(m_quickRow);
     layout->addWidget(m_scrollArea, 1);
     layout->addWidget(m_emptyLabel);
+
+    QPushButton *brushPresetsButton = new QPushButton(tr("Brush presets"), this);
+    connect(brushPresetsButton, &QPushButton::clicked, this, &KisPropertiesSheet::brushPresetBrowserRequested);
+    layout->addWidget(brushPresetsButton);
 
     m_quickRow->hide();
     m_emptyLabel->hide();

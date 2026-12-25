@@ -273,6 +273,8 @@
 
 ## Phase 3 — Layers and Color
 
+**Status: complete.**
+
 **Goal:** Adapt existing Layers Docker and color selectors into Portrait sheets and Landscape panels.
 
 ### Task 3.1: Portrait Layers sheet
@@ -322,11 +324,11 @@
 - Consumes: installed, user and imported preset sources.
 - Produces: tall scrollable sheet with search, source tabs, category chips, favorites, recent, thumbnails, stroke previews.
 
-- [ ] **Step 1: Add search field and source tabs** (Installed, My Presets, Imported). No Online tab unless a service is implemented.
-- [ ] **Step 2: Add category chips** for Flat Color & Linework, Soft Shading, Highlights & Details, Hatching & Screentones, Texture & Accents.
-- [ ] **Step 3: Reuse resource tags, aliases, favorites** and stroke previews.
-- [ ] **Step 4: Remember last category and search state** during the editing session.
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Add search field and source tabs** (Installed, My Presets, Imported). No Online tab unless a service is implemented.
+- [x] **Step 2: Add category chips** for Flat Color & Linework, Soft Shading, Highlights & Details, Hatching & Screentones, Texture & Accents.
+- [x] **Step 3: Reuse resource tags, aliases, favorites** and stroke previews.
+- [x] **Step 4: Remember last category and search state** during the editing session.
+- [x] **Step 5: Commit**.
 
 ## Phase 4 — Upper Utilities and Canvas Aids
 

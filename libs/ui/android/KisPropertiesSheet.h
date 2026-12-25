@@ -33,6 +33,9 @@ public:
     void setOptionWidgets(const QList<QPointer<QWidget>> &optionWidgetList);
     void clear();
 
+signals:
+    void brushPresetBrowserRequested();
+
 private slots:
     void syncSizeFromControl();
     void syncOpacityFromControl();

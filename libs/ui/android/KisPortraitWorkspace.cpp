@@ -9,6 +9,7 @@
 #include "KisPropertiesSheet.h"
 #include "KisLayersSheet.h"
 #include "KisColorSheet.h"
+#include "KisBrushPresetBrowser.h"
 
 #include <QStackedWidget>
 #include "KisPortraitUtilityStrip.h"
@@ -29,6 +30,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_propertiesSheet(new KisPropertiesSheet(viewManager, this))
     , m_layersSheet(new KisLayersSheet(viewManager, this))
     , m_colorSheet(new KisColorSheet(viewManager, this))
+    , m_brushPresetBrowser(new KisBrushPresetBrowser(viewManager, this))
 {
     QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
     canvasLayout->setContentsMargins(0, 0, 0, 0);
@@ -42,6 +44,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     m_sheetStack->addWidget(m_propertiesSheet);
     m_sheetStack->addWidget(m_layersSheet);
     m_sheetStack->addWidget(m_colorSheet);
+    m_sheetStack->addWidget(m_brushPresetBrowser);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -98,6 +101,16 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
         emit colorRequested();
     });
 
+    connect(m_propertiesSheet, &KisPropertiesSheet::brushPresetBrowserRequested, this, [this]() {
+        const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_brushPresetBrowser;
+        if (visible) {
+            m_sheetHost->hide();
+            return;
+        }
+        m_sheetStack->setCurrentWidget(m_brushPresetBrowser);
+        m_sheetHost->show();
+    });
+
     
     connect(m_mainToolbar, &KisPortraitMainToolbar::colorRequested, this, &KisPortraitWorkspace::colorRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, &KisPortraitWorkspace::layersSheetRequested);
@@ -132,6 +145,11 @@ KisLayersSheet *KisPortraitWorkspace::layersSheet() const
 KisColorSheet *KisPortraitWorkspace::colorSheet() const
 {
     return m_colorSheet;
+}
+
+KisBrushPresetBrowser *KisPortraitWorkspace::brushPresetBrowser() const
+{
+    return m_brushPresetBrowser;
 }
 {
     return m_propertiesSheet;
