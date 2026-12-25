@@ -207,11 +207,12 @@ jobs:
           # in this checkout. This guarantees the source-seeding path won't
           # need to clone any package project from invent.kde.org.
           python - <<'PY'
+          import os
           import pathlib
           import sys
           import yaml
 
-          root = pathlib.Path("$GITHUB_WORKSPACE/krita-deps-management")
+          root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / "krita-deps-management"
           seed_files = [
               root / "latest/deps-build-tools.yml",
               root / "latest/krita-deps.yml",
@@ -238,7 +239,13 @@ jobs:
                   errors.append(f"{dep}: requires a remote source repository")
                   continue
               project_id = item.get("identifier")
-              if not project_id or not (root / project_id).is_dir():
+              reuse_dir = item.get("reuse-directory")
+              local_source = root / project_id if project_id else None
+              reusable_source = root / reuse_dir if reuse_dir else None
+              if not project_id or not (
+                  (local_source and local_source.is_dir()) or
+                  (reusable_source and reusable_source.is_dir())
+              ):
                   errors.append(f"{dep}: local source recipe is missing")
           if errors:
               print("Cannot build every selected dependency from the checked-in source recipes:")
