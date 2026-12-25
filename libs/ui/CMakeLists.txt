@@ -530,6 +530,10 @@ elseif(ANDROID)
         dialogs/KisDonationManagementDialog.cpp
         widgets/KisDonationManagementWidget.cpp
         KisAndroidDiagnostics.cpp
+        android/KisPortraitDocumentBar.cpp
+        android/KisPortraitUtilityStrip.cpp
+        android/KisPortraitMainToolbar.cpp
+        android/KisPortraitWorkspace.cpp
     )
     if(KRITA_QT_HAS_ANDROID_QPLATFORMSCREEN_DENSITY_ADJUSTMENT)
         list(APPEND kritaui_LIB_SRCS

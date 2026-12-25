@@ -1,0 +1,71 @@
+/* This file is part of the KDE project
+   SPDX-License-Identifier: LGPL-2.0-or-later
+*/
+
+#include "KisPortraitWorkspace.h"
+
+#include "KisPortraitDocumentBar.h"
+#include "KisPortraitMainToolbar.h"
+#include "KisPortraitUtilityStrip.h"
+#include "KisViewManager.h"
+
+#include <QVBoxLayout>
+
+KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget *canvas, QWidget *parent)
+    : QWidget(parent)
+    , m_viewManager(viewManager)
+    , m_documentBar(new KisPortraitDocumentBar(viewManager, this))
+    , m_utilityStrip(new KisPortraitUtilityStrip(this))
+    , m_canvasHost(new QWidget(this))
+    , m_canvasWidget(nullptr)
+    , m_mainToolbar(new KisPortraitMainToolbar(viewManager, this))
+    , m_sheetHost(new QWidget(this))
+{
+    QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
+    canvasLayout->setContentsMargins(0, 0, 0, 0);
+    m_canvasHost->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+
+    m_sheetHost->hide();
+
+    QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(m_documentBar);
+    layout->addWidget(m_utilityStrip);
+    layout->addWidget(m_canvasHost, 1);
+    layout->addWidget(m_mainToolbar);
+    layout->addWidget(m_sheetHost);
+
+    setCanvasWidget(canvas);
+
+    connect(m_documentBar, &KisPortraitDocumentBar::settingsRequested, this, &KisPortraitWorkspace::settingsRequested);
+
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::viewRequested, this, &KisPortraitWorkspace::viewUtilityRequested);
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::selectionAreaRequested, this, &KisPortraitWorkspace::selectionAreaUtilityRequested);
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::stabilizerRequested, this, &KisPortraitWorkspace::stabilizerUtilityRequested);
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::shapeRequested, this, &KisPortraitWorkspace::shapeUtilityRequested);
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::rulerCanvasAidsRequested, this, &KisPortraitWorkspace::rulerCanvasAidsUtilityRequested);
+    connect(m_utilityStrip, &KisPortraitUtilityStrip::materialResourcesRequested, this, &KisPortraitWorkspace::materialResourcesUtilityRequested);
+
+    connect(m_mainToolbar, &KisPortraitMainToolbar::brushEraserToggleRequested, this, &KisPortraitWorkspace::brushEraserToggleRequested);
+    connect(m_mainToolbar, &KisPortraitMainToolbar::toolPickerRequested, this, &KisPortraitWorkspace::toolPickerRequested);
+    connect(m_mainToolbar, &KisPortraitMainToolbar::propertiesRequested, this, &KisPortraitWorkspace::propertiesRequested);
+    connect(m_mainToolbar, &KisPortraitMainToolbar::colorRequested, this, &KisPortraitWorkspace::colorRequested);
+    connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, &KisPortraitWorkspace::layersSheetRequested);
+    connect(m_mainToolbar, &KisPortraitMainToolbar::backDocumentRequested, this, &KisPortraitWorkspace::backDocumentRequested);
+}
+
+void KisPortraitWorkspace::setCanvasWidget(QWidget *canvas)
+{
+    if (!canvas || canvas == m_canvasWidget) {
+        return;
+    }
+
+    if (QLayout *layout = m_canvasHost->layout()) {
+        while (QLayoutItem *item = layout->takeAt(0)) {
+            delete item;
+        }
+    }
+    m_canvasHost->layout()->addWidget(canvas);
+    m_canvasWidget = canvas;
+}

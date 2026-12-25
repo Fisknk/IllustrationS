@@ -1,0 +1,57 @@
+/* This file is part of the KDE project
+   SPDX-License-Identifier: LGPL-2.0-or-later
+*/
+
+#ifndef KIS_PORTRAIT_WORKSPACE_H
+#define KIS_PORTRAIT_WORKSPACE_H
+
+#include <QWidget>
+
+class KisPortraitDocumentBar;
+class KisPortraitMainToolbar;
+class KisPortraitUtilityStrip;
+class KisViewManager;
+
+/**
+ * Portrait workspace shell.
+ *
+ * It owns the portrait chrome and hosts the existing canvas widget. It does
+ * not own painting state.
+ */
+class KisPortraitWorkspace : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit KisPortraitWorkspace(KisViewManager *viewManager, QWidget *canvas, QWidget *parent = nullptr);
+
+    void setCanvasWidget(QWidget *canvas);
+
+signals:
+    void toolPickerRequested();
+    void propertiesRequested();
+    void colorRequested();
+    void layersSheetRequested();
+    void backDocumentRequested();
+    void brushEraserToggleRequested();
+
+    void viewUtilityRequested();
+    void selectionAreaUtilityRequested();
+    void stabilizerUtilityRequested();
+    void shapeUtilityRequested();
+    void rulerCanvasAidsUtilityRequested();
+    void materialResourcesUtilityRequested();
+
+    void settingsRequested();
+
+private:
+    KisViewManager *m_viewManager;
+    KisPortraitDocumentBar *m_documentBar;
+    KisPortraitUtilityStrip *m_utilityStrip;
+    QWidget *m_canvasHost;
+    QWidget *m_canvasWidget;
+    KisPortraitMainToolbar *m_mainToolbar;
+    QWidget *m_sheetHost;
+};
+
+#endif // KIS_PORTRAIT_WORKSPACE_H
