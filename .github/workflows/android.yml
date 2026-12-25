@@ -185,6 +185,56 @@ jobs:
           print("Patched Android Fontconfig to link libc++_shared for libintl-lite.")
           PY
 
+      - name: Redirect Qt source to public upstream mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["GITHUB_WORKSPACE"]) / "krita-deps-management"
+          recipe = root / "ext_qt/CMakeLists.txt"
+          source = recipe.read_text(encoding="utf-8")
+
+          old_tag = 'set(QT_GIT_TAG "c718e171e81dbc94b0186e5e1294ef7afa495397")'
+          new_tag = 'set(QT_GIT_TAG "dc2ac680fa9d0ef7b0d9520859593d13951bedea")'
+          if source.count(old_tag) != 1:
+              raise SystemExit("Unexpected ext_qt recipe: pinned Qt fork tag not found exactly once")
+          source = source.replace(old_tag, new_tag, 1)
+
+          old_repo = "GIT_REPOSITORY https://invent.kde.org/szaman/qt5.git"
+          new_repo = "GIT_REPOSITORY https://github.com/qt/qt5.git"
+          if source.count(old_repo) != 4:
+              raise SystemExit("Unexpected ext_qt recipe: expected four Qt repository declarations")
+          source = source.replace(old_repo, new_repo)
+
+          # Qt 5.15.19 already includes the androiddeployqt --needed-libs fix.
+          obsolete_deploy_patch = (
+              "             COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i "
+              "${CMAKE_CURRENT_SOURCE_DIR}/0001-androiddeloyqt-fix-needed-libs-argument-for-llvm-rea.patch\n"
+          )
+          if source.count(obsolete_deploy_patch) != 1:
+              raise SystemExit("Unexpected ext_qt recipe: androiddeployqt patch command not found exactly once")
+          source = source.replace(obsolete_deploy_patch, "", 1)
+          recipe.write_text(source, encoding="utf-8")
+
+          # In Qt 5.15.19 default_pre.prf no longer defines QMAKE_RANLIB.
+          # Keep the patch that adds NDK llvm-ranlib to qmake.conf, but remove
+          # the obsolete hunk that tries to delete the already-removed line.
+          ranlib_patch = root / "ext_qt/0002-android-Fix-ranlib-path-for-NDK-27.patch"
+          patch_source = ranlib_patch.read_text(encoding="utf-8")
+          obsolete_hunk = "diff --git a/mkspecs/features/android/default_pre.prf"
+          if patch_source.count(obsolete_hunk) != 1:
+              raise SystemExit("Unexpected Qt ranlib patch: obsolete default_pre.prf hunk anchor not unique")
+          patch_source = patch_source.split(obsolete_hunk, 1)[0].rstrip() + "\n"
+          ranlib_patch.write_text(patch_source, encoding="utf-8")
+
+          print("Qt source pinned to the public Qt 5.15.19 superproject commit.")
+          print("Retained Android NDK 27, 16 KB alignment and QtDeclarative fixes.")
+          print("Dropped only the Qt deploy fix already present upstream.")
+          PY
+
       - name: Record upstream build revisions
         shell: bash
         run: |
@@ -195,6 +245,7 @@ jobs:
             echo "krita-ci-utilities: $(git -C "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities" rev-parse HEAD)"
             echo "Android NDK: 27.3.13750724 (r27d)"
             echo "Android ABI: $KDECI_ANDROID_ABI"
+            echo "Qt 5.15.19 superproject: dc2ac680fa9d0ef7b0d9520859593d13951bedea"
             echo "Dependency mode: build from source; no KDE GitLab package registry"
           } | tee "$GITHUB_WORKSPACE/build-provenance.txt" >> "$GITHUB_STEP_SUMMARY"
 
