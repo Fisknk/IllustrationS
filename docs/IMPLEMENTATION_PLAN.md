@@ -345,13 +345,13 @@
 - Consumes: existing view, selection, brush smoothing, shape, assistant and resource actions.
 - Produces: contextual popovers for each strip item.
 
-- [ ] **Step 1: Map View** to Reference Board visibility, Canvas Overview, grid/guides, pixel grid, canvas-only view, zoom interpolation.
-- [ ] **Step 2: Map Selection Area** to current-selection operations.
-- [ ] **Step 3: Map Stabilizer** to active brush smoothing mode and details.
-- [ ] **Step 4: Map Shape** to shape/path tools.
-- [ ] **Step 5: Map Ruler/Canvas Aids** to assistants, guides, grid, snapping, symmetry.
-- [ ] **Step 6: Map Material/Resources** to local patterns, gradients, textures, presets and resource manager. No online marketplace.
-- [ ] **Step 7: Commit**.
+- [x] **Step 1: Map View** to Reference Board visibility, Canvas Overview, grid/guides, pixel grid, canvas-only view, zoom interpolation.
+- [x] **Step 2: Map Selection Area** to current-selection operations.
+- [x] **Step 3: Map Stabilizer** to active brush smoothing mode and details.
+- [x] **Step 4: Map Shape** to shape/path tools.
+- [x] **Step 5: Map Ruler/Canvas Aids** to assistants, guides, grid, snapping, symmetry.
+- [x] **Step 6: Map Material/Resources** to local patterns, gradients, textures, presets and resource manager. No online marketplace.
+- [x] **Step 7: Commit**.
 
 ### Task 4.2: Canvas Aids organization
 
@@ -364,9 +364,9 @@
 - Consumes: existing assistant types from `plugins/assistants/Assistants/CMakeLists.txt`.
 - Produces: grouped canvas aids panel.
 
-- [ ] **Step 1: Group guides, grid, assistants, snapping, symmetry, mirror.**
-- [ ] **Step 2: Show only built assistants** and features.
-- [ ] **Step 3: Commit**.
+- [x] **Step 1: Group guides, grid, assistants, snapping, symmetry, mirror.**
+- [x] **Step 2: Show only built assistants** and features.
+- [x] **Step 3: Commit**.
 
 ## Phase 5 — Reference Board
 
