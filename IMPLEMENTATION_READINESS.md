@@ -206,11 +206,12 @@ The user's exact Android OS version/build is not yet recorded. The Gradle packag
 
 ### Phase 0 — Build and source readiness
 
-- Reconcile the native/Gradle Android toolchain matrix.
-- Verify merged manifest screen eligibility and ARM64 ABI.
-- Produce a clean reproducible debug APK.
-- Record actual device renderer, driver, GLES version, PSS, native heap and graphics memory.
-- Verify the existing reference-image, tool-option and brush settings paths in the Android build.
+- Reconcile the native/Gradle Android toolchain matrix. Status: documented in `README.android.md`. Native stage keeps NDK r22b and CI image `krita-android-sdk36-2204`; Gradle packaging keeps Gradle 8.13, AGP 8.12.0, NDK 27.3.13750724, Build Tools 36.0.0, target SDK 36 and min SDK 24. Do not merge the two NDK roles.
+- `compileSdk` is supplied by the generated packaging project as `androidCompileSdkVersion`; it is not declared in the checked-in `build.gradle`. Status: pending. Run a real packaging build and read `_build/krita_build_apk` before changing it.
+- Verify merged manifest screen eligibility and ARM64 ABI. Status: `packaging/android/apk/AndroidManifest.xml` now sets `android:normalScreens="true"` and keeps `largeScreens`/`xlargeScreens` true; `smallScreens` stays false for the ~430 dp target. Flavor manifests for debug and next do not override `supports-screens`.
+- Produce a clean reproducible debug APK. Status: deferred; builds wait until all implementation phases are complete.
+- Record actual device renderer, driver, GLES version, PSS, native heap and graphics memory. Status: pending device access; native diagnostics entry point added in `libs/ui/KisAndroidDiagnostics`.
+- Verify the existing reference-image, tool-option and brush settings paths in the Android build. Status: source inspection complete; see the verification note in section 7.
 
 ### Phase 1 — Portrait workspace shell
 
@@ -259,6 +260,24 @@ The user's exact Android OS version/build is not yet recorded. The Gradle packag
 - Test portrait, landscape, rotation, split screen, display scaling, system keyboard, stylus and finger input.
 - Run the small/medium/stress document matrix and reference-image memory tests on the 4 GB device.
 - Tune based on measured behavior, not guessed canvas-size limits.
+
+## Phase 0 source verification note
+
+Checked without a device or build:
+
+- `libs/ui/KisMainWindow.h` / `.cpp`: `orientationChanged()`, `initializeGeometry()`, `resizeEvent` and animated docker disabling are already present and remain the integration points for the responsive shell. The new workspace host must call, not replace, `orientationChanged()`.
+- `plugins/tools/defaulttool/referenceimagestool` and `libs/ui/KisReferenceImage*`, `KisReferenceImagesDecoration`, `libs/ui/flake/KisReferenceImagesLayer`: the existing reference-image model is the source for the Reference Board. No second reference-image format is added.
+- `libs/ui/kis_popup_palette.cpp` / `.h`: the existing Quick Palette implementation remains the source for the phone Quick Palette.
+- `plugins/paintops/libpaintop/KisCurveOptionWidget.cpp` / `.h`: the existing sensor-response curve widget remains the source for touch adaptation.
+- `libs/ui/widgets/kis_tool_options_popup.cpp`: active tool-option widgets still enforce a 300 px minimum width. The phone Properties host must scroll or wrap them.
+- `packaging/android/apk/AndroidManifest.xml`: `normalScreens` is now true; `smallScreens` remains false. Debug and next flavor manifests do not override `supports-screens`.
+
+Build-only checks that still require a real Android toolchain and device:
+
+- merged manifest output
+- ARM64 ABI and install on the 720 x 1650 target
+- actual GL strings, PSS, native heap and graphics memory
+- reference-image, tool-option and brush settings behavior on Android
 
 ## 7. Acceptance checklist before calling the phone UI usable
 
