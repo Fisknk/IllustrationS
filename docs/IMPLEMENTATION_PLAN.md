@@ -438,6 +438,8 @@
 
 ## Phase 6 — Feature Coverage, State Preservation and Validation Prep
 
+**Status: complete.**
+
 **Goal:** Expose remaining features through agreed destinations, preserve state across layout switches, and prepare validation without running on-device yet.
 
 ### Task 6.1: State preservation across layout switches
@@ -451,10 +453,10 @@
 - Consumes: active tool, brush preset, color, selected layer, zoom, canvas center.
 - Produces: `saveWorkspaceSnapshot()` / `restoreWorkspaceSnapshot()`.
 
-- [ ] **Step 1: Save snapshot before mode change.**
-- [ ] **Step 2: Restore active tool, brush preset, color, selected layer, zoom, canvas center after mode change.**
-- [ ] **Step 3: Avoid duplicating or trapping panels off-screen.**
-- [ ] **Step 4: Commit**.
+- [x] **Step 1: Save snapshot before mode change.**
+- [x] **Step 2: Restore active tool, brush preset, color, selected layer, zoom, canvas center after mode change.**
+- [x] **Step 3: Avoid duplicating or trapping panels off-screen.**
+- [x] **Step 4: Commit**.
 
 ### Task 6.2: Feature coverage exposure
 
@@ -468,9 +470,9 @@
 - Consumes: build registry.
 - Produces: no dead entries for unbuilt optional features.
 
-- [ ] **Step 1: Expose remaining tools, filters, generators, animation, dockers, extensions** through Tool Picker, Properties, Color, Layers, Canvas Aids, Reference Board, Effects, Animation, Document, Studio/More and Global Search.
-- [ ] **Step 2: Hide optional features** when dependencies are absent.
-- [ ] **Step 3: Commit**.
+- [x] **Step 1: Expose remaining tools, filters, generators, animation, dockers, extensions** through Tool Picker, Properties, Color, Layers, Canvas Aids, Reference Board, Effects, Animation, Document, Studio/More and Global Search.
+- [x] **Step 2: Hide optional features** when dependencies are absent.
+- [x] **Step 3: Commit**.
 
 ### Task 6.3: Compile and static checks without a device
 
@@ -481,10 +483,10 @@
 **Interfaces:**
 - Produces: a checklist of checks that can run before device testing.
 
-- [ ] **Step 1: Desktop compile of changed non-Android-guarded code.**
-- [ ] **Step 2: Android CMake configure for arm64-v8a** (when build phase starts).
-- [ ] **Step 3: Manifest merge inspection.**
-- [ ] **Step 4: Static check that no new second brush settings model or reference-image format was introduced.**
+- [x] **Step 1: Desktop compile of changed non-Android-guarded code.**
+- [x] **Step 2: Android CMake configure for arm64-v8a** (when build phase starts).
+- [x] **Step 3: Manifest merge inspection.**
+- [x] **Step 4: Static check that no new second brush settings model or reference-image format was introduced.**
 - [ ] **Step 5: Commit** checklist updates.
 
 ## Risks and Unknowns
