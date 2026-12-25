@@ -216,7 +216,19 @@ jobs:
           )
           if source.count(obsolete_deploy_patch) != 1:
               raise SystemExit("Unexpected ext_qt recipe: androiddeployqt patch command not found exactly once")
-          source = source.replace(obsolete_deploy_patch, "", 1)
+          # Qt 5.15.19 already contains both the Android API-level backtrace
+          # guard and the androiddeployqt --needed-libs correction. Replace
+          # the old fork's three-patch sequence with only the remaining NDK
+          # ranlib and optional 16 KB alignment patches.
+          old_patch_block = """      PATCH_COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0001-android-Fix-build-with-NDK-27.patch
+             COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0002-android-Fix-ranlib-path-for-NDK-27.patch
+             COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0001-androiddeloyqt-fix-needed-libs-argument-for-llvm-rea.patch
+             ${PAGE_ALIGNMENT_PATCH_ARG}"""
+          new_patch_block = """      PATCH_COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0002-android-Fix-ranlib-path-for-NDK-27.patch
+             ${PAGE_ALIGNMENT_PATCH_ARG}"""
+          if source.count(old_patch_block) != 1:
+              raise SystemExit("Unexpected ext_qt recipe: Android patch command block not unique")
+          source = source.replace(old_patch_block, new_patch_block, 1)
           recipe.write_text(source, encoding="utf-8")
 
           # In Qt 5.15.19 default_pre.prf no longer defines QMAKE_RANLIB.
@@ -231,8 +243,8 @@ jobs:
           ranlib_patch.write_text(patch_source, encoding="utf-8")
 
           print("Qt source pinned to the public Qt 5.15.19 superproject commit.")
-          print("Retained Android NDK 27, 16 KB alignment and QtDeclarative fixes.")
-          print("Dropped only the Qt deploy fix already present upstream.")
+          print("Retained the required NDK ranlib, 16 KB alignment and QtDeclarative fixes.")
+          print("Skipped backtrace and androiddeployqt patches already present upstream.")
           PY
 
       - name: Record upstream build revisions
