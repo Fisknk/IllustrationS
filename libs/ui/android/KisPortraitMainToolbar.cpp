@@ -6,6 +6,8 @@
 
 #include "KisViewManager.h"
 
+#include "KisCanvas2.h"
+#include "kis_popup_palette.h"
 #include "kactioncollection.h"
 
 #include <QAction>
@@ -21,6 +23,7 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     , m_toolSelectorButton(new QToolButton(this))
     , m_propertiesButton(new QToolButton(this))
     , m_colorButton(new QToolButton(this))
+    , m_quickPaletteButton(new QToolButton(this))
     , m_canvasOnlyButton(new QToolButton(this))
     , m_undoButton(new QToolButton(this))
     , m_redoButton(new QToolButton(this))
@@ -33,8 +36,8 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     // Touch targets: at least 40 x 40 px for every button.
     const QList<QToolButton *> buttons = {
         m_brushEraserButton, m_toolSelectorButton, m_propertiesButton, m_colorButton,
-        m_canvasOnlyButton, m_undoButton, m_redoButton, m_layersButton, m_backDocumentButton,
-        m_fullSettingsButton
+        m_quickPaletteButton, m_canvasOnlyButton, m_undoButton, m_redoButton, m_layersButton,
+        m_backDocumentButton, m_fullSettingsButton
     };
     for (QToolButton *button : buttons) {
         button->setMinimumSize(40, 40);
@@ -44,6 +47,7 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     m_toolSelectorButton->setText(tr("Tool"));
     m_propertiesButton->setText(tr("Properties"));
     m_colorButton->setText(tr("Color"));
+    m_quickPaletteButton->setText(tr("Quick Palette"));
     m_canvasOnlyButton->setText(tr("Canvas Only"));
     m_undoButton->setText(tr("Undo"));
     m_redoButton->setText(tr("Redo"));
@@ -63,6 +67,7 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     layout->addWidget(m_toolSelectorButton);
     layout->addWidget(m_propertiesButton);
     layout->addWidget(m_colorButton);
+    layout->addWidget(m_quickPaletteButton);
     layout->addWidget(m_canvasOnlyButton);
     layout->addWidget(m_undoButton);
     layout->addWidget(m_redoButton);
@@ -80,7 +85,8 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     quickLayout->addWidget(m_fullSettingsButton);
     layout->addLayout(quickLayout);
 
-    connect(m_brushEraserButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::brushEraserToggleRequested);
+    connect(m_brushEraserButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::slotBrushEraserToggle);
+    connect(m_quickPaletteButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::slotQuickPalette);
     connect(m_toolSelectorButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::toolPickerRequested);
     connect(m_propertiesButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::propertiesRequested);
     connect(m_colorButton, &QToolButton::clicked, this, &KisPortraitMainToolbar::colorRequested);
@@ -111,4 +117,40 @@ QSlider *KisPortraitMainToolbar::sizeSlider() const
 QSlider *KisPortraitMainToolbar::opacitySlider() const
 {
     return m_opacitySlider;
+}
+
+void KisPortraitMainToolbar::slotBrushEraserToggle()
+{
+    if (!m_viewManager || !m_viewManager->paintOpBox()) {
+        return;
+    }
+
+    if (m_usingEraser) {
+        m_viewManager->paintOpBox()->slotSelectBrushPreset();
+    } else {
+        m_viewManager->paintOpBox()->slotSelectEraserPreset();
+    }
+    m_usingEraser = !m_usingEraser;
+    emit brushEraserToggleRequested();
+}
+
+void KisPortraitMainToolbar::slotQuickPalette()
+{
+    if (!m_viewManager) {
+        return;
+    }
+
+    KisCanvas2 *canvas = m_viewManager->canvasBase();
+    if (!canvas) {
+        return;
+    }
+
+    if (!canvas->popupPalette() && m_viewManager->paintOpBox()) {
+        canvas->setFavoriteResourceManager(m_viewManager->paintOpBox()->favoriteResourcesManager());
+    }
+
+    KisPopupPalette *palette = canvas->popupPalette();
+    if (palette) {
+        palette->popup(canvas->mapToGlobal(canvas->rect().center()));
+    }
 }

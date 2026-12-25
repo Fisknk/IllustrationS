@@ -226,11 +226,11 @@
 - Consumes: option widget list from `KisMainWindow::newOptionWidgets`.
 - Produces: scrollable/wrapping host that accommodates 300 px minimum widget width.
 
-- [ ] **Step 1: Route option widgets into the Properties sheet** instead of the desktop Tool Options Docker on phone.
-- [ ] **Step 2: Add horizontal/vertical scrolling or wrapping** so 300 px widgets do not clip.
-- [ ] **Step 3: Show quick Size/Opacity sliders for Brush/Eraser** using existing option widgets.
-- [ ] **Step 4: Hide properties for unrelated tools** when switching tools.
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Route option widgets into the Properties sheet** instead of the desktop Tool Options Docker on phone.
+- [x] **Step 2: Add horizontal/vertical scrolling or wrapping** so 300 px widgets do not clip.
+- [x] **Step 3: Show quick Size/Opacity sliders for Brush/Eraser** using existing option widgets.
+- [x] **Step 4: Hide properties for unrelated tools** when switching tools.
+- [x] **Step 5: Commit**.
 
 ### Task 2.4: Brush/Eraser toggle and Quick Palette
 
@@ -244,11 +244,11 @@
 - Consumes: existing popup palette instance.
 - Produces: visible Quick Palette action in Portrait toolbar.
 
-- [ ] **Step 1: Implement Brush/Eraser Toggle** to swap current configurations without losing the selected preset.
-- [ ] **Step 2: Add Quick Palette button** that opens the existing popup palette.
-- [ ] **Step 3: Adapt touch targets and sizing** without rebuilding the palette.
-- [ ] **Step 4: Preserve tagged presets, colors, history, rotation, zoom, Canvas Only and Mirror View.**
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Implement Brush/Eraser Toggle** to swap current configurations without losing the selected preset.
+- [x] **Step 2: Add Quick Palette button** that opens the existing popup palette.
+- [x] **Step 3: Adapt touch targets and sizing** without rebuilding the palette.
+- [x] **Step 4: Preserve tagged presets, colors, history, rotation, zoom, Canvas Only and Mirror View.**
+- [x] **Step 5: Commit**.
 
 ### Task 2.5: Brush sensor Curve Editor adaptation
 

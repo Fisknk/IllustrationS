@@ -37,10 +37,15 @@ signals:
 
 private:
     KisViewManager *m_viewManager;
+
+private slots:
+    void slotBrushEraserToggle();
+    void slotQuickPalette();
     QToolButton *m_brushEraserButton;
     QToolButton *m_toolSelectorButton;
     QToolButton *m_propertiesButton;
     QToolButton *m_colorButton;
+    QToolButton *m_quickPaletteButton;
     QToolButton *m_canvasOnlyButton;
     QToolButton *m_undoButton;
     QToolButton *m_redoButton;
@@ -49,6 +54,8 @@ private:
     QSlider *m_sizeSlider;
     QSlider *m_opacitySlider;
     QToolButton *m_fullSettingsButton;
+
+    bool m_usingEraser {false};
 };
 
 #endif // KIS_PORTRAIT_MAIN_TOOLBAR_H
