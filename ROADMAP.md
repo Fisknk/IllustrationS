@@ -313,6 +313,10 @@ The intended architecture keeps the mature drawing engine and adapts the applica
 
 Do not rewrite Krita's rendering engine or create a separate Android drawing backend unless measured evidence demonstrates that the existing architecture cannot meet the requirements.
 
+## Detailed code plan
+
+See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the phase-by-phase code plan, including files to reuse or change, new classes, state preservation and compile checks.
+
 ## Recommended implementation order
 
 1. Fix normal-phone screen support, reconcile the Android toolchain, and establish a reproducible ARM64 APK build.

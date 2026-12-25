@@ -48,6 +48,7 @@ The presence of inherited Krita code does not mean that the final IllustrationS 
 The source tree inherits Krita's CMake-based build system. Android builds use
 Krita's Android toolchain and packaging scripts.
 
+- [IllustrationS Android implementation plan](docs/IMPLEMENTATION_PLAN.md)
 - [IllustrationS Android build instructions](README.android.md)
 - [Project roadmap](ROADMAP.md)
 - [Style tool guide and brush naming map](STYLE_TOOL_GUIDE.md)
