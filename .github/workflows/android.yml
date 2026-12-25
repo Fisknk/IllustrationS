@@ -27,6 +27,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 350
 
     permissions:
       contents: write
@@ -38,6 +39,7 @@ jobs:
       KDECI_ANDROID_SDK_ROOT: /home/runner/Android/sdk
       KDECI_ANDROID_NDK_ROOT: /home/runner/Android/sdk/ndk/27.3.13750724
       KDECI_ANDROID_ABI: arm64-v8a
+      KRITACI_PARALLEL_JOBS: "2"
 
     steps:
       - name: Check available disk space
@@ -60,7 +62,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build unzip wget
+          sudo apt-get install -y build-essential cmake ninja-build unzip wget ccache
 
       - name: Install Android SDK and NDK
         shell: bash
@@ -121,21 +123,72 @@ jobs:
             echo "krita-ci-utilities: $(git -C "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities" rev-parse HEAD)"
             echo "Android NDK: 27.3.13750724 (r27d)"
             echo "Android ABI: $KDECI_ANDROID_ABI"
+            echo "Dependency mode: build from source; no KDE GitLab package registry"
           } | tee "$GITHUB_WORKSPACE/build-provenance.txt" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Prepare dependency environment
+      - name: Cache Android dependency downloads and compiler cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            cache/downloads
+            ccache
+          key: ${{ runner.os }}-android-arm64-deps-${{ hashFiles('krita-deps-management/latest/krita-deps.yml', 'krita-deps-management/latest/deps-build-tools.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-android-arm64-deps-
+
+      - name: Prepare dependency environment and build dependencies from source
         shell: bash
         run: |
-          set -euo pipefail
+          set -eo pipefail
           cd "$GITHUB_WORKSPACE"
+          DEPS_REPO="$GITHUB_WORKSPACE/krita-deps-management"
+          CI_UTILS_REPO="$DEPS_REPO/ci-utilities"
+
           python3 -m venv "$GITHUB_WORKSPACE/PythonEnv"
           source "$GITHUB_WORKSPACE/PythonEnv/bin/activate"
           python -m pip install --upgrade pip
-          python -m pip install -r "$GITHUB_WORKSPACE/krita-deps-management/requirements.txt"
-          python "$GITHUB_WORKSPACE/krita-deps-management/tools/setup-env.py" -v "$GITHUB_WORKSPACE/PythonEnv" --android-abi "$KDECI_ANDROID_ABI" --root "$GITHUB_WORKSPACE"
+          python -m pip install -r "$DEPS_REPO/requirements.txt"
+
+          # Build dependencies into the same prefix that the IllustrationS
+          # CMake build and Android packager will use.
+          python "$DEPS_REPO/tools/setup-env.py" \
+            -v "$GITHUB_WORKSPACE/PythonEnv" \
+            --android-abi "$KDECI_ANDROID_ABI" \
+            --root "$GITHUB_WORKSPACE" \
+            --shared-install "$GITHUB_WORKSPACE/_install"
+
+          set +u
           source "$GITHUB_WORKSPACE/base-env"
-          python "$GITHUB_WORKSPACE/krita-deps-management/tools/generate-deps-file.py" -s "$GITHUB_WORKSPACE/krita-deps-management/latest/krita-deps.yml" -o "$GITHUB_WORKSPACE/.kde-ci.yml"
-          python "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities/run-ci-build.py" --project krita --branch master --platform "Android/$KDECI_ANDROID_ABI" --only-env
+          unset KDECI_GLOBAL_CONFIG_OVERRIDE_PATH
+
+          python "$DEPS_REPO/tools/generate-deps-file.py" \
+            -s "$DEPS_REPO/latest/krita-deps.yml" \
+            -o "$GITHUB_WORKSPACE/.kde-ci.yml"
+
+          # Generate the normal build environment without contacting the
+          # private GitLab package registry. --only-build together with
+          # --skip-dependencies-fetch makes run-ci-build skip registry setup.
+          python "$CI_UTILS_REPO/run-ci-build.py" \
+            --project krita \
+            --branch master \
+            --platform "Android/$KDECI_ANDROID_ABI" \
+            --only-env --only-build --skip-dependencies-fetch
+
+          # Krita's dependency manager includes the ext_* source recipes.
+          # Seed every Android dependency locally; do not publish packages.
+          export CMAKE_TOOLCHAIN_FILE="$DEPS_REPO/tools/android-toolchain.cmake"
+          python "$DEPS_REPO/tools/concatenate-files.py" \
+            -i "$DEPS_REPO/latest/deps-build-tools.yml" \
+            -i "$DEPS_REPO/latest/krita-deps.yml" \
+            -o "$DEPS_REPO/all-deps-to-build.yml"
+
+          cd "$DEPS_REPO"
+          python "$CI_UTILS_REPO/seed-package-registry.py" \
+            --platform "Android/$KDECI_ANDROID_ABI" \
+            --seed-file "$DEPS_REPO/all-deps-to-build.yml" \
+            --skip-dependencies-fetch
+
+          unset CMAKE_TOOLCHAIN_FILE
           source "$GITHUB_WORKSPACE/env"
           df -h
 
@@ -167,6 +220,7 @@ jobs:
         run: |
           set -euo pipefail
           source "$GITHUB_WORKSPACE/base-env"
+          unset KDECI_GLOBAL_CONFIG_OVERRIDE_PATH
           source "$GITHUB_WORKSPACE/env"
           export KDECI_ANDROID_NDK_ROOT="/home/runner/Android/sdk/ndk/27.3.13750724"
           cd "$GITHUB_WORKSPACE"
