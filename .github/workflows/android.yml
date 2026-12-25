@@ -244,6 +244,9 @@ jobs:
           end_indent = lines[end][:len(lines[end]) - len(lines[end].lstrip())]
           lines[start:end + 1] = [
               start_indent + "PATCH_COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0002-android-Fix-ranlib-path-for-NDK-27.patch",
+              start_indent + "       COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0003-android-gles3-and-target-sdk.patch",
+              start_indent + "       COMMAND ${CMAKE_COMMAND} -E create_symlink libssl.so ${EXTPREFIX}/lib/libssl_${ANDROID_ABI}.so",
+              start_indent + "       COMMAND ${CMAKE_COMMAND} -E create_symlink libcrypto.so ${EXTPREFIX}/lib/libcrypto_${ANDROID_ABI}.so",
               end_indent + "${PAGE_ALIGNMENT_PATCH_ARG}",
           ]
           source = "\n".join(lines) + ("\n" if source.endswith("\n") else "")
@@ -260,8 +263,34 @@ jobs:
           patch_source = patch_source.split(obsolete_hunk, 1)[0].rstrip() + "\n"
           ranlib_patch.write_text(patch_source, encoding="utf-8")
 
+          # Android NDK ships separate linker stubs for GLES 2 and GLES 3.
+          # Qt's GLES3 probe currently reuses QMAKE_LIBS_OPENGL_ES2, so it
+          # incorrectly links GLES3 entry points against libGLESv2.
+          # Use the GLESv3 stub, which includes the GLES2 API as well.
+          # Also align Qt's generated deployment metadata with the app's
+          # Gradle target SDK (36).
+          gles3_patch = root / "ext_qt/0003-android-gles3-and-target-sdk.patch"
+          gles3_patch.write_text(
+              """diff --git a/mkspecs/features/android/default_pre.prf b/mkspecs/features/android/default_pre.prf
+--- a/mkspecs/features/android/default_pre.prf
++++ b/mkspecs/features/android/default_pre.prf
+@@ -65,7 +65,7 @@
+ QMAKE_LIBS_EGL          = -lEGL
+-QMAKE_LIBS_OPENGL_ES2   = -lGLESv2
++QMAKE_LIBS_OPENGL_ES2   = -lGLESv3
+diff --git a/mkspecs/android-clang/qmake.conf b/mkspecs/android-clang/qmake.conf
+--- a/mkspecs/android-clang/qmake.conf
++++ b/mkspecs/android-clang/qmake.conf
+@@ -44,7 +44,7 @@
+ ANDROID_MIN_SDK_VERSION = $replace(ANDROID_PLATFORM, "android-", "")
+-ANDROID_TARGET_SDK_VERSION = 31
++ANDROID_TARGET_SDK_VERSION = 36
+""",
+              encoding="utf-8",
+          )
+
           print("Qt source pinned to the public Qt 5.15.19 superproject commit.")
-          print("Retained the required NDK ranlib, 16 KB alignment and QtDeclarative fixes.")
+          print("Retained the required NDK ranlib, GLESv3, target-SDK and 16 KB alignment fixes.")
           print("Skipped backtrace and androiddeployqt patches already present upstream.")
           PY
 
@@ -477,6 +506,16 @@ jobs:
           test -s "$KDECI_ANDROID_NDK_ROOT/source.properties"
           test -f "$KDECI_ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
           test -d "$KDECI_SHARED_INSTALL_PATH/lib"
+          for openssl_lib in ssl crypto; do
+            generic_lib="$KDECI_SHARED_INSTALL_PATH/lib/lib${openssl_lib}.so"
+            abi_lib="$KDECI_SHARED_INSTALL_PATH/lib/lib${openssl_lib}_${KDECI_ANDROID_ABI}.so"
+            test -e "$generic_lib"
+            test -L "$abi_lib"
+            test -e "$abi_lib"
+            test "$(readlink -f "$generic_lib")" = "$(readlink -f "$abi_lib")"
+          done
+          test -s "$KDECI_SHARED_INSTALL_PATH/lib/libssl_1_1.so"
+          test -s "$KDECI_SHARED_INSTALL_PATH/lib/libcrypto_1_1.so"
 
           case "$KDECI_SHARED_INSTALL_PATH" in
             "$GITHUB_WORKSPACE"/*)
@@ -539,12 +578,28 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           rm -rf _packaging
           python build-tools/ci-scripts/build-android-package.py --package-type "$BUILD_TYPE"
-          APK="$(find _packaging -maxdepth 1 -type f -name '*.apk' -print -quit)"
-          test -n "$APK"
+
+          # build-android-package.py follows KDECI_WORKDIR_PATH and writes
+          # into the external work directory, not the repository checkout.
+          SOURCE_PACKAGING_DIR="$KDECI_WORKDIR_PATH/krita/_packaging"
+          test -d "$SOURCE_PACKAGING_DIR"
+          SOURCE_APK="$(find "$SOURCE_PACKAGING_DIR" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [[ -z "$SOURCE_APK" ]]; then
+            echo "No APK was produced in $SOURCE_PACKAGING_DIR"
+            find "$KDECI_WORKDIR_PATH/krita" -maxdepth 3 -type f -name '*.apk' -print || true
+            exit 1
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/_packaging"
+          find "$SOURCE_PACKAGING_DIR" -maxdepth 1 -type f -name '*.apk' -exec cp -t "$GITHUB_WORKSPACE/_packaging" -- {} +
+          APK="$GITHUB_WORKSPACE/_packaging/$(basename "$SOURCE_APK")"
+          test -s "$APK"
+
           "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           APK_ENTRIES="$(unzip -Z1 "$APK")"
           grep -q '^lib/arm64-v8a/' <<< "$APK_ENTRIES"
           grep -Fxq 'lib/arm64-v8a/libc++_shared.so' <<< "$APK_ENTRIES"
+          grep -Fxq 'lib/arm64-v8a/libssl_1_1.so' <<< "$APK_ENTRIES"
+          grep -Fxq 'lib/arm64-v8a/libcrypto_1_1.so' <<< "$APK_ENTRIES"
           TARGET_SDK="$("$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer" manifest target-sdk "$APK")"
           MIN_SDK="$("$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "$APK")"
           if [[ "$TARGET_SDK" != "36" || "$MIN_SDK" != "24" ]]; then
