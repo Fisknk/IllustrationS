@@ -382,8 +382,12 @@ signing keys.
 ## GitHub Actions build
 
 Run **IllustrationS Android Build** from the Actions tab and choose **Run workflow**.
-Debug needs no repository secrets. Release requires the four signing secrets
-above. The APK is uploaded as an artifact, and a successful signed Release
-build on `main` is also attached to the requested GitHub release tag.
+**Debug is the default and is the recommended option for installing and testing
+the app on a device**; it uses Android's standard debug signing and needs no
+repository secrets. Choose Release only after configuring all four signing
+secrets above. Release uses the persistent keystore so future updates can be
+signed with the same key. The APK is uploaded as an artifact, and a successful
+signed Release build on `main` is also attached to the requested GitHub
+release tag.
 
 
