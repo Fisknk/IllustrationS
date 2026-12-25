@@ -398,7 +398,8 @@
 - [x] **Step 2: Support multiple references** with thumbnails and previous/next.
 - [x] **Step 3: Add per-image opacity and saturation** using existing properties.
 - [x] **Step 4: Add Reference Mode and Canvas Overview mode.**
-- [x] **Step 5: Commit**.
+- [x] **Step 5: Save and restore board state.**
+- [x] **Step 6: Commit**.
 
 ### Task 5.3: Quick Eyedropper
 
@@ -411,10 +412,10 @@
 - Consumes: `KisReferenceImage` source pixel API.
 - Produces: mode-specific sampling (Reference Pixel in Reference Mode, Canvas Pixel in Canvas Overview) with loupe.
 
-- [ ] **Step 1: Implement long-press sampling** with a loupe.
-- [ ] **Step 2: Ensure sampling does not steal stylus strokes** from canvas.
-- [ ] **Step 3: Keep optional displayed-overlay sampling** as an extension, not default.
-- [ ] **Step 4: Commit**.
+- [x] **Step 1: Implement long-press sampling** with a loupe.
+- [x] **Step 2: Ensure sampling does not steal stylus strokes** from canvas.
+- [x] **Step 3: Keep optional displayed-overlay sampling** as an extension, not default.
+- [x] **Step 4: Commit**.
 
 ### Task 5.4: Canvas Overlay mode
 
