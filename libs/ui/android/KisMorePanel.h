@@ -8,6 +8,7 @@
 #include <QWidget>
 
 class KisViewManager;
+class QVBoxLayout;
 
 class KisMorePanel : public QWidget
 {
@@ -15,6 +16,13 @@ class KisMorePanel : public QWidget
 
 public:
     explicit KisMorePanel(KisViewManager *viewManager, QWidget *parent = nullptr);
+
+    void refresh();
+
+private:
+    KisViewManager *m_viewManager;
+    QWidget *m_content;
+    QVBoxLayout *m_contentLayout;
 };
 
 #endif // KIS_MORE_PANEL_H
