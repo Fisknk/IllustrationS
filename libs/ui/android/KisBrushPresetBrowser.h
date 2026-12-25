@@ -10,6 +10,7 @@
 
 class KisViewManager;
 class KisPaintOpPresetsChooserPopup;
+class KoCanvasBase;
 
 /**
  * Tall sheet for browsing and selecting brush presets.
