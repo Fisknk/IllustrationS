@@ -37,6 +37,7 @@ private:
 private slots:
     void slotBrushEraserToggle();
     void slotQuickPalette();
+    void bindStandardActions();
 
 private:
     QToolButton *m_brushEraserButton;
