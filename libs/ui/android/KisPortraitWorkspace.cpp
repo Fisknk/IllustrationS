@@ -14,6 +14,15 @@
 #include "KisReferenceBoardWindow.h"
 #include "KisMorePanel.h"
 
+#include "KisPart.h"
+#include "KisDocument.h"
+#include "kis_config.h"
+#include "KoColorSpaceRegistry.h"
+
+#include <QGuiApplication>
+#include <QLabel>
+#include <QPushButton>
+#include <QScreen>
 #include <QStackedWidget>
 #include "KisPortraitUtilityStrip.h"
 #include "KisViewManager.h"
@@ -37,6 +46,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_canvasAidsPanel(new KisCanvasAidsPanel(viewManager, this))
     , m_referenceBoardWindow(new KisReferenceBoardWindow(viewManager, this))
     , m_morePanel(new KisMorePanel(viewManager, this))
+    , m_startOverlay(new QWidget(this))
 {
     QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
     canvasLayout->setContentsMargins(0, 0, 0, 0);
@@ -143,6 +153,63 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     connect(m_mainToolbar, &KisPortraitMainToolbar::colorRequested, this, &KisPortraitWorkspace::colorRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, &KisPortraitWorkspace::layersSheetRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::backDocumentRequested, this, &KisPortraitWorkspace::backDocumentRequested);
+
+    m_startOverlay->setParent(m_canvasHost);
+    m_startOverlay->setGeometry(m_canvasHost->rect());
+    QVBoxLayout *overlayLayout = new QVBoxLayout(m_startOverlay);
+    overlayLayout->setContentsMargins(24, 24, 24, 24);
+    QLabel *title = new QLabel(tr("IllustrationS"), m_startOverlay);
+    QLabel *subtitle = new QLabel(tr("Draw and paint on your phone."), m_startOverlay);
+    overlayLayout->addWidget(title);
+    overlayLayout->addWidget(subtitle);
+
+    auto createCanvas = [this](int w, int h) {
+        KisDocument *doc = KisPart::instance()->createDocument();
+        const KoColorSpace *cs = KoColorSpaceRegistry::instance()->colorSpace("RGBA", "U8", "");
+        if (cs) {
+            doc->newImage(tr("Unnamed"), w, h, cs, KoColor(QColor(Qt::white), cs), KisConfig::CANVAS_COLOR, 1, "", 100.0);
+        }
+        KisPart::instance()->addDocument(doc);
+        KisMainWindow *mw = nullptr;
+        if (!KisPart::instance()->mainWindows().isEmpty()) {
+            mw = KisPart::instance()->mainWindows().first();
+        }
+        if (mw) {
+            mw->addViewAndNotifyLoadingCompleted(doc);
+        }
+        KisConfig cfg(false);
+        cfg.writeEntry("first_run_done", true);
+        m_startOverlay->hide();
+    };
+
+    QPushButton *portraitButton = new QPushButton(tr("New portrait canvas (1080x1920)"), m_startOverlay);
+    QPushButton *squareButton = new QPushButton(tr("New square canvas (2048x2048)"), m_startOverlay);
+    QPushButton *screenButton = new QPushButton(tr("New screen-size canvas"), m_startOverlay);
+    QPushButton *openButton = new QPushButton(tr("Open existing file"), m_startOverlay);
+
+    connect(portraitButton, &QPushButton::clicked, this, [createCanvas]() { createCanvas(1080, 1920); });
+    connect(squareButton, &QPushButton::clicked, this, [createCanvas]() { createCanvas(2048, 2048); });
+    connect(screenButton, &QPushButton::clicked, this, [createCanvas, this]() {
+        QSize s = QGuiApplication::primaryScreen() ? QGuiApplication::primaryScreen()->size() : QSize(1080, 1920);
+        createCanvas(s.width(), s.height());
+    });
+    connect(openButton, &QPushButton::clicked, this, [this]() {
+        QAction *openAction = m_viewManager->actionCollection() ? m_viewManager->actionCollection()->action("file_open") : nullptr;
+        if (openAction) openAction->trigger();
+        KisConfig cfg(false);
+        cfg.writeEntry("first_run_done", true);
+        m_startOverlay->hide();
+    });
+
+    overlayLayout->addWidget(portraitButton);
+    overlayLayout->addWidget(squareButton);
+    overlayLayout->addWidget(screenButton);
+    overlayLayout->addWidget(openButton);
+    overlayLayout->addStretch();
+
+    KisConfig cfg(true);
+    bool firstRunDone = cfg.readEntry("first_run_done", false);
+    m_startOverlay->setVisible(!firstRunDone && m_viewManager->document() == nullptr);
 }
 
 void KisPortraitWorkspace::setCanvasWidget(QWidget *canvas)

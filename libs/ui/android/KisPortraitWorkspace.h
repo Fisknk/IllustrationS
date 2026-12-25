@@ -67,6 +67,7 @@ private:
     KisCanvasAidsPanel *m_canvasAidsPanel;
     KisReferenceBoardWindow *m_referenceBoardWindow;
     KisMorePanel *m_morePanel;
+    QWidget *m_startOverlay;
 
 public:
     KisPropertiesSheet *propertiesSheet() const;
