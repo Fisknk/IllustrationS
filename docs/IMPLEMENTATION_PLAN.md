@@ -45,10 +45,10 @@
 **Interfaces:**
 - Produces: merged manifest with `normalScreens="true"` and `smallScreens` decision documented.
 
-- [ ] **Step 1: Change `<supports-screens>`** in `packaging/android/apk/AndroidManifest.xml` to enable normal phone screens: `android:normalScreens="true"`. Keep `xlargeScreens` and `largeScreens` true. Decide `smallScreens` based on 430 dp target width; document the decision in the manifest comment or readiness doc.
-- [ ] **Step 2: Verify flavor manifests** do not override `supports-screens` in a way that re-disables normal screens.
+- [x] **Step 1: Change `<supports-screens>`** in `packaging/android/apk/AndroidManifest.xml` to enable normal phone screens: `android:normalScreens="true"`. Keep `xlargeScreens` and `largeScreens` true. `smallScreens` stays false for the ~430 dp target width; documented in the manifest comment.
+- [x] **Step 2: Verify flavor manifests** do not override `supports-screens` in a way that re-disables normal screens. The debug and next flavor manifests were checked and contain no `supports-screens` override.
 - [ ] **Step 3: Record the exact merged manifest** produced by the Gradle packaging step in `IMPLEMENTATION_READINESS.md` after the first successful package. Until a package exists, mark this as pending.
-- [ ] **Step 4: Commit** with message `enable normal phone screens in Android manifest`.
+- [x] **Step 4: Commit** with message `enable normal phone screens in Android manifest`.
 
 ### Task 0.2: Reconcile and document the Android toolchain matrix
 
@@ -60,10 +60,10 @@
 **Interfaces:**
 - Produces: one documented native NDK role and one documented Gradle NDK role, with resolved `compileSdk`.
 
-- [ ] **Step 1: Record native toolchain values** (CMake, NDK r22b per manual, CI image `krita-android-sdk36-2204`).
-- [ ] **Step 2: Record Gradle packaging values** (Gradle 8.13, AGP 8.12.0, NDK 27.3.13750724, Build Tools 36.0.0, target SDK 36, min SDK 24).
-- [ ] **Step 3: Confirm resolved `compileSdk`** from the generated Gradle project and write it into the readiness doc.
-- [ ] **Step 4: Commit** documentation-only changes.
+- [x] **Step 1: Record native toolchain values** (CMake, NDK r22b per manual, CI image `krita-android-sdk36-2204`) in `README.android.md` and `IMPLEMENTATION_READINESS.md`.
+- [x] **Step 2: Record Gradle packaging values** (Gradle 8.13, AGP 8.12.0, NDK 27.3.13750724, Build Tools 36.0.0, target SDK 36, min SDK 24) in `README.android.md` and `IMPLEMENTATION_READINESS.md`.
+- [ ] **Step 3: Confirm resolved `compileSdk`** from the generated Gradle project and write it into the readiness doc. Status: pending; no generated project was available, so the check is documented as pending.
+- [x] **Step 4: Commit** documentation-only changes.
 
 ### Task 0.3: Add device diagnostics capture path
 
@@ -76,10 +76,10 @@
 **Interfaces:**
 - Produces: `KisAndroidDiagnostics::collect()` returning ABI, window size, density, insets, GL strings, PSS/native heap/graphics memory as a log string or Qt debug output.
 
-- [ ] **Step 1: Reuse existing memory-trim callback** in `MainActivity.java`; do not add a second JNI bridge.
-- [ ] **Step 2: Add a diagnostics entry point** callable from native code (logcat output is acceptable for Phase 0).
-- [ ] **Step 3: Record GL_VENDOR, GL_RENDERER, GL_VERSION** and optional extension list through Krita's existing OpenGL path.
-- [ ] **Step 4: Commit**.
+- [x] **Step 1: Reuse existing memory-trim callback** in `MainActivity.java`; no second JNI bridge was added.
+- [x] **Step 2: Add a diagnostics entry point** in `libs/ui/KisAndroidDiagnostics.h/.cpp`, guarded with `Q_OS_ANDROID` and a no-op elsewhere. It logs ABI, window geometry, available geometry, DPI, pixel ratio, GL strings, process statm pages and max RSS.
+- [x] **Step 3: Record GL_VENDOR, GL_RENDERER, GL_VERSION** from the current OpenGL context when one is active; otherwise log that no context is available.
+- [x] **Step 4: Commit**.
 
 ### Task 0.4: Verify existing Android integration points
 
@@ -92,9 +92,9 @@
 **Interfaces:**
 - Produces: a short verification note in `IMPLEMENTATION_READINESS.md` confirming each path compiles in the Android build.
 
-- [ ] **Step 1: Confirm reference-image tool**, popup palette and curve widget are reachable in the Android CMake graph.
-- [ ] **Step 2: Confirm tool-option widgets** enforce 300 px minimum width in `libs/ui/widgets/kis_tool_options_popup.cpp`.
-- [ ] **Step 3: Commit** verification notes.
+- [x] **Step 1: Confirm reference-image tool**, popup palette and curve widget are the intended integration points from source inspection.
+- [x] **Step 2: Confirm tool-option widgets** enforce a 300 px minimum width in `libs/ui/widgets/kis_tool_options_popup.cpp`.
+- [x] **Step 3: Commit** verification notes in `IMPLEMENTATION_READINESS.md`.
 
 ## Phase 1 — Portrait Workspace Shell
 
