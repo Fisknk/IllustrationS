@@ -154,11 +154,10 @@ public:
     QString getAudioEncoderPreference(const QVariantMap &preferences) const
     {
         QString audioEncoder = preferences.value(QStringLiteral("aencoder")).toString();
-        if (audioEncoder.isEmpty() && !m_videoEncoders.isEmpty()) {
-            return m_audioEncoders.constFirst().name;
-        } else {
-            return audioEncoder;
+        if (audioEncoder.isEmpty()) {
+            return m_audioEncoders.isEmpty() ? QString() : m_audioEncoders.constFirst().name;
         }
+        return audioEncoder;
     }
 
     int getAudioBitratePreference(const QVariantMap &preferences) const
@@ -1338,7 +1337,7 @@ int KisAndroidMediaEncoderPreferencesWidget::audioBitrate() const
     return m_intAudioBitrate->value();
 }
 
-void KisAndroidMediaEncoderPreferencesWidget::setAudioBitrate(int videoBitrate)
+void KisAndroidMediaEncoderPreferencesWidget::setAudioBitrate(int audioBitrate)
 {
-    m_intAudioBitrate->setValue(videoBitrate);
+    m_intAudioBitrate->setValue(audioBitrate);
 }
