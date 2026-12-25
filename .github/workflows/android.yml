@@ -265,6 +265,17 @@ jobs:
             --skip-dependencies-fetch
 
           unset CMAKE_TOOLCHAIN_FILE
+          cd "$GITHUB_WORKSPACE"
+
+          # Re-generate the build environment after dependencies have been
+          # installed so PATH, library paths and pkg-config paths include
+          # the newly populated shared install prefix.
+          python "$CI_UTILS_REPO/run-ci-build.py" \
+            --project krita \
+            --branch master \
+            --platform "Android/$KDECI_ANDROID_ABI" \
+            --only-env --only-build --skip-dependencies-fetch
+
           source "$GITHUB_WORKSPACE/env"
           df -h
 
