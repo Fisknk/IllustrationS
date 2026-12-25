@@ -8,7 +8,7 @@
 
 include("${CMAKE_CURRENT_LIST_DIR}/../../krita-deps-management/tools/android-toolchain-krita.cmake")
 
-if (ANDROID AND (ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a"))
+if (ANDROID AND CMAKE_ANDROID_NDK_VERSION VERSION_GREATER_EQUAL "27.0.0"\n    AND (ANDROID_ABI STREQUAL "arm64-v8a" OR CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a"))
     set(_illustrations_16k_linker_flags "-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384")
 
     foreach(_linker_flag_var
