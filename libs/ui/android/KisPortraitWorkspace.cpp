@@ -21,6 +21,7 @@
 
 #include <QGuiApplication>
 #include <QLabel>
+#include <QResizeEvent>
 #include <QPushButton>
 #include <QScreen>
 #include <QStackedWidget>
@@ -154,6 +155,14 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, &KisPortraitWorkspace::layersSheetRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::backDocumentRequested, this, &KisPortraitWorkspace::backDocumentRequested);
 
+    connect(KisPart::instance(), &KisPart::sigDocumentAdded, this, [this](KisDocument *) {
+        KisConfig cfg(false);
+        cfg.writeEntry("first_run_done", true);
+        if (m_startOverlay) {
+            m_startOverlay->hide();
+        }
+    });
+
     m_startOverlay->setParent(m_canvasHost);
     m_startOverlay->setGeometry(m_canvasHost->rect());
     QVBoxLayout *overlayLayout = new QVBoxLayout(m_startOverlay);
@@ -210,6 +219,14 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     KisConfig cfg(true);
     bool firstRunDone = cfg.readEntry("first_run_done", false);
     m_startOverlay->setVisible(!firstRunDone && m_viewManager->document() == nullptr);
+}
+
+void KisPortraitWorkspace::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    if (m_startOverlay && m_canvasHost) {
+        m_startOverlay->setGeometry(m_canvasHost->rect());
+    }
 }
 
 void KisPortraitWorkspace::setCanvasWidget(QWidget *canvas)

@@ -100,14 +100,14 @@ QMenu *KisPortraitUtilityStrip::createMenu(int index)
         // reference board visibility is deferred to Phase 5
         break;
     case 1: // Selection Area
-        addAction(QStringLiteral("selection_replace"));
-        addAction(QStringLiteral("selection_add"));
-        addAction(QStringLiteral("selection_subtract"));
-        addAction(QStringLiteral("selection_intersect"));
+        addAction(QStringLiteral("selection_tool_mode_replace"));
+        addAction(QStringLiteral("selection_tool_mode_add"));
+        addAction(QStringLiteral("selection_tool_mode_subtract"));
+        addAction(QStringLiteral("selection_tool_mode_intersect"));
         addAction(QStringLiteral("invert_selection"));
-        addAction(QStringLiteral("feather_selection"));
-        addAction(QStringLiteral("grow_selection"));
-        addAction(QStringLiteral("shrink_selection_unlocked"));
+        addAction(QStringLiteral("featherselection"));
+        addAction(QStringLiteral("growselection"));
+        addAction(QStringLiteral("shrinkselection"));
         addAction(QStringLiteral("edit_deselect"));
         break;
     case 2: // Stabilizer

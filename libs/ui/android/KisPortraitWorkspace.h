@@ -69,6 +69,9 @@ private:
     KisMorePanel *m_morePanel;
     QWidget *m_startOverlay;
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 public:
     KisPropertiesSheet *propertiesSheet() const;
     KisLayersSheet *layersSheet() const;
