@@ -116,7 +116,9 @@ IllustrationS repository:
 ~~~bash
 export REPO="$HOME/src/IllustrationS"
 export WORKDIR="$HOME/IllustrationS-android-work"
-mkdir -p "$WORKDIR"
+mkdir -p "$WORKDIR/krita"
+export KDECI_WORKDIR_PATH="$WORKDIR"
+export KDECI_SHARED_INSTALL_PATH="$KDECI_WORKDIR_PATH/krita/_install"
 ~~~
 
 Fetch the official KDE GitHub mirrors alongside the source. Explicitly use
@@ -149,7 +151,7 @@ python krita-deps-management/tools/setup-env.py \
     -v "$WORKDIR/PythonEnv" \
     --android-abi "$KDECI_ANDROID_ABI" \
     --root "$WORKDIR" \
-    --shared-install "$REPO/_install"
+    --shared-install "$KDECI_SHARED_INSTALL_PATH"
 
 set +u
 source "$WORKDIR/base-env"
@@ -164,7 +166,7 @@ python krita-deps-management/ci-utilities/run-ci-build.py \
     --project krita \
     --branch master \
     --platform "Android/$KDECI_ANDROID_ABI" \
-    --only-env --only-build --skip-dependencies-fetch
+    --only-env --skip-dependencies-fetch --env "$REPO/env"
 
 # Build the Android dependency set from the ext_* source recipes.
 export CMAKE_TOOLCHAIN_FILE="$REPO/krita-deps-management/tools/android-toolchain.cmake"
@@ -192,24 +194,27 @@ source "$REPO/env"
 ~~~
 
 The dependency build downloads upstream source archives and compiles them
-locally into `$REPO/_install`. Keep `$WORKDIR/cache/downloads` between runs
-to avoid downloading the same source archives again. The generated
-`$REPO/env` supplies the paths needed by the IllustrationS CMake build and
-APK packaging step.
+locally into `$KDECI_SHARED_INSTALL_PATH`, outside the source checkout. Keep
+`$WORKDIR/cache/downloads` between runs to avoid downloading the same source
+archives again. The generated `$REPO/env` supplies the paths needed by the
+IllustrationS CMake build and APK packaging step.
 
 ## 3. Configure and compile IllustrationS
 
-Keep `_build` and `_install` directly inside the repository root. The APK
-packaging scripts expect this layout.
+Keep the Android build and install directories outside the source checkout.
+KDE's Android CI does this because Qt's `androiddeployqt` can skip QML modules
+when the shared `_install` prefix is beside the source tree. The package script
+uses `KDECI_WORKDIR_PATH` and `KDECI_SHARED_INSTALL_PATH` to find these
+external directories.
 
 ~~~bash
-mkdir -p "$REPO/_build"
-cd "$REPO/_build"
+mkdir -p "$KDECI_WORKDIR_PATH/krita/_build"
+cd "$KDECI_WORKDIR_PATH/krita/_build"
 
-cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-    -DHIDE_SAFE_ASSERTS=OFF \
+cmake -DCMAKE_BUILD_TYPE=Release \
+    -DHIDE_SAFE_ASSERTS=ON \
     -DBUILD_TESTING=OFF \
-    -DCMAKE_INSTALL_PREFIX="$REPO/_install" \
+    -DCMAKE_INSTALL_PREFIX="$KDECI_SHARED_INSTALL_PATH" \
     -DCMAKE_TOOLCHAIN_FILE="$REPO/krita-deps-management/tools/android-toolchain-krita.cmake" \
     -DANDROID_ENABLE_STDIO_FORWARDING=ON \
     "$REPO"
