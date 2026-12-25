@@ -137,6 +137,9 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
             m_sheetHost->hide();
             return;
         }
+        if (m_toolPickerModel) {
+            m_toolPickerModel->refresh();
+        }
         if (m_viewManager && m_viewManager->toolManager()) {
             m_toolPickerView->setActiveToolId(m_viewManager->toolManager()->activeToolId());
         }
