@@ -73,7 +73,8 @@ jobs:
           python -m pip install --disable-pip-version-check "cmake==3.31.10" "meson==1.12.1"
           cmake --version
           meson --version
-          test "$(cmake --version | head -n1 | awk '{print $3}')" = "3.31.10"
+          CMAKE_VERSION="$(cmake --version | awk 'NR==1 {print $3}')"
+          test "$CMAKE_VERSION" = "3.31.10"
           test "$(meson --version)" = "1.12.1"
 
       - name: Install Android SDK and NDK
