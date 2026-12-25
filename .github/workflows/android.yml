@@ -218,9 +218,12 @@ jobs:
               root / "latest/krita-deps.yml",
           ]
           required = set()
+          target_platforms = {"@all", "Android", "Android/arm64-v8a"}
           for seed_file in seed_files:
               for entry in yaml.safe_load(seed_file.read_text(encoding="utf-8")) or []:
-                  required.update((entry.get("require") or {}).keys())
+                  platforms = set(entry.get("on") or [])
+                  if platforms.intersection(target_platforms):
+                      required.update((entry.get("require") or {}).keys())
 
           metadata_root = root / "repo-metadata/projects-invent"
           metadata = {}
