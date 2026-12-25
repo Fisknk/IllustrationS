@@ -16,6 +16,7 @@ class KisNodeManager;
 class KisNodeModel;
 class KisNodeFilterProxyModel;
 class QComboBox;
+class QShowEvent;
 class QListView;
 class QSlider;
 class QToolButton;
