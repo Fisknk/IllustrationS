@@ -18,14 +18,34 @@ KisCanvasAidsPanel::KisCanvasAidsPanel(KisViewManager *viewManager, QWidget *par
 {
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(4, 4, 4, 4);
+    refresh();
+}
+
+void KisCanvasAidsPanel::refresh()
+{
+    QVBoxLayout *layout = qobject_cast<QVBoxLayout *>(this->layout());
+    if (!layout) {
+        return;
+    }
+
+    while (QLayoutItem *item = layout->takeAt(0)) {
+        if (QWidget *widget = item->widget()) {
+            widget->deleteLater();
+        }
+        delete item;
+    }
 
     KisKActionCollection *collection = m_viewManager ? m_viewManager->actionCollection() : nullptr;
 
     QVBoxLayout *currentSectionLayout = nullptr;
-    auto makeButton = [this, collection, &currentSectionLayout](const QString &name) {
-        if (!collection) return;
+    const auto makeButton = [this, collection, &currentSectionLayout](const QString &name) {
+        if (!collection) {
+            return;
+        }
         QAction *action = collection->action(name);
-        if (!action) return;
+        if (!action) {
+            return;
+        }
         QToolButton *button = new QToolButton(this);
         button->setDefaultAction(action);
         button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -34,7 +54,7 @@ KisCanvasAidsPanel::KisCanvasAidsPanel(KisViewManager *viewManager, QWidget *par
         }
     };
 
-    auto section = [this, &currentSectionLayout, layout](const QString &title) {
+    const auto section = [this, &currentSectionLayout, layout](const QString &title) {
         QGroupBox *box = new QGroupBox(title, this);
         currentSectionLayout = new QVBoxLayout(box);
         layout->addWidget(box);
@@ -59,14 +79,4 @@ KisCanvasAidsPanel::KisCanvasAidsPanel(KisViewManager *viewManager, QWidget *par
     makeButton(QStringLiteral("mirror_canvas"));
 
     layout->addStretch();
-}
-
-void KisCanvasAidsPanel::addSection(const QString &title)
-{
-    Q_UNUSED(title);
-}
-
-void KisCanvasAidsPanel::addAction(const QString &actionName)
-{
-    Q_UNUSED(actionName);
 }
