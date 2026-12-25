@@ -12,3 +12,8 @@ Still only checkable by a compiler:
 - CMake source list correctness.
 
 No build or device test was run.
+## Symbol verification (second pass)
+
+Checked symbols in libs/ui/android/*.cpp/.h, KisWorkspaceState, KisMainWindow
+Android changes, and CMake entries. Verified class/method/signal names against
+the source tree. Remaining compiler-only risks are includes and platform guards.
