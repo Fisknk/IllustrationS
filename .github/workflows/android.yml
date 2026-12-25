@@ -84,11 +84,32 @@ jobs:
           "$KDECI_ANDROID_NDK_ROOT/ndk-build" --version
           df -h
 
-      - name: Fetch Krita build infrastructure
+      - name: Fetch Krita build infrastructure from official GitHub mirrors
+        shell: bash
         run: |
           set -euo pipefail
-          git clone --depth 1 https://invent.kde.org/packaging/krita-deps-management.git "$GITHUB_WORKSPACE/krita-deps-management"
-          git clone --depth 1 https://invent.kde.org/packaging/krita-ci-utilities.git "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities"
+
+          # KDE's GitHub repositories are official read-only mirrors.
+          # Fetch the verified upstream master commits explicitly; do not use
+          # the mirror's default branches, which may be temporary work branches.
+          DEPS_REPO="$GITHUB_WORKSPACE/krita-deps-management"
+          CI_UTILS_REPO="$DEPS_REPO/ci-utilities"
+
+          git init "$DEPS_REPO"
+          git -C "$DEPS_REPO" remote add origin https://github.com/KDE/krita-deps-management.git
+          git -C "$DEPS_REPO" fetch --depth=1 origin 3e9eb8a143c114aa33520421a67c8edfeef649ee
+          git -C "$DEPS_REPO" checkout --detach FETCH_HEAD
+
+          git init "$CI_UTILS_REPO"
+          git -C "$CI_UTILS_REPO" remote add origin https://github.com/KDE/krita-ci-utilities.git
+          git -C "$CI_UTILS_REPO" fetch --depth=1 origin b591f0ef834d061329707e8841b97ff6a0b3c48b
+          git -C "$CI_UTILS_REPO" checkout --detach FETCH_HEAD
+
+          test -f "$DEPS_REPO/tools/android-toolchain-krita.cmake"
+          test -f "$DEPS_REPO/latest/krita-deps.yml"
+          test -f "$DEPS_REPO/requirements.txt"
+          test -f "$CI_UTILS_REPO/run-ci-build.py"
+          test -f "$CI_UTILS_REPO/components/Package.py"
 
       - name: Record upstream build revisions
         shell: bash
