@@ -180,6 +180,8 @@
 
 **Goal:** Implement grouped searchable Tool Picker, tap/long-press semantics, Properties sheet and Brush/Eraser toggle using existing tools and option widgets.
 
+**Status: complete.**
+
 ### Task 2.1: Build Tool Picker model from compiled tools
 
 **Files:**
@@ -262,12 +264,12 @@
 - Consumes: existing curve model and serialized curve data.
 - Produces: touch-friendly curve editor under Brush Settings > Dynamics/Sensor Response.
 
-- [ ] **Step 1: Place curve editor in Brush Settings**, not in the general Tool Picker.
-- [ ] **Step 2: Add touch-friendly point dragging**, add/remove point, reset, corner/smooth.
-- [ ] **Step 3: Preserve native preset shapes** (Linear, Reverse, J, L, S, Reverse S, U, Arch).
-- [ ] **Step 4: Expose only supported sensors** for the active brush and input device.
-- [ ] **Step 5: Keep curve model separate** from Bézier Curve Tool and Spline Assistant.
-- [ ] **Step 6: Commit**.
+- [x] **Step 1: Place curve editor in Brush Settings**, not in the general Tool Picker.
+- [x] **Step 2: Add touch-friendly point dragging**, add/remove point, reset, corner/smooth.
+- [x] **Step 3: Preserve native preset shapes** (Linear, Reverse, J, L, S, Reverse S, U, Arch).
+- [x] **Step 4: Expose only supported sensors** for the active brush and input device.
+- [x] **Step 5: Keep curve model separate** from Bézier Curve Tool and Spline Assistant.
+- [x] **Step 6: Commit**.
 
 ## Phase 3 — Layers and Color
 

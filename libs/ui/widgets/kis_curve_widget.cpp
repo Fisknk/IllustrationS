@@ -63,6 +63,9 @@ KisCurveWidget::KisCurveWidget(QWidget *parent, Qt::WindowFlags f)
     setAttribute(Qt::WA_OpaquePaintEvent);
     setMinimumSize(150, 50);
     setMaximumSize(250, 250);
+#ifdef Q_OS_ANDROID
+    setMinimumSize(220, 140);
+#endif
 
     // Curves widgets don't have context menus. Setting this prevents any
     // long-presses from delaying inputs, see KisLongPressEventFilter.cpp.

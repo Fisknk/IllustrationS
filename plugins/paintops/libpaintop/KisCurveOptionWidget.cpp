@@ -19,6 +19,11 @@
 
 #include <kis_algebra_2d.h>
 
+#ifdef Q_OS_ANDROID
+#include <QHBoxLayout>
+#include <QPushButton>
+#endif
+
 #include <KisMultiSensorsSelector.h>
 #include <KisDynamicSensorFactoryRegistry.h>
 #include <KisCurveWidgetConnectionHelper.h>
@@ -225,6 +230,26 @@ KisCurveOptionWidget::KisCurveOptionWidget(lager::cursor<KisCurveOptionDataCommo
     }
 
     m_d->model.optionData.bind(std::bind(&KisCurveOptionWidget::emitSettingChanged, this));
+
+#ifdef Q_OS_ANDROID
+    // Touch-friendly helpers. Keep the curve model and serialized data unchanged.
+    QPushButton *resetCurveButton = new QPushButton(tr("Reset"), m_widget);
+    QPushButton *cornerSmoothButton = new QPushButton(tr("Corner / Smooth"), m_widget);
+    connect(resetCurveButton, &QPushButton::clicked, m_curveOptionWidget->curveWidget, &KisCurveWidget::reset);
+    connect(cornerSmoothButton, &QPushButton::clicked, this, [this]() {
+        const auto point = m_curveOptionWidget->curveWidget->currentPoint();
+        if (point) {
+            m_curveOptionWidget->curveWidget->setCurrentPointAsCorner(!point->isSetAsCorner());
+        }
+    });
+
+    QHBoxLayout *touchCurveLayout = new QHBoxLayout();
+    touchCurveLayout->addWidget(resetCurveButton);
+    touchCurveLayout->addWidget(cornerSmoothButton);
+    if (QLayout *layout = m_widget->layout()) {
+        layout->addItem(touchCurveLayout);
+    }
+#endif
 }
 
 KisCurveOptionWidget::~KisCurveOptionWidget()

@@ -47,7 +47,13 @@ public:
     QPixmap *m_pixmapCache {nullptr};
 
     /* view-logic variables */
-    int m_handleSize {12}; // size of the control points (diameter, in logical pixels) - both for painting and for detecting clicks
+    int m_handleSize {
+#ifdef Q_OS_ANDROID
+        24 // larger touch targets on phone
+#else
+        12
+#endif
+    }; // size of the control points (diameter, in logical pixels) - both for painting and for detecting clicks
 
     /**
      * State functions.

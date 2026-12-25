@@ -25,6 +25,12 @@
 
 class QSpinBox;
 
+/*
+ * This widget edits a sensor response curve: it maps an input (pressure,
+ * speed, tilt, etc.) to a brush property. It is not the Bézier Curve Tool
+ * (vector paths) and not the Spline Assistant (stroke guide).
+ */
+
 /**
  * KisCurveWidget is a widget that shows a single curve that can be edited
  * by the user. The user can grab the curve and move it; this creates
