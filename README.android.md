@@ -324,8 +324,8 @@ if the signing key is missing instead of producing an unsigned release APK.
 Create a keystore locally with the JDK's `keytool`:
 
 ~~~powershell
-keytool -genkeypair -v -keystore illustrations-release.jks -alias illustrations-release -keyalg RSA -keysize 2048 -validity 10000
-[Convert]::ToBase64String([System.IO.File]::ReadAllBytes(".\\illustrations-release.jks")) | Set-Clipboard
+keytool -genkeypair -v -storetype PKCS12 -keystore illustrations-release.p12 -alias illustrations-release -keyalg RSA -keysize 2048 -validity 10000
+[Convert]::ToBase64String([System.IO.File]::ReadAllBytes(".\\illustrations-release.p12")) | Set-Clipboard
 ~~~
 
 In GitHub, open **Settings → Secrets and variables → Actions** and add these
@@ -351,8 +351,4 @@ Debug needs no repository secrets. Release requires the four signing secrets
 above. The APK is uploaded as an artifact, and a successful signed Release
 build on `main` is also attached to the requested GitHub release tag.
 
-## GitHub Actions build
 
-Run the workflow from the Actions tab: choose "Android build", then "Run workflow".
-Set the release tag and build type. The APK is uploaded as a build artifact and,
-on the default branch, attached to the GitHub release for that tag.
