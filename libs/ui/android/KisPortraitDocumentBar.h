@@ -32,6 +32,9 @@ public:
 signals:
     void settingsRequested();
 
+private slots:
+    void rebuildMenu();
+
 private:
     KisViewManager *m_viewManager;
     QLabel *m_nameLabel;
