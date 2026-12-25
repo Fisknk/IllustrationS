@@ -18,6 +18,7 @@
 
 #include <cstdlib>
 #include <sys/resource.h>
+#include <unistd.h>
 #endif
 
 void KisAndroidDiagnostics::logSystemInfo()
@@ -71,9 +72,15 @@ void KisAndroidDiagnostics::logSystemInfo()
             const qulonglong totalPages = fields.at(0).toULongLong(&okPages);
             const qulonglong rssPages = fields.at(1).toULongLong(&okRss);
             if (okPages && okRss) {
+                const long pageSize = sysconf(_SC_PAGESIZE);
                 qInfo() << "Process statm pages: total=" << totalPages
-                        << "rss=" << rssPages
-                        << "rssBytes=" << (rssPages * 4096ULL);
+                        << "rss=" << rssPages;
+                if (pageSize > 0) {
+                    qInfo() << "Process RSS bytes:" << (rssPages * static_cast<qulonglong>(pageSize))
+                            << "pageSizeBytes:" << pageSize;
+                } else {
+                    qWarning() << "Could not determine system page size for RSS conversion";
+                }
             }
         }
         statm.close();
