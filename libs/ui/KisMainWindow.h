@@ -19,6 +19,7 @@
 #include <KoCanvasObserverBase.h>
 #include <KoCanvasSupervisor.h>
 #include "KisView.h"
+#include "KisWorkspaceMode.h"
 #include <kis_workspace_resource.h>
 #include <KoResource.h>
 
@@ -32,6 +33,7 @@ class KoDockFactoryBase;
 class QDockWidget;
 class KisView;
 class KisViewManager;
+class KisWorkspaceState;
 class KoCanvasController;
 
 
@@ -147,6 +149,17 @@ public:
 
     KisViewManager *viewManager() const;
 
+    /**
+     * Sets the workspace presentation mode. Portrait chrome is not available
+     * yet, so a Portrait request falls back to Landscape and is logged.
+     */
+    void setWorkspaceMode(KisWorkspaceMode mode);
+
+    /**
+     * Returns the workspace mode that is actually in use.
+     */
+    KisWorkspaceMode workspaceMode() const;
+
     KisView *addViewAndNotifyLoadingCompleted(KisDocument *document,
                                               QMdiSubWindow *subWindow = 0);
 
@@ -184,6 +197,11 @@ Q_SIGNALS:
      * This signal is emitted if the document has been saved successfully.
      */
     void documentSaved();
+
+    /**
+     * Emitted when the workspace mode that is actually in use changes.
+     */
+    void workspaceModeChanged(KisWorkspaceMode mode);
 
     /// This signal is emitted when this windows has finished loading of a
     /// document. The document may be opened in another window in the end.

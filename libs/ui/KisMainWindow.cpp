@@ -139,6 +139,7 @@
 #include "kis_statusbar.h"
 #include "KisView.h"
 #include "KisViewManager.h"
+#include "KisWorkspaceState.h"
 #include "thememanager.h"
 #include "kis_animation_importer.h"
 #include "dialogs/kis_dlg_import_image_sequence.h"
@@ -193,6 +194,7 @@ public:
     Private(KisMainWindow *parent, QUuid id)
         : q(parent)
         , id(id)
+        , workspaceState(new KisWorkspaceState())
         , styleMenu(new KActionMenu(i18nc("@action:inmenu", "Styles"), parent))
         , dockWidgetMenu(new KActionMenu(i18nc("@action:inmenu", "&Dockers"), parent))
         , windowMenu(new KActionMenu(i18nc("@action:inmenu", "&Window"), parent))
@@ -200,6 +202,7 @@ public:
         , workspaceMenu(new KActionMenu(i18nc("@action:inmenu", "Wor&kspace"), parent))
         , welcomePage(new KisWelcomePageWidget(parent))
         , widgetStack(new QStackedWidget(parent))
+        , workspaceShell(new QWidget(parent))
         , mdiArea(new QMdiArea(parent))
         , windowMapper(new KisSignalMapper(parent))
         , documentMapper(new KisSignalMapper(parent))
@@ -214,6 +217,11 @@ public:
 
         widgetStack->addWidget(welcomeScroller);
         widgetStack->addWidget(mdiArea);
+
+        QVBoxLayout *workspaceShellLayout = new QVBoxLayout(workspaceShell);
+        workspaceShellLayout->setContentsMargins(0, 0, 0, 0);
+        workspaceShellLayout->setSpacing(0);
+        workspaceShellLayout->addWidget(widgetStack);
         mdiArea->setTabsMovable(true);
         mdiArea->setActivationOrder(QMdiArea::ActivationHistoryOrder);
         mdiArea->setDocumentMode(true);
@@ -231,6 +239,8 @@ public:
 
     KisMainWindow *q {nullptr};
     QUuid id;
+
+    KisWorkspaceState *workspaceState {nullptr};
 
     KisViewManager *viewManager {nullptr};
 
@@ -312,6 +322,8 @@ public:
 
 
     QStackedWidget *widgetStack {nullptr};
+
+    QWidget *workspaceShell {nullptr};
 
     QMdiArea *mdiArea {nullptr};
     QMdiSubWindow *activeSubWindow  {nullptr};
@@ -556,8 +568,14 @@ KisMainWindow::KisMainWindow(QUuid uuid)
 
     themeChanged(); // updates icon styles
 
-    setCentralWidget(d->widgetStack);
+    setCentralWidget(d->workspaceShell);
     d->widgetStack->setCurrentIndex(0);
+
+    {
+        KisConfig cfg(true);
+        d->workspaceState->load(cfg);
+        setWorkspaceMode(d->workspaceState->userMode());
+    }
 
     connect(d->mdiArea, SIGNAL(subWindowActivated(QMdiSubWindow*)), this, SLOT(subWindowActivated()));
     connect(d->windowMapper, SIGNAL(mapped(QWidget*)), this, SLOT(setActiveSubWindow(QWidget*)));
@@ -1099,7 +1117,7 @@ void KisMainWindow::customizeTabBar()
 
 bool KisMainWindow::canvasDetached() const
 {
-    return centralWidget() != d->widgetStack;
+    return centralWidget() != d->workspaceShell;
 }
 
 void KisMainWindow::setCanvasDetached(bool detach)
@@ -1714,6 +1732,63 @@ void KisMainWindow::resizeEvent(QResizeEvent * e)
 {
     d->windowSizeDirty = true;
     KXmlGuiWindow::resizeEvent(e);
+
+#ifdef Q_OS_ANDROID
+    if (d->workspaceState && d->workspaceState->userMode() == KisWorkspaceMode::Auto) {
+        d->workspaceState->update(size(), devicePixelRatioF(), QMargins());
+        setWorkspaceMode(KisWorkspaceMode::Auto);
+    }
+#endif
+}
+
+void KisMainWindow::setWorkspaceMode(KisWorkspaceMode mode)
+{
+    if (!d->workspaceState) {
+        return;
+    }
+
+    const bool userModeChanged = (mode != d->workspaceState->userMode());
+    const KisWorkspaceMode previousResolved = d->workspaceState->resolvedMode();
+
+    d->workspaceState->setUserMode(mode);
+
+    QSize availableSize = d->workspaceState->lastAvailableSize();
+    if (availableSize.isEmpty()) {
+        availableSize = size();
+    }
+    d->workspaceState->update(availableSize, devicePixelRatioF(), d->workspaceState->lastInsets());
+
+    KisWorkspaceMode resolved = d->workspaceState->resolvedMode();
+
+    // Portrait chrome is implemented in a later phase. Keep the shell usable
+    // by falling back to Landscape instead of creating dead UI.
+    if (resolved == KisWorkspaceMode::Portrait) {
+        qWarning() << "Portrait workspace is not available yet; using Landscape.";
+        d->workspaceState->setResolvedMode(KisWorkspaceMode::Landscape);
+        resolved = KisWorkspaceMode::Landscape;
+    }
+
+    // The canvas, view manager, document, selected layer, active tool, brush
+    // preset, color, zoom and canvas center are not recreated here. They stay
+    // in KisView/KisViewManager and are hosted by workspaceShell, so a mode
+    // change only affects surrounding chrome.
+
+    if (userModeChanged) {
+        KisConfig cfg(false);
+        d->workspaceState->save(cfg);
+    }
+
+    if (resolved != previousResolved) {
+        Q_EMIT workspaceModeChanged(resolved);
+    }
+}
+
+KisWorkspaceMode KisMainWindow::workspaceMode() const
+{
+    if (d->workspaceState) {
+        return d->workspaceState->resolvedMode();
+    }
+    return KisWorkspaceMode::Landscape;
 }
 
 
@@ -3367,6 +3442,13 @@ void KisMainWindow::slotXmlGuiMakingChanges(bool finished)
 
 void KisMainWindow::orientationChanged()
 {
+#ifdef Q_OS_ANDROID
+    if (d->workspaceState && d->workspaceState->userMode() == KisWorkspaceMode::Auto) {
+        d->workspaceState->update(size(), devicePixelRatioF(), QMargins());
+        setWorkspaceMode(KisWorkspaceMode::Auto);
+    }
+#endif
+
     QScreen *screen = QGuiApplication::primaryScreen();
 
     for (QWindow* window: QGuiApplication::topLevelWindows()) {

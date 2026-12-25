@@ -116,10 +116,10 @@
 - Consumes: none.
 - Produces: `KisWorkspaceState::resolveMode(QSize availableSize, QMargins insets) -> KisWorkspaceMode`.
 
-- [ ] **Step 1: Define mode enum and state struct** with serialization for saved preferences.
-- [ ] **Step 2: Implement Auto resolution** using usable width/height in dp and insets, not physical orientation alone. Thresholds start at 430 dp width for Portrait; document that thresholds require device testing.
-- [ ] **Step 3: Add preference persistence** using Krita's existing config group, not a new settings file.
-- [ ] **Step 4: Commit**.
+- [x] **Step 1: Define mode enum and state struct** with serialization for saved preferences.
+- [x] **Step 2: Implement Auto resolution** using usable width in dp and insets, not physical orientation alone. Threshold starts at 430 dp width for Portrait; documented as needing device testing.
+- [x] **Step 3: Add preference persistence** using Krita's existing config group via `KisConfig`, not a new settings file.
+- [x] **Step 4: Commit**.
 
 ### Task 1.2: Add responsive shell host in KisMainWindow
 
@@ -133,11 +133,11 @@
 - Consumes: `KisWorkspaceState`.
 - Produces: `KisMainWindow::setWorkspaceMode(KisWorkspaceMode)`, signal `workspaceModeChanged(KisWorkspaceMode)`.
 
-- [ ] **Step 1: Add a shell container widget** inside the main window that hosts the canvas plus mode-specific chrome. Do not replace the existing MDI/canvas widget; reparent or re-layout it.
-- [ ] **Step 2: Hook `resizeEvent` and Android orientation changes** to recompute mode and call `setWorkspaceMode`.
-- [ ] **Step 3: Preserve canvas state** during mode changes: active document, selected layer, active tool, brush preset, color, zoom and canvas center.
-- [ ] **Step 4: Keep existing `orientationChanged()` popup handling** working; call it after shell relayout.
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Add a shell container widget** inside the main window that hosts the canvas plus mode-specific chrome. The existing `widgetStack`/MDI area was reparented into `workspaceShell`; no canvas or view manager was recreated.
+- [x] **Step 2: Hook `resizeEvent` and Android orientation changes** to recompute mode and call `setWorkspaceMode`.
+- [x] **Step 3: Preserve canvas state** during mode changes: the canvas, view manager, document, selected layer, active tool, brush preset, color, zoom and canvas center are left untouched and hosted by `workspaceShell`.
+- [x] **Step 4: Keep existing `orientationChanged()` popup handling** working; workspace recompute happens before the existing popup repositioning code.
+- [x] **Step 5: Commit**.
 
 ### Task 1.3: Build Portrait chrome widgets
 
