@@ -31,6 +31,7 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
+    bool event(QEvent *event) override;
     void showEvent(QShowEvent *event) override;
     void hideEvent(QHideEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -70,6 +71,8 @@ private:
     QSlider *m_opacitySlider;
     QSlider *m_saturationSlider;
     QComboBox *m_modeCombo;
+    QCheckBox *m_lockCheckBox;
+    QPushButton *m_placeOnCanvasButton;
     QLabel *m_loupe;
 
     QPoint m_dragOffset;

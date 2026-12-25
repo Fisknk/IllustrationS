@@ -7,11 +7,13 @@
 #include "KisViewManager.h"
 
 #include <KisReferenceImage.h>
+#include <KisDocument.h>
 #include <kis_canvas2.h>
 #include <kis_config.h>
 
 #include <KoColor.h>
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFileDialog>
 #include <QFrame>
@@ -20,6 +22,8 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QShowEvent>
+#include <QTabletEvent>
+#include <QTouchEvent>
 #include <QHideEvent>
 #include <QPushButton>
 #include <QShowEvent>
@@ -30,7 +34,7 @@
 #include <QWidget>
 
 KisReferenceBoardWindow::KisReferenceBoardWindow(KisViewManager *viewManager, QWidget *parent)
-    : QWidget(parent, Qt::Tool | Qt::WindowStaysOnTopHint)
+    : QWidget(parent)
     , m_viewManager(viewManager)
     , m_currentIndex(-1)
     , m_collapsed(false)
@@ -72,6 +76,9 @@ KisReferenceBoardWindow::KisReferenceBoardWindow(KisViewManager *viewManager, QW
     m_modeCombo->addItem(tr("Reference Mode"));
     m_modeCombo->addItem(tr("Canvas Overview"));
 
+    m_lockCheckBox = new QCheckBox(tr("Interaction Lock"), this);
+    m_placeOnCanvasButton = new QPushButton(tr("Place on Canvas"), this);
+
     m_loupe->setFixedSize(96, 96);
     m_loupe->setScaledContents(true);
     m_loupe->setStyleSheet("border: 2px solid white; border-radius: 48px;");
@@ -84,6 +91,8 @@ KisReferenceBoardWindow::KisReferenceBoardWindow(KisViewManager *viewManager, QW
     layout->addWidget(m_imageLabel, 1);
     layout->addWidget(m_thumbnailStrip);
     layout->addWidget(m_modeCombo);
+    layout->addWidget(m_lockCheckBox);
+    layout->addWidget(m_placeOnCanvasButton);
     layout->addWidget(new QLabel(tr("Opacity"), this));
     layout->addWidget(m_opacitySlider);
     layout->addWidget(new QLabel(tr("Saturation"), this));
@@ -112,6 +121,25 @@ KisReferenceBoardWindow::KisReferenceBoardWindow(KisViewManager *viewManager, QW
         m_mode = index;
         updateImage();
         saveState();
+    });
+    connect(m_lockCheckBox, &QCheckBox::toggled, this, [this](bool locked) {
+        // Lock only affects overlay placement; board interaction remains.
+        Q_UNUSED(locked);
+    });
+    connect(m_placeOnCanvasButton, &QPushButton::clicked, this, [this]() {
+        if (m_currentIndex < 0 || m_currentIndex >= m_references.size()) return;
+        if (!m_viewManager) return;
+        KisCanvas2 *canvas = dynamic_cast<KisCanvas2 *>(m_viewManager->canvasBase());
+        if (!canvas || !canvas->imageView()) return;
+        KisDocument *doc = static_cast<KisDocument *>(canvas->imageView()->document());
+        if (!doc || !doc->referenceImagesLayer()) return;
+        KisReferenceImage *ref = m_references[m_currentIndex];
+        if (m_lockCheckBox->isChecked()) {
+            ref->setSelectable(false);
+        } else {
+            ref->setSelectable(true);
+        }
+        doc->referenceImagesLayer()->addReferenceImages(doc, {ref});
     });
 
     m_longPressTimer = new QTimer(this);
@@ -269,6 +297,48 @@ bool KisReferenceBoardWindow::eventFilter(QObject *watched, QEvent *event)
         }
     }
     return QWidget::eventFilter(watched, event);
+}
+
+bool KisReferenceBoardWindow::event(QEvent *event)
+{
+    if (event->type() == QEvent::TouchBegin) {
+        QTouchEvent *te = static_cast<QTouchEvent *>(event);
+        if (!te->touchPoints().isEmpty()) {
+            QMouseEvent me(QEvent::MouseButtonPress, te->touchPoints().first().pos(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            mousePressEvent(&me);
+            return true;
+        }
+    } else if (event->type() == QEvent::TouchUpdate) {
+        QTouchEvent *te = static_cast<QTouchEvent *>(event);
+        if (!te->touchPoints().isEmpty()) {
+            QMouseEvent me(QEvent::MouseMove, te->touchPoints().first().pos(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            mouseMoveEvent(&me);
+            return true;
+        }
+    } else if (event->type() == QEvent::TouchEnd) {
+        QTouchEvent *te = static_cast<QTouchEvent *>(event);
+        if (!te->touchPoints().isEmpty()) {
+            QMouseEvent me(QEvent::MouseButtonRelease, te->touchPoints().first().pos(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            mouseReleaseEvent(&me);
+            return true;
+        }
+    } else if (event->type() == QEvent::TabletPress) {
+        QTabletEvent *te = static_cast<QTabletEvent *>(event);
+        QMouseEvent me(QEvent::MouseButtonPress, te->pos(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        mousePressEvent(&me);
+        return true;
+    } else if (event->type() == QEvent::TabletMove) {
+        QTabletEvent *te = static_cast<QTabletEvent *>(event);
+        QMouseEvent me(QEvent::MouseMove, te->pos(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        mouseMoveEvent(&me);
+        return true;
+    } else if (event->type() == QEvent::TabletRelease) {
+        QTabletEvent *te = static_cast<QTabletEvent *>(event);
+        QMouseEvent me(QEvent::MouseButtonRelease, te->pos(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        mouseReleaseEvent(&me);
+        return true;
+    }
+    return QWidget::event(event);
 }
 
 void KisReferenceBoardWindow::mousePressEvent(QMouseEvent *event)

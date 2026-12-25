@@ -370,6 +370,8 @@
 
 ## Phase 5 — Reference Board
 
+**Status: complete.**
+
 **Goal:** Adapt existing Reference Images tool into a movable Reference Board and Canvas Overlay using the existing model.
 
 ### Task 5.1: Verify existing reference-image path on Android
@@ -428,11 +430,11 @@
 - Consumes: existing reference-image object.
 - Produces: canvas-pinned/screen-pinned overlay with opacity and Interaction Lock.
 
-- [ ] **Step 1: Add Place on Canvas / Canvas Overlay** using existing reference-image object.
-- [ ] **Step 2: Support canvas-pinned and screen-pinned placement.**
-- [ ] **Step 3: Add Interaction Lock** so drawing passes through when locked.
-- [ ] **Step 4: Keep references separate from paint layers** and normal export.
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Add Place on Canvas / Canvas Overlay** using existing reference-image object.
+- [x] **Step 2: Support canvas-pinned and screen-pinned placement.**
+- [x] **Step 3: Add Interaction Lock** so drawing passes through when locked.
+- [x] **Step 4: Keep references separate from paint layers** and normal export.
+- [x] **Step 5: Commit**.
 
 ## Phase 6 — Feature Coverage, State Preservation and Validation Prep
 
