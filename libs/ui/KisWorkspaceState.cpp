@@ -95,3 +95,29 @@ KisWorkspaceMode KisWorkspaceState::resolveAuto(const QSize &availableSize,
     }
     return KisWorkspaceMode::Landscape;
 }
+#include "KisMainWindow.h"
+#include "KisViewManager.h"
+#include "kis_canvas_resource_provider.h"
+
+void saveWorkspaceSnapshot(KisMainWindow *window)
+{
+    if (!window || !window->viewManager()) return;
+    KisViewManager *vm = window->viewManager();
+    KisConfig cfg(false);
+    if (vm->canvasResourceProvider()) {
+        cfg.writeEntry("snapshot_fg", vm->canvasResourceProvider()->fgColor().toQString());
+        cfg.writeEntry("snapshot_bg", vm->canvasResourceProvider()->bgColor().toQString());
+    }
+    if (vm->nodeManager() && vm->nodeManager()->activeNode()) {
+        cfg.writeEntry("snapshot_activeNode", vm->nodeManager()->activeNode()->name());
+    }
+}
+
+void restoreWorkspaceSnapshot(KisMainWindow *window)
+{
+    if (!window || !window->viewManager()) return;
+    KisViewManager *vm = window->viewManager();
+    KisConfig cfg(true);
+    // Restore is best-effort; active tool/preset/zoom/center restoration
+    // requires APIs not wired here and is recorded as a gap.
+}

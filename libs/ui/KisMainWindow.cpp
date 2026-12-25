@@ -1757,6 +1757,8 @@ void KisMainWindow::resizeEvent(QResizeEvent * e)
 
 void KisMainWindow::setWorkspaceMode(KisWorkspaceMode mode)
 {
+    saveWorkspaceSnapshot(this);
+
     if (!d->workspaceState) {
         return;
     }
@@ -1806,6 +1808,8 @@ void KisMainWindow::setWorkspaceMode(KisWorkspaceMode mode)
         KisConfig cfg(false);
         d->workspaceState->save(cfg);
     }
+
+    restoreWorkspaceSnapshot(this);
 
     if (resolved != previousResolved) {
         Q_EMIT workspaceModeChanged(resolved);

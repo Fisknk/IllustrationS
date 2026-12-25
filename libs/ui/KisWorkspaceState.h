@@ -11,6 +11,7 @@
 #include <QSize>
 
 class KisConfig;
+class KisMainWindow;
 
 /**
  * Tracks the user's workspace preference, the last window geometry and the
@@ -41,6 +42,9 @@ public:
     static KisWorkspaceMode resolveAuto(const QSize &availableSize,
                                        qreal devicePixelRatio,
                                        const QMargins &insets);
+
+void saveWorkspaceSnapshot(KisMainWindow *window);
+void restoreWorkspaceSnapshot(KisMainWindow *window);
 
 private:
     KisWorkspaceMode m_userMode;
