@@ -126,6 +126,36 @@ jobs:
           test -f "$CI_UTILS_REPO/run-ci-build.py"
           test -f "$CI_UTILS_REPO/components/Package.py"
 
+      - name: Patch Android Fontconfig C++ runtime linkage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+
+          recipe = Path("$GITHUB_WORKSPACE/krita-deps-management/ext_fontconfig/CMakeLists.txt")
+          source = recipe.read_text(encoding="utf-8")
+          include_line = "include(${CMAKE_SOURCE_DIR}/../cmake/krita_initialize_meson.cmake)\n"
+          include_patch = include_line + """
+          # Fontconfig is a C project, but Android's libintl-lite dependency is
+          # a C++ static library. Explicitly link the NDK shared C++ runtime.
+          set(_fontconfig_android_link_args)
+          if(ANDROID)
+              set(_fontconfig_android_link_args -Dc_link_args=-lc++_shared)
+          endif()
+          """
+          if source.count(include_line) != 1:
+              raise SystemExit("Unexpected ext_fontconfig recipe: Meson include anchor not unique")
+          source = source.replace(include_line, include_patch, 1)
+
+          old_args = "        ${EXTRA_MESON_FLAGS}\n\n    UPDATE_COMMAND \"\""
+          new_args = "        ${EXTRA_MESON_FLAGS}\n        ${_fontconfig_android_link_args}\n\n    UPDATE_COMMAND \"\""
+          if source.count(old_args) != 1:
+              raise SystemExit("Unexpected ext_fontconfig recipe: CONFIGURE_ARGS anchor not unique")
+          recipe.write_text(source.replace(old_args, new_args, 1), encoding="utf-8")
+          print("Patched Android Fontconfig to link libc++_shared for libintl-lite.")
+          PY
+
       - name: Record upstream build revisions
         shell: bash
         run: |
