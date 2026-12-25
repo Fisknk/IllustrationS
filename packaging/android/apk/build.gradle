@@ -144,6 +144,13 @@ def isPackagingAPK() {
     return gradle.taskGraph.hasTask(assembleRelease) || gradle.taskGraph.hasTask(assembleDebug)
 }
 
+def releaseKeystoreFile = System.getenv('ANDROID_KEYSTORE_FILE')
+def releaseKeystorePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+def releaseKeyAlias = System.getenv('ANDROID_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('ANDROID_KEY_PASSWORD')
+def releaseSigningConfigured = [releaseKeystoreFile, releaseKeystorePassword, releaseKeyAlias, releaseKeyPassword]
+        .every { it != null && !it.trim().isEmpty() }
+
 android {
     /**
      * We store the application ID in both, `namespace` tag and in the
@@ -153,6 +160,17 @@ android {
     namespace = "org.krita"
 
     ndkPath ndkpath
+
+    signingConfigs {
+        release {
+            if (releaseSigningConfigured) {
+                storeFile file(releaseKeystoreFile)
+                storePassword releaseKeystorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
 
     packagingOptions {
         jniLibs {
@@ -181,6 +199,7 @@ android {
 
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
                     'proguard-rules.pro'
@@ -210,6 +229,7 @@ android {
     def versionRelease  = project.ext.props['apkVersionTransitional'].toInteger()
 
     defaultConfig {
+        applicationId "com.fisknk.illustrations"
         compileSdk androidCompileSdkVersion.toInteger()
 
         // even though buildToolsVersion is deprecated,
@@ -224,7 +244,7 @@ android {
         versionCode project.ext.constant * 1000000 + versionMajor * 10000 + versionMinor * 100 + versionRelease
         versionName project.ext.props['versionString']
         def unstableSuffix = System.getenv('KRITA_UNSTABLE_PACKAGE_SUFFIX')
-        archivesBaseName = System.getenv('KRITA_BUILD_APPBUNDLE') ? "krita-$versionName$unstableSuffix" : "krita-$abi-$versionName$unstableSuffix"
+        archivesBaseName = System.getenv('KRITA_BUILD_APPBUNDLE') ? "illustrations-$versionName$unstableSuffix" : "illustrations-$abi-$versionName$unstableSuffix"
     }
     buildFeatures {
         renderScript true
@@ -254,6 +274,16 @@ android {
 
     preBuild.dependsOn(configure)
     preBuild.dependsOn(copyLibs, copyMltPlugins, copyFonts, copyAssets, copyLocaleFiles, copySDLJar, copyExtraMltFiles, removeDuplicateAssets)
+}
+
+// Fail explicitly instead of silently generating an unsigned release APK.
+gradle.taskGraph.whenReady { taskGraph ->
+    if (taskGraph.allTasks.any { it.name == 'assembleRelease' } && !releaseSigningConfigured) {
+        throw new GradleException(
+                'Release signing is not configured. Set ANDROID_KEYSTORE_FILE, ' +
+                'ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD.'
+        )
+    }
 }
 
 dependencies {
