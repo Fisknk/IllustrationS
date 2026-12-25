@@ -7,6 +7,9 @@
 #include "KisPortraitDocumentBar.h"
 #include "KisPortraitMainToolbar.h"
 #include "KisPropertiesSheet.h"
+#include "KisLayersSheet.h"
+
+#include <QStackedWidget>
 #include "KisPortraitUtilityStrip.h"
 #include "KisViewManager.h"
 
@@ -21,7 +24,9 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_canvasWidget(nullptr)
     , m_mainToolbar(new KisPortraitMainToolbar(viewManager, this))
     , m_sheetHost(new QWidget(this))
+    , m_sheetStack(new QStackedWidget(m_sheetHost))
     , m_propertiesSheet(new KisPropertiesSheet(viewManager, this))
+    , m_layersSheet(new KisLayersSheet(viewManager, this))
 {
     QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
     canvasLayout->setContentsMargins(0, 0, 0, 0);
@@ -31,7 +36,9 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
 
     QVBoxLayout *sheetLayout = new QVBoxLayout(m_sheetHost);
     sheetLayout->setContentsMargins(0, 0, 0, 0);
-    sheetLayout->addWidget(m_propertiesSheet);
+    sheetLayout->addWidget(m_sheetStack);
+    m_sheetStack->addWidget(m_propertiesSheet);
+    m_sheetStack->addWidget(m_layersSheet);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -56,13 +63,28 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     connect(m_mainToolbar, &KisPortraitMainToolbar::brushEraserToggleRequested, this, &KisPortraitWorkspace::brushEraserToggleRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::toolPickerRequested, this, &KisPortraitWorkspace::toolPickerRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::propertiesRequested, this, [this]() {
-        const bool visible = m_sheetHost->isVisible();
-        m_sheetHost->setVisible(!visible);
-        if (!visible) {
-            m_propertiesSheet->show();
+        const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_propertiesSheet;
+        if (visible) {
+            m_sheetHost->hide();
+            return;
         }
+        m_sheetStack->setCurrentWidget(m_propertiesSheet);
+        m_sheetHost->show();
         emit propertiesRequested();
     });
+
+    connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, [this]() {
+        const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_layersSheet;
+        if (visible) {
+            m_sheetHost->hide();
+            return;
+        }
+        m_sheetStack->setCurrentWidget(m_layersSheet);
+        m_sheetHost->show();
+        emit layersSheetRequested();
+    });
+
+    
     connect(m_mainToolbar, &KisPortraitMainToolbar::colorRequested, this, &KisPortraitWorkspace::colorRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, &KisPortraitWorkspace::layersSheetRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::backDocumentRequested, this, &KisPortraitWorkspace::backDocumentRequested);
@@ -84,6 +106,14 @@ void KisPortraitWorkspace::setCanvasWidget(QWidget *canvas)
 }
 
 KisPropertiesSheet *KisPortraitWorkspace::propertiesSheet() const
+{
+    return m_propertiesSheet;
+}
+
+KisLayersSheet *KisPortraitWorkspace::layersSheet() const
+{
+    return m_layersSheet;
+}
 {
     return m_propertiesSheet;
 }
