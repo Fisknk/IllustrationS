@@ -140,6 +140,10 @@
 #include "KisView.h"
 #include "KisViewManager.h"
 #include "KisWorkspaceState.h"
+
+#ifdef Q_OS_ANDROID
+#include "android/KisPortraitWorkspace.h"
+#endif
 #include "thememanager.h"
 #include "kis_animation_importer.h"
 #include "dialogs/kis_dlg_import_image_sequence.h"
@@ -324,6 +328,10 @@ public:
     QStackedWidget *widgetStack {nullptr};
 
     QWidget *workspaceShell {nullptr};
+
+#ifdef Q_OS_ANDROID
+    KisPortraitWorkspace *portraitWorkspace {nullptr};
+#endif
 
     QMdiArea *mdiArea {nullptr};
     QMdiSubWindow *activeSubWindow  {nullptr};
@@ -570,6 +578,12 @@ KisMainWindow::KisMainWindow(QUuid uuid)
 
     setCentralWidget(d->workspaceShell);
     d->widgetStack->setCurrentIndex(0);
+
+#ifdef Q_OS_ANDROID
+    d->portraitWorkspace = new KisPortraitWorkspace(d->viewManager, nullptr, this);
+    d->workspaceShell->layout()->addWidget(d->portraitWorkspace);
+    d->portraitWorkspace->hide();
+#endif
 
     {
         KisConfig cfg(true);
@@ -1760,13 +1774,28 @@ void KisMainWindow::setWorkspaceMode(KisWorkspaceMode mode)
 
     KisWorkspaceMode resolved = d->workspaceState->resolvedMode();
 
-    // Portrait chrome is implemented in a later phase. Keep the shell usable
-    // by falling back to Landscape instead of creating dead UI.
+#ifdef Q_OS_ANDROID
+    if (resolved == KisWorkspaceMode::Portrait && d->portraitWorkspace) {
+        d->portraitWorkspace->setCanvasWidget(d->widgetStack);
+        if (d->portraitWorkspace->parent() != d->workspaceShell) {
+            d->workspaceShell->layout()->addWidget(d->portraitWorkspace);
+        }
+        d->portraitWorkspace->show();
+        d->widgetStack->show();
+    } else if (d->portraitWorkspace) {
+        d->portraitWorkspace->hide();
+        if (d->widgetStack->parent() != d->workspaceShell) {
+            d->workspaceShell->layout()->addWidget(d->widgetStack);
+        }
+        d->widgetStack->show();
+    }
+#else
     if (resolved == KisWorkspaceMode::Portrait) {
-        qWarning() << "Portrait workspace is not available yet; using Landscape.";
+        qWarning() << "Portrait workspace is not available on this platform; using Landscape.";
         d->workspaceState->setResolvedMode(KisWorkspaceMode::Landscape);
         resolved = KisWorkspaceMode::Landscape;
     }
+#endif
 
     // The canvas, view manager, document, selected layer, active tool, brush
     // preset, color, zoom and canvas center are not recreated here. They stay

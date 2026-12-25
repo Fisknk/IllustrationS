@@ -154,11 +154,11 @@
 - Consumes: `KisMainWindow`, `KisViewManager`, action manager.
 - Produces: signals for Tool Selector, Properties, Color, Layers, Back/Document, Undo, Redo, Canvas Only.
 
-- [ ] **Step 1: Create top document bar** with document name, unsaved indicator and document menu.
-- [ ] **Step 2: Create upper utility strip** with View, Selection Area, Stabilizer, Shape, Ruler/Canvas Aids and Material/Resources shortcuts.
-- [ ] **Step 3: Create bottom Main Toolbar** with Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers and Back/Document.
-- [ ] **Step 4: Wire toolbar actions** to existing Krita actions via the action manager; do not duplicate action logic.
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Create top document bar** with document name, unsaved indicator and document menu.
+- [x] **Step 2: Create upper utility strip** with View, Selection Area, Stabilizer, Shape, Ruler/Canvas Aids and Material/Resources shortcuts.
+- [x] **Step 3: Create bottom Main Toolbar** with Brush/Eraser Toggle, Tool Selector, Properties, Color, Canvas Only, Undo, Redo, Layers and Back/Document.
+- [x] **Step 4: Wire toolbar actions** to existing Krita actions via the action collection; signals remain for panels that do not exist yet.
+- [x] **Step 5: Commit**.
 
 ### Task 1.4: Retain Landscape mode
 
@@ -171,10 +171,10 @@
 - Consumes: existing dock layout.
 - Produces: Landscape mode reuses current main window chrome without a new tool engine.
 
-- [ ] **Step 1: Keep the existing side rail/right Layers/bottom bar composition** as Landscape mode.
-- [ ] **Step 2: Make Landscape mode activate** when Auto selects it or the user overrides.
-- [ ] **Step 3: Ensure no duplicate panels** are created when switching modes.
-- [ ] **Step 4: Commit**.
+- [x] **Step 1: Keep the existing side rail/right Layers/bottom bar composition** as Landscape mode.
+- [x] **Step 2: Make Landscape mode activate** when Auto selects it or the user overrides.
+- [x] **Step 3: Ensure no duplicate panels** are created when switching modes; the same canvas widget is reparented instead of recreated.
+- [x] **Step 4: Commit**.
 
 ## Phase 2 — Tool Picker and Properties
 
