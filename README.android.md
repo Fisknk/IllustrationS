@@ -161,12 +161,13 @@ python krita-deps-management/tools/generate-deps-file.py \
     -s krita-deps-management/latest/krita-deps.yml \
     -o .kde-ci.yml
 
-# Generate env without touching the GitLab package registry.
+# Both flags are required to bypass Package.Registry initialization.
+# --only-env by itself still attempts to contact KDE's GitLab package registry.
 python krita-deps-management/ci-utilities/run-ci-build.py \
     --project krita \
     --branch master \
     --platform "Android/$KDECI_ANDROID_ABI" \
-    --only-env --skip-dependencies-fetch --env "$REPO/env"
+    --only-env --only-build --skip-dependencies-fetch --env "$REPO/env"
 
 # Build the Android dependency set from the ext_* source recipes.
 export CMAKE_TOOLCHAIN_FILE="$REPO/krita-deps-management/tools/android-toolchain.cmake"
