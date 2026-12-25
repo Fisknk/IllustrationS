@@ -9,6 +9,7 @@
 
 #include <QFrame>
 #include <QHBoxLayout>
+#include <QFont>
 #include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
