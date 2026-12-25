@@ -6,6 +6,7 @@
 #define KIS_PORTRAIT_WORKSPACE_H
 
 #include <QWidget>
+#include <QPointer>
 
 class KisPortraitDocumentBar;
 class KisPropertiesSheet;
@@ -17,7 +18,11 @@ class KisReferenceBoardWindow;
 class KisMorePanel;
 class KisPortraitMainToolbar;
 class KisPortraitUtilityStrip;
+class KisToolPickerModel;
+class KisToolPickerView;
+class KisDocument;
 class KisViewManager;
+class QStackedWidget;
 
 /**
  * Portrait workspace shell.
@@ -64,10 +69,15 @@ private:
     KisLayersSheet *m_layersSheet;
     KisColorSheet *m_colorSheet;
     KisBrushPresetBrowser *m_brushPresetBrowser;
+    KisToolPickerModel *m_toolPickerModel;
+    KisToolPickerView *m_toolPickerView;
     KisCanvasAidsPanel *m_canvasAidsPanel;
     KisReferenceBoardWindow *m_referenceBoardWindow;
     KisMorePanel *m_morePanel;
     QWidget *m_startOverlay;
+    QPointer<KisDocument> m_currentDocument;
+
+    void updateDocumentBar();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
