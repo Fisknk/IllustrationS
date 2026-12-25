@@ -14,6 +14,8 @@
  * phases, so no panel content is faked here.
  */
 class KisViewManager;
+class QHBoxLayout;
+class QMenu;
 
 class KisPortraitUtilityStrip : public QWidget
 {
