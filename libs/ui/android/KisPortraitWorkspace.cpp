@@ -15,11 +15,17 @@
 #include "KisMorePanel.h"
 
 #include "KisPart.h"
+#include "KisMainWindow.h"
+#include "KisToolPickerModel.h"
+#include "KisToolPickerView.h"
+#include "kactioncollection.h"
 #include "KisDocument.h"
 #include "kis_config.h"
 #include "KoColorSpaceRegistry.h"
 
 #include <QEvent>
+#include <QAction>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QLabel>
 #include <QResizeEvent>
@@ -45,6 +51,8 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_layersSheet(new KisLayersSheet(viewManager, this))
     , m_colorSheet(new KisColorSheet(viewManager, this))
     , m_brushPresetBrowser(new KisBrushPresetBrowser(viewManager, this))
+    , m_toolPickerModel(new KisToolPickerModel(viewManager, this))
+    , m_toolPickerView(new KisToolPickerView(m_toolPickerModel, viewManager, this))
     , m_canvasAidsPanel(new KisCanvasAidsPanel(viewManager, this))
     , m_referenceBoardWindow(new KisReferenceBoardWindow(viewManager, this))
     , m_morePanel(new KisMorePanel(viewManager, this))
@@ -63,6 +71,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     m_sheetStack->addWidget(m_layersSheet);
     m_sheetStack->addWidget(m_colorSheet);
     m_sheetStack->addWidget(m_brushPresetBrowser);
+    m_sheetStack->addWidget(m_toolPickerView);
     m_sheetStack->addWidget(m_canvasAidsPanel);
     m_sheetStack->addWidget(m_morePanel);
 
@@ -81,7 +90,27 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
         m_canvasHost->installEventFilter(this);
     }
 
-    connect(m_documentBar, &KisPortraitDocumentBar::settingsRequested, this, &KisPortraitWorkspace::settingsRequested);
+    connect(m_documentBar, &KisPortraitDocumentBar::settingsRequested, this, [this]() {
+        if (!m_viewManager || !m_viewManager->actionCollection()) {
+            return;
+        }
+        QAction *settingsAction = m_viewManager->actionCollection()->action(QStringLiteral("options_configure"));
+        if (settingsAction) {
+            settingsAction->trigger();
+        }
+    });
+
+    if (m_viewManager) {
+        connect(m_viewManager, &KisViewManager::viewChanged, this, &KisPortraitWorkspace::updateDocumentBar);
+        if (m_viewManager->toolManager()) {
+            connect(m_viewManager->toolManager(), &KoToolManager::changedTool, this, [this]() {
+                if (m_toolPickerView && m_viewManager && m_viewManager->toolManager()) {
+                    m_toolPickerView->setActiveToolId(m_viewManager->toolManager()->activeToolId());
+                }
+            });
+        }
+    }
+    updateDocumentBar();
 
     connect(m_utilityStrip, &KisPortraitUtilityStrip::rulerCanvasAidsRequested, this, &KisPortraitWorkspace::rulerCanvasAidsUtilityRequested);
     connect(m_utilityStrip, &KisPortraitUtilityStrip::moreRequested, this, [this]() {
@@ -101,7 +130,43 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     });
 
     connect(m_mainToolbar, &KisPortraitMainToolbar::brushEraserToggleRequested, this, &KisPortraitWorkspace::brushEraserToggleRequested);
-    connect(m_mainToolbar, &KisPortraitMainToolbar::toolPickerRequested, this, &KisPortraitWorkspace::toolPickerRequested);
+    connect(m_mainToolbar, &KisPortraitMainToolbar::toolPickerRequested, this, [this]() {
+        const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_toolPickerView;
+        if (visible) {
+            m_sheetHost->hide();
+            return;
+        }
+        if (m_viewManager && m_viewManager->toolManager()) {
+            m_toolPickerView->setActiveToolId(m_viewManager->toolManager()->activeToolId());
+        }
+        m_sheetStack->setCurrentWidget(m_toolPickerView);
+        m_sheetHost->show();
+    });
+
+    connect(m_toolPickerView, &KisToolPickerView::toolActivated, this, [this](const QString &toolId) {
+        if (m_viewManager && m_viewManager->toolManager()) {
+            m_viewManager->toolManager()->switchToolRequested(toolId);
+        }
+        m_sheetHost->hide();
+    });
+
+    connect(m_toolPickerView, &KisToolPickerView::toolSettingsRequested, this, [this](const QString &toolId) {
+        if (m_viewManager && m_viewManager->toolManager()) {
+            m_viewManager->toolManager()->switchToolRequested(toolId);
+        }
+        m_sheetStack->setCurrentWidget(m_propertiesSheet);
+        m_sheetHost->show();
+    });
+
+    connect(m_mainToolbar, &KisPortraitMainToolbar::backDocumentRequested, this, [this]() {
+        if (!m_viewManager || !m_viewManager->actionCollection()) {
+            return;
+        }
+        QAction *closeAction = m_viewManager->actionCollection()->action(QStringLiteral("file_close"));
+        if (closeAction && closeAction->isEnabled()) {
+            closeAction->trigger();
+        }
+    });
     connect(m_mainToolbar, &KisPortraitMainToolbar::propertiesRequested, this, [this]() {
         const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_propertiesSheet;
         if (visible) {
@@ -158,7 +223,6 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     
     connect(m_mainToolbar, &KisPortraitMainToolbar::colorRequested, this, &KisPortraitWorkspace::colorRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, &KisPortraitWorkspace::layersSheetRequested);
-    connect(m_mainToolbar, &KisPortraitMainToolbar::backDocumentRequested, this, &KisPortraitWorkspace::backDocumentRequested);
 
     connect(KisPart::instance(), &KisPart::sigDocumentAdded, this, [this](KisDocument *) {
         KisConfig cfg(false);
@@ -184,10 +248,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
             doc->newImage(tr("Unnamed"), w, h, cs, KoColor(QColor(Qt::white), cs), KisConfig::CANVAS_COLOR, 1, "", 100.0);
         }
         KisPart::instance()->addDocument(doc);
-        KisMainWindow *mw = nullptr;
-        if (!KisPart::instance()->mainWindows().isEmpty()) {
-            mw = KisPart::instance()->mainWindows().first();
-        }
+        KisMainWindow *mw = qobject_cast<KisMainWindow *>(window());
         if (mw) {
             mw->addViewAndNotifyLoadingCompleted(doc);
         }
@@ -287,4 +348,31 @@ KisCanvasAidsPanel *KisPortraitWorkspace::canvasAidsPanel() const
 KisReferenceBoardWindow *KisPortraitWorkspace::referenceBoardWindow() const
 {
     return m_referenceBoardWindow;
+}
+
+void KisPortraitWorkspace::updateDocumentBar()
+{
+    KisDocument *document = m_viewManager ? m_viewManager->document() : nullptr;
+    if (m_currentDocument.data() != document) {
+        if (m_currentDocument) {
+            disconnect(m_currentDocument.data(), nullptr, this, nullptr);
+        }
+
+        m_currentDocument = document;
+        if (document) {
+            connect(document, &KisDocument::modified, this, [this](bool modified) {
+                if (m_documentBar) {
+                    m_documentBar->setUnsaved(modified);
+                }
+            });
+            connect(document, &KisDocument::sigPathChanged, this, [this](const QString &) {
+                updateDocumentBar();
+            });
+        }
+    }
+
+    const QString path = document ? document->path() : QString();
+    const QString fileName = path.isEmpty() ? tr("Untitled") : QFileInfo(path).fileName();
+    m_documentBar->setDocumentName(fileName);
+    m_documentBar->setUnsaved(document && document->isModified());
 }
