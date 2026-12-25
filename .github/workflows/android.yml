@@ -220,15 +220,33 @@ jobs:
           # guard and the androiddeployqt --needed-libs correction. Replace
           # the old fork's three-patch sequence with only the remaining NDK
           # ranlib and optional 16 KB alignment patches.
-          old_patch_block = """      PATCH_COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0001-android-Fix-build-with-NDK-27.patch
-             COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0002-android-Fix-ranlib-path-for-NDK-27.patch
-             COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0001-androiddeloyqt-fix-needed-libs-argument-for-llvm-rea.patch
-             ${PAGE_ALIGNMENT_PATCH_ARG}"""
-          new_patch_block = """      PATCH_COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0002-android-Fix-ranlib-path-for-NDK-27.patch
-             ${PAGE_ALIGNMENT_PATCH_ARG}"""
-          if source.count(old_patch_block) != 1:
-              raise SystemExit("Unexpected ext_qt recipe: Android patch command block not unique")
-          source = source.replace(old_patch_block, new_patch_block, 1)
+          # Match the Android patch block by normalized line content, not exact
+          # indentation. This recipe is pinned, but whitespace can differ between
+          the mirrored source and the workflow string.
+          lines = source.splitlines()
+          patch_start = [
+              i for i, line in enumerate(lines)
+              if line.strip() == "PATCH_COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0001-android-Fix-build-with-NDK-27.patch"
+          ]
+          if len(patch_start) != 1:
+              raise SystemExit(f"Unexpected ext_qt recipe: expected one Android patch block start, found {len(patch_start)}")
+          start = patch_start[0]
+          patch_end = [
+              i for i in range(start + 1, len(lines))
+              if lines[i].strip() == "${PAGE_ALIGNMENT_PATCH_ARG}"
+          ]
+          if len(patch_end) != 1:
+              raise SystemExit(f"Unexpected ext_qt recipe: expected one page-alignment patch marker after Android patch block, found {len(patch_end)}")
+          end = patch_end[0]
+          if end - start != 3 or "0002-android-Fix-ranlib-path-for-NDK-27.patch" not in lines[start + 1] or "0001-androiddeloyqt-fix-needed-libs-argument-for-llvm-rea.patch" not in lines[start + 2]:
+              raise SystemExit("Unexpected ext_qt recipe: Android patch block contents changed")
+          start_indent = lines[start][:len(lines[start]) - len(lines[start].lstrip())]
+          end_indent = lines[end][:len(lines[end]) - len(lines[end].lstrip())]
+          lines[start:end + 1] = [
+              start_indent + "PATCH_COMMAND ${PATCH_COMMAND} -d qtbase -p1 -i ${CMAKE_CURRENT_SOURCE_DIR}/0002-android-Fix-ranlib-path-for-NDK-27.patch",
+              end_indent + "${PAGE_ALIGNMENT_PATCH_ARG}",
+          ]
+          source = "\n".join(lines) + ("\n" if source.endswith("\n") else "")
           recipe.write_text(source, encoding="utf-8")
 
           # In Qt 5.15.19 default_pre.prf no longer defines QMAKE_RANLIB.
