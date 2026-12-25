@@ -10,7 +10,6 @@
 
 class KisViewManager;
 class KisPaintOpPresetsChooserPopup;
-class QTabWidget;
 
 /**
  * Tall sheet for browsing and selecting brush presets.
@@ -31,8 +30,7 @@ protected:
 
 private:
     KisViewManager *m_viewManager;
-    QTabWidget *m_tabs;
-    QList<KisPaintOpPresetsChooserPopup *> m_choosers;
+    KisPaintOpPresetsChooserPopup *m_chooser;
     KoCanvasBase *m_canvas;
 };
 
