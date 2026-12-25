@@ -40,6 +40,8 @@ jobs:
       KDECI_ANDROID_NDK_ROOT: /home/runner/Android/sdk/ndk/27.3.13750724
       KDECI_ANDROID_ABI: arm64-v8a
       KRITACI_PARALLEL_JOBS: "2"
+      # Keep Qt's Android build/install tree separate from the source checkout.
+      KDECI_WORKDIR_PATH: ${{ runner.temp }}/illustrations-android-work
 
     steps:
       - name: Check available disk space
@@ -205,6 +207,9 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/illustrations-signing/release.p12"
           test -s "$RUNNER_TEMP/illustrations-signing/release.p12"
           chmod 600 "$RUNNER_TEMP/illustrations-signing/release.p12"
+          # Fail before compiling if the keystore password or alias is invalid.
+          keytool -list -keystore "$RUNNER_TEMP/illustrations-signing/release.p12" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
 
       - name: Prepare dependency environment and build dependencies from source
         shell: bash
@@ -221,11 +226,14 @@ jobs:
 
           # Build dependencies into the same prefix that the IllustrationS
           # CMake build and Android packager will use.
+          # Qt's Android deploy step can skip QML modules when the install
+          # prefix sits beside the source tree. Keep the shared prefix external.
+          mkdir -p "$KDECI_WORKDIR_PATH/krita"
           python "$DEPS_REPO/tools/setup-env.py" \
             -v "$GITHUB_WORKSPACE/PythonEnv" \
             --android-abi "$KDECI_ANDROID_ABI" \
             --root "$GITHUB_WORKSPACE" \
-            --shared-install "$GITHUB_WORKSPACE/_install"
+            --shared-install "$KDECI_WORKDIR_PATH/krita/_install"
 
           set +u
           source "$GITHUB_WORKSPACE/base-env"
@@ -242,7 +250,7 @@ jobs:
             --project krita \
             --branch master \
             --platform "Android/$KDECI_ANDROID_ABI" \
-            --only-env --only-build --skip-dependencies-fetch
+            --only-env --skip-dependencies-fetch --env "$GITHUB_WORKSPACE/env"
 
           # Krita's dependency manager includes the ext_* source recipes.
           # Seed every Android dependency locally; do not publish packages.
@@ -330,9 +338,38 @@ jobs:
             --project krita \
             --branch master \
             --platform "Android/$KDECI_ANDROID_ABI" \
-            --only-env --only-build --skip-dependencies-fetch
+            --only-env --skip-dependencies-fetch --env "$GITHUB_WORKSPACE/env"
 
           source "$GITHUB_WORKSPACE/env"
+          df -h
+
+      - name: Validate Android toolchain and dependency install
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/base-env"
+          source "$GITHUB_WORKSPACE/env"
+
+          test "$KDECI_ANDROID_ABI" = "arm64-v8a"
+          test "$ANDROID_SDK_ROOT" = "$KDECI_ANDROID_SDK_ROOT"
+          test -s "$KDECI_ANDROID_SDK_ROOT/platforms/android-36/android.jar"
+          test -x "$KDECI_ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner"
+          test -x "$KDECI_ANDROID_SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer"
+          test -s "$KDECI_ANDROID_NDK_ROOT/source.properties"
+          test -f "$KDECI_ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
+          test -d "$KDECI_SHARED_INSTALL_PATH/lib"
+
+          case "$KDECI_SHARED_INSTALL_PATH" in
+            "$GITHUB_WORKSPACE"/*)
+              echo "Android shared install prefix must be outside the source checkout."
+              exit 1
+              ;;
+          esac
+
+          test "$(cmake --version | awk 'NR==1 {print $3}')" = "3.31.10"
+          test "$(meson --version)" = "1.12.1"
+          java -version
+          echo "Android SDK, NDK, CMake, Meson and shared dependency prefix are ready."
           df -h
 
       - name: Configure and compile IllustrationS
@@ -346,16 +383,19 @@ jobs:
           source "$GITHUB_WORKSPACE/env"
           export KDECI_ANDROID_NDK_ROOT="/home/runner/Android/sdk/ndk/27.3.13750724"
           cd "$GITHUB_WORKSPACE"
-          mkdir -p _build
-          cd _build
           if [ "$BUILD_TYPE" = "debug" ]; then
             CMAKE_BUILD_TYPE="Debug"
             HIDE_ASSERTS="OFF"
+            unset KRITACI_ANDROID_RELEASE_MODE
           else
-            CMAKE_BUILD_TYPE="RelWithDebInfo"
+            CMAKE_BUILD_TYPE="Release"
             HIDE_ASSERTS="ON"
+            export KRITACI_ANDROID_RELEASE_MODE=1
           fi
-          cmake -G Ninja -DCMAKE_BUILD_TYPE="$CMAKE_BUILD_TYPE" -DHIDE_SAFE_ASSERTS="$HIDE_ASSERTS" -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/_install" -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/krita-deps-management/tools/android-toolchain-krita.cmake" -DANDROID_ENABLE_STDIO_FORWARDING=ON "$GITHUB_WORKSPACE"
+          BUILD_DIR="$KDECI_WORKDIR_PATH/krita/_build"
+          mkdir -p "$BUILD_DIR"
+          cd "$BUILD_DIR"
+          cmake -G Ninja -DCMAKE_BUILD_TYPE="$CMAKE_BUILD_TYPE" -DHIDE_SAFE_ASSERTS="$HIDE_ASSERTS" -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$KDECI_SHARED_INSTALL_PATH" -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/krita-deps-management/tools/android-toolchain-krita.cmake" -DANDROID_ENABLE_STDIO_FORWARDING=ON "$GITHUB_WORKSPACE"
           cmake --build . --target install --parallel 2
           df -h
 
@@ -372,11 +412,25 @@ jobs:
           source "$GITHUB_WORKSPACE/base-env"
           source "$GITHUB_WORKSPACE/env"
           export KDECI_ANDROID_NDK_ROOT="$ANDROID_SDK_ROOT/ndk/27.3.13750724"
+          if [[ "$BUILD_TYPE" == "release" ]]; then
+            export KRITACI_ANDROID_RELEASE_MODE=1
+          else
+            unset KRITACI_ANDROID_RELEASE_MODE
+          fi
           cd "$GITHUB_WORKSPACE"
+          rm -rf _packaging
           python build-tools/ci-scripts/build-android-package.py --package-type "$BUILD_TYPE"
           APK="$(find _packaging -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$APK"
-          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          unzip -Z1 "$APK" | grep -q '^lib/arm64-v8a/'
+          unzip -Z1 "$APK" | grep -Fxq 'lib/arm64-v8a/libc++_shared.so'
+          TARGET_SDK="$("$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer" manifest target-sdk "$APK")"
+          MIN_SDK="$("$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "$APK")"
+          if [[ "$TARGET_SDK" != "36" || "$MIN_SDK" != "24" ]]; then
+            echo "Unexpected SDK levels: min=$MIN_SDK target=$TARGET_SDK (expected min=24 target=36)"
+            exit 1
+          fi
           EXPECTED_APP_ID="com.fisknk.illustrations"
           if [[ "$BUILD_TYPE" == "debug" ]]; then
             EXPECTED_APP_ID="$EXPECTED_APP_ID.debug"
