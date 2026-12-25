@@ -107,52 +107,76 @@ export WORKDIR="$HOME/IllustrationS-android-work"
 mkdir -p "$WORKDIR"
 ~~~
 
-Fetch the KDE dependency-management repositories alongside the source:
+Fetch the official KDE GitHub mirrors alongside the source. Explicitly use
+the `master` branches: the mirrors may have a different default branch.
 
 ~~~bash
-git clone https://invent.kde.org/packaging/krita-deps-management.git "$REPO/krita-deps-management"
-git clone https://invent.kde.org/packaging/krita-ci-utilities.git "$REPO/krita-deps-management/ci-utilities"
+git clone --depth 1 --branch master https://github.com/KDE/krita-deps-management.git "$REPO/krita-deps-management"
+git clone --depth 1 --branch master https://github.com/KDE/krita-ci-utilities.git "$REPO/krita-deps-management/ci-utilities"
 ~~~
 
 Create a Python environment and install the dependency tooling:
 
-~~~bash
+~~~
 python3 -m venv "$WORKDIR/PythonEnv"
 source "$WORKDIR/PythonEnv/bin/activate"
 python -m pip install --upgrade pip
 python -m pip install -r "$REPO/krita-deps-management/requirements.txt"
 ~~~
 
-Choose the target ABI, prepare the build environment, and fetch the matching
-prebuilt dependency packages:
+Choose the target ABI and prepare a shared install prefix. This build route
+compiles the dependencies from their source recipes instead of downloading
+prebuilt packages from KDE's GitLab package registry. It is slower, but does
+not require access to that registry.
 
-~~~bash
+~~~
 export KDECI_ANDROID_ABI=arm64-v8a
-
 cd "$REPO"
+
 python krita-deps-management/tools/setup-env.py \
     -v "$WORKDIR/PythonEnv" \
     --android-abi "$KDECI_ANDROID_ABI" \
-    --root "$WORKDIR"
+    --root "$WORKDIR" \
+    --shared-install "$REPO/_install"
 
+set +u
 source "$WORKDIR/base-env"
+unset KDECI_GLOBAL_CONFIG_OVERRIDE_PATH
 
 python krita-deps-management/tools/generate-deps-file.py \
     -s krita-deps-management/latest/krita-deps.yml \
     -o .kde-ci.yml
 
+# Generate env without touching the GitLab package registry.
 python krita-deps-management/ci-utilities/run-ci-build.py \
     --project krita \
     --branch master \
     --platform "Android/$KDECI_ANDROID_ABI" \
-    --only-env
+    --only-env --only-build --skip-dependencies-fetch
 
+# Build the Android dependency set from the ext_* source recipes.
+export CMAKE_TOOLCHAIN_FILE="$REPO/krita-deps-management/tools/android-toolchain.cmake"
+python krita-deps-management/tools/concatenate-files.py \
+    -i krita-deps-management/latest/deps-build-tools.yml \
+    -i krita-deps-management/latest/krita-deps.yml \
+    -o krita-deps-management/all-deps-to-build.yml
+
+cd "$REPO/krita-deps-management"
+python ci-utilities/seed-package-registry.py \
+    --platform "Android/$KDECI_ANDROID_ABI" \
+    --seed-file all-deps-to-build.yml \
+    --skip-dependencies-fetch
+
+unset CMAKE_TOOLCHAIN_FILE
+cd "$REPO"
 source "$REPO/env"
 ~~~
 
-The generated environment supplies the dependency paths and Android toolchain
-settings expected by the build. Re-source `"$WORKDIR/base-env"` and
-`"$REPO/env"` in a new terminal before continuing an existing build.
+The dependency build downloads upstream source archives and compiles them
+locally into `$REPO/_install`. Keep `$WORKDIR/cache/downloads` between runs
+to avoid downloading the same source archives again. The generated
+`$REPO/env` supplies the paths needed by the IllustrationS CMake build and
+APK packaging step.
 
 ## 3. Configure and compile IllustrationS
 
