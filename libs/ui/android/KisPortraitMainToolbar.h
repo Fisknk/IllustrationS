@@ -8,7 +8,6 @@
 #include <QWidget>
 
 class KisViewManager;
-class QSlider;
 class QToolButton;
 
 /**
@@ -24,9 +23,6 @@ class KisPortraitMainToolbar : public QWidget
 public:
     explicit KisPortraitMainToolbar(KisViewManager *viewManager, QWidget *parent = nullptr);
 
-    QSlider *sizeSlider() const;
-    QSlider *opacitySlider() const;
-
 signals:
     void brushEraserToggleRequested();
     void toolPickerRequested();
@@ -41,6 +37,8 @@ private:
 private slots:
     void slotBrushEraserToggle();
     void slotQuickPalette();
+
+private:
     QToolButton *m_brushEraserButton;
     QToolButton *m_toolSelectorButton;
     QToolButton *m_propertiesButton;
@@ -51,9 +49,6 @@ private slots:
     QToolButton *m_redoButton;
     QToolButton *m_layersButton;
     QToolButton *m_backDocumentButton;
-    QSlider *m_sizeSlider;
-    QSlider *m_opacitySlider;
-    QToolButton *m_fullSettingsButton;
 
     bool m_usingEraser {false};
 };
