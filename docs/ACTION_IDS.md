@@ -39,3 +39,9 @@
 | edit_undo | main toolbar | yes |
 | edit_redo | main toolbar | yes |
 | preferences | document bar | no (fallback dialog) |
+## Icons
+
+Phone bars use Krita's theme icons via tool and action registry entries.
+No custom icon names are requested by the phone bars.
+The IllustrationS launcher icons live under packaging/android/apk/res/mipmap-*
+and are not loaded by the in-app icon theme.

@@ -71,6 +71,7 @@ private:
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 public:
     KisPropertiesSheet *propertiesSheet() const;

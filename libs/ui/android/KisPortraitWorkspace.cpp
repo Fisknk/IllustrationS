@@ -19,6 +19,7 @@
 #include "kis_config.h"
 #include "KoColorSpaceRegistry.h"
 
+#include <QEvent>
 #include <QGuiApplication>
 #include <QLabel>
 #include <QResizeEvent>
@@ -75,6 +76,10 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     layout->addWidget(m_sheetHost);
 
     setCanvasWidget(canvas);
+
+    if (m_canvasHost) {
+        m_canvasHost->installEventFilter(this);
+    }
 
     connect(m_documentBar, &KisPortraitDocumentBar::settingsRequested, this, &KisPortraitWorkspace::settingsRequested);
 
@@ -227,6 +232,16 @@ void KisPortraitWorkspace::resizeEvent(QResizeEvent *event)
     if (m_startOverlay && m_canvasHost) {
         m_startOverlay->setGeometry(m_canvasHost->rect());
     }
+}
+
+bool KisPortraitWorkspace::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == m_canvasHost && (event->type() == QEvent::Resize || event->type() == QEvent::LayoutRequest || event->type() == QEvent::Show)) {
+        if (m_startOverlay) {
+            m_startOverlay->setGeometry(m_canvasHost->rect());
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 void KisPortraitWorkspace::setCanvasWidget(QWidget *canvas)
