@@ -211,8 +211,8 @@ external directories.
 mkdir -p "$KDECI_WORKDIR_PATH/krita/_build"
 cd "$KDECI_WORKDIR_PATH/krita/_build"
 
-cmake -DCMAKE_BUILD_TYPE=Release \
-    -DHIDE_SAFE_ASSERTS=ON \
+cmake -DCMAKE_BUILD_TYPE=Debug \
+    -DHIDE_SAFE_ASSERTS=OFF \
     -DBUILD_TESTING=OFF \
     -DCMAKE_INSTALL_PREFIX="$KDECI_SHARED_INSTALL_PATH" \
     -DCMAKE_TOOLCHAIN_FILE="$REPO/krita-deps-management/tools/android-toolchain-krita.cmake" \
@@ -260,7 +260,7 @@ The AAB is also placed in `_packaging/`.
 With the environment variables loaded, rebuild and repackage:
 
 ~~~bash
-cd "$REPO/_build"
+cd "$KDECI_WORKDIR_PATH/krita/_build"
 cmake --build . --target install --parallel 8
 
 cd "$REPO"
