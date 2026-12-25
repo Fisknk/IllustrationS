@@ -87,8 +87,20 @@ jobs:
       - name: Fetch Krita build infrastructure
         run: |
           set -euo pipefail
-          git clone https://invent.kde.org/packaging/krita-deps-management.git "$GITHUB_WORKSPACE/krita-deps-management"
-          git clone https://invent.kde.org/packaging/krita-ci-utilities.git "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities"
+          git clone --depth 1 https://invent.kde.org/packaging/krita-deps-management.git "$GITHUB_WORKSPACE/krita-deps-management"
+          git clone --depth 1 https://invent.kde.org/packaging/krita-ci-utilities.git "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities"
+
+      - name: Record upstream build revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "IllustrationS: $(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)"
+            echo "krita-deps-management: $(git -C "$GITHUB_WORKSPACE/krita-deps-management" rev-parse HEAD)"
+            echo "krita-ci-utilities: $(git -C "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities" rev-parse HEAD)"
+            echo "Android NDK: 27.3.13750724 (r27d)"
+            echo "Android ABI: $KDECI_ANDROID_ABI"
+          } | tee "$GITHUB_WORKSPACE/build-provenance.txt" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prepare dependency environment
         shell: bash
@@ -105,6 +117,22 @@ jobs:
           python "$GITHUB_WORKSPACE/krita-deps-management/ci-utilities/run-ci-build.py" --project krita --branch master --platform "Android/$KDECI_ANDROID_ABI" --only-env
           source "$GITHUB_WORKSPACE/env"
           df -h
+
+      - name: Prepare Android release signing
+        if: inputs.build_type == 'release'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
+            echo "::error::Release signing is not configured. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD in repository Actions secrets."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/illustrations-signing"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/illustrations-signing/release.jks"
+          test -s "$RUNNER_TEMP/illustrations-signing/release.jks"
+          chmod 600 "$RUNNER_TEMP/illustrations-signing/release.jks"
 
       - name: Configure and compile IllustrationS
         shell: bash
@@ -133,20 +161,37 @@ jobs:
         shell: bash
         env:
           BUILD_TYPE: ${{ inputs.build_type }}
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/illustrations-signing/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           source "$GITHUB_WORKSPACE/base-env"
           source "$GITHUB_WORKSPACE/env"
+          export KDECI_ANDROID_NDK_ROOT="$ANDROID_SDK_ROOT/ndk/27.3.13750724"
           cd "$GITHUB_WORKSPACE"
           python build-tools/ci-scripts/build-android-package.py --package-type "$BUILD_TYPE"
-          find _packaging -maxdepth 1 -type f -name '*.apk' -ls
-          test -n "$(find _packaging -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          APK="$(find _packaging -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          EXPECTED_APP_ID="com.fisknk.illustrations"
+          if [[ "$BUILD_TYPE" == "debug" ]]; then
+            EXPECTED_APP_ID="$EXPECTED_APP_ID.debug"
+          fi
+          ACTUAL_APP_ID="$("$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK")"
+          if [[ "$ACTUAL_APP_ID" != "$EXPECTED_APP_ID" ]]; then
+            echo "Expected application ID $EXPECTED_APP_ID but found $ACTUAL_APP_ID"
+            exit 1
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: illustrations-android-${{ inputs.build_type }}
-          path: _packaging/*.apk
+          path: |
+            _packaging/*.apk
+            build-provenance.txt
           if-no-files-found: error
           retention-days: 14
 
