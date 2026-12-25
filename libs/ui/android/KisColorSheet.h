@@ -11,7 +11,12 @@
 
 class KisViewManager;
 class KisVisualColorSelector;
-class QListView;
+class KisUniqueColorSet;
+class KisPaletteModel;
+class KisPaletteView;
+class KisPaletteChooser;
+class QGridLayout;
+class QScrollArea;
 
 /**
  * Portrait bottom sheet for color selection.
@@ -40,7 +45,11 @@ private slots:
 private:
     KisViewManager *m_viewManager;
     KisVisualColorSelector *m_selector;
-    QListView *m_recentColors;
+    KisUniqueColorSet *m_colorHistoryModel;
+    QGridLayout *m_historyLayout;
+    KisPaletteModel *m_paletteModel;
+    KisPaletteView *m_paletteView;
+    KisPaletteChooser *m_paletteChooser;
     bool m_expanded;
 };
 
