@@ -6,6 +6,7 @@
 #define KIS_CANVAS_AIDS_PANEL_H
 
 #include <QWidget>
+#include <QString>
 
 class KisViewManager;
 
