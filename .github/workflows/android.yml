@@ -131,9 +131,10 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
+          import os
           from pathlib import Path
 
-          recipe = Path("$GITHUB_WORKSPACE/krita-deps-management/ext_fontconfig/CMakeLists.txt")
+          recipe = Path(os.environ["GITHUB_WORKSPACE"]) / "krita-deps-management/ext_fontconfig/CMakeLists.txt"
           source = recipe.read_text(encoding="utf-8")
           include_line = "include(${CMAKE_SOURCE_DIR}/../cmake/krita_initialize_meson.cmake)\n"
           include_patch = include_line + """
