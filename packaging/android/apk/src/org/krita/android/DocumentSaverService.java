@@ -97,10 +97,10 @@ public class DocumentSaverService extends Service {
 
     @RequiresApi(api = Build.VERSION_CODES.Q)
     private void tryStartServiceInForegroundQ() {
-        Log.i(TAG, "Starting foreground short service");
+        Log.i(TAG, "Starting foreground document-save service");
         startForeground(
             NOTIFICATION_ID, getNotification(),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE);
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         mStartedInForeground = true;
     }
 
@@ -184,6 +184,14 @@ public class DocumentSaverService extends Service {
             Log.i(TAG, "Save thread already running, setting save again flag");
             mSaveAgain = true;
         }
+    }
+
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        Log.e(TAG, "Foreground document-save service reached its Android time limit; stopping service");
+        // Android requires stopSelf() within a few seconds of this callback.
+        // onDestroy() still waits for the current save thread before teardown.
+        stopSelf(startId);
     }
 
     @Override
