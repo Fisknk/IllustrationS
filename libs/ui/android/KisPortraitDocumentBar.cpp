@@ -27,6 +27,7 @@ KisPortraitDocumentBar::KisPortraitDocumentBar(KisViewManager *viewManager, QWid
     m_menuButton->setText(tr("Document"));
     m_menuButton->setPopupMode(QToolButton::InstantPopup);
     m_menuButton->setMenu(m_menu);
+    connect(m_menu, &QMenu::aboutToShow, this, &KisPortraitDocumentBar::rebuildMenu);
     m_unsavedLabel->hide();
 
     QHBoxLayout *layout = new QHBoxLayout(this);
@@ -36,25 +37,32 @@ KisPortraitDocumentBar::KisPortraitDocumentBar(KisViewManager *viewManager, QWid
     layout->addWidget(m_unsavedLabel);
     layout->addWidget(m_menuButton);
 
-    if (m_viewManager && m_viewManager->actionCollection()) {
-        KisKActionCollection *collection = m_viewManager->actionCollection();
+}
 
-        if (QAction *action = collection->action(QStringLiteral("file_save"))) {
+void KisPortraitDocumentBar::rebuildMenu()
+{
+    m_menu->clear();
+    if (!m_viewManager || !m_viewManager->actionCollection()) {
+        return;
+    }
+
+    KisKActionCollection *collection = m_viewManager->actionCollection();
+    const auto addAction = [this, collection](const QString &name) {
+        if (QAction *action = collection->action(name)) {
             m_menu->addAction(action);
         }
-        if (QAction *action = collection->action(QStringLiteral("file_export_file"))) {
-            m_menu->addAction(action);
-        }
-        if (QAction *action = collection->action(QStringLiteral("file_import_file"))) {
-            m_menu->addAction(action);
-        }
-        if (QAction *action = collection->action(QStringLiteral("preferences"))) {
-            m_menu->addAction(action);
-        } else {
-            QAction *settingsAction = new QAction(tr("Settings"), this);
-            connect(settingsAction, &QAction::triggered, this, &KisPortraitDocumentBar::settingsRequested);
-            m_menu->addAction(settingsAction);
-        }
+    };
+
+    addAction(QStringLiteral("file_save"));
+    addAction(QStringLiteral("file_export_file"));
+    addAction(QStringLiteral("file_import_file"));
+    addAction(QStringLiteral("options_configure"));
+    addAction(QStringLiteral("file_close"));
+
+    if (m_menu->isEmpty()) {
+        QAction *settingsAction = new QAction(tr("Settings"), m_menu);
+        connect(settingsAction, &QAction::triggered, this, &KisPortraitDocumentBar::settingsRequested);
+        m_menu->addAction(settingsAction);
     }
 }
 
