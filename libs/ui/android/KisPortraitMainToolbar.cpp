@@ -14,6 +14,7 @@
 #include <QHBoxLayout>
 #include <QFrame>
 #include <QScrollArea>
+#include <QTimer>
 #include <QToolButton>
 
 KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWidget *parent)
@@ -86,18 +87,24 @@ KisPortraitMainToolbar::KisPortraitMainToolbar(KisViewManager *viewManager, QWid
     outerLayout->setContentsMargins(0, 0, 0, 0);
     outerLayout->addWidget(scrollArea);
 
-    if (m_viewManager && m_viewManager->actionCollection()) {
-        KisKActionCollection *collection = m_viewManager->actionCollection();
+    QTimer::singleShot(0, this, &KisPortraitMainToolbar::bindStandardActions);
+}
 
-        if (QAction *action = collection->action(QStringLiteral("edit_undo"))) {
-            m_undoButton->setDefaultAction(action);
-        }
-        if (QAction *action = collection->action(QStringLiteral("edit_redo"))) {
-            m_redoButton->setDefaultAction(action);
-        }
-        if (QAction *action = collection->action(QStringLiteral("view_show_canvas_only"))) {
-            m_canvasOnlyButton->setDefaultAction(action);
-        }
+void KisPortraitMainToolbar::bindStandardActions()
+{
+    if (!m_viewManager || !m_viewManager->actionCollection()) {
+        return;
+    }
+
+    KisKActionCollection *collection = m_viewManager->actionCollection();
+    if (QAction *action = collection->action(QStringLiteral("edit_undo"))) {
+        m_undoButton->setDefaultAction(action);
+    }
+    if (QAction *action = collection->action(QStringLiteral("edit_redo"))) {
+        m_redoButton->setDefaultAction(action);
+    }
+    if (QAction *action = collection->action(QStringLiteral("view_show_canvas_only"))) {
+        m_canvasOnlyButton->setDefaultAction(action);
     }
 }
 
