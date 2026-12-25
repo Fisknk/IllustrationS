@@ -192,10 +192,10 @@
 - Consumes: Krita tool registry/action list.
 - Produces: `KisToolPickerModel::toolsForContext()` returning only compiled and available tools.
 
-- [ ] **Step 1: Query the actual tool/action registry** instead of hard-coding manual lists.
-- [ ] **Step 2: Group tools** by task categories matching `ANDROID_FEATURE_UI_MAP.md`.
-- [ ] **Step 3: Exclude unbuilt optional tools** (Comic Panel Editing, MyPaint when LibMyPaint missing, SeExpr when KSeExpr missing).
-- [ ] **Step 4: Commit**.
+- [x] **Step 1: Query the actual tool/action registry** instead of hard-coding manual lists.
+- [x] **Step 2: Group tools** by task categories matching `ANDROID_FEATURE_UI_MAP.md`.
+- [x] **Step 3: Exclude unbuilt optional tools** (Comic Panel Editing, MyPaint when LibMyPaint missing, SeExpr when KSeExpr missing) by using only registry entries.
+- [x] **Step 4: Commit**.
 
 ### Task 2.2: Implement tap and long-press semantics
 
@@ -208,11 +208,11 @@
 - Consumes: `KisToolPickerModel`.
 - Produces: `toolActivated(toolId)`, `toolSettingsRequested(toolId)`.
 
-- [ ] **Step 1: Tap entry activates that tool** and closes the picker.
-- [ ] **Step 2: Long-press entry opens settings for the same entry**, not the previously active tool.
-- [ ] **Step 3: Add a visible Settings affordance** on each entry as an alternative to long-press.
-- [ ] **Step 4: Preserve active-tool visual indication** after the picker closes.
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Tap entry activates that tool** and closes the picker.
+- [x] **Step 2: Long-press entry opens settings for the same entry**, not the previously active tool.
+- [x] **Step 3: Add a visible Settings affordance** on each entry as an alternative to long-press.
+- [x] **Step 4: Preserve active-tool visual indication** after the picker closes.
+- [x] **Step 5: Commit**.
 
 ### Task 2.3: Properties host for active tool
 
