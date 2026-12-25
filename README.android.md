@@ -31,6 +31,8 @@ the other.
 | Host | Linux x86_64; CI image `krita-android-sdk36-2204` |
 | Java | JDK 17 |
 | Python | Python 3.10+ |
+| CMake | 3.31.10 (dependency recipes require at least 3.29) |
+| Meson | 1.12.1 (dependency recipes require at least 1.1.0) |
 | Android NDK (native build and Gradle packaging) | NDK r27d (27.3.13750724) |
 | Gradle wrapper | Gradle 8.13 |
 | Android Gradle Plugin | 8.12.0 |
@@ -60,6 +62,16 @@ needs Krita's Qt/Android dependency set. Fetch and prepare it through
 arbitrary desktop Qt installation.
 
 ## 1. Set up the Android SDK and NDK
+
+Install the host build tools as well as the Android command-line tools.
+Ubuntu 22.04's packaged CMake is too old for the current dependency recipes,
+so install the pinned CMake and Meson versions used by CI:
+
+~~~bash
+python3 -m pip install "cmake==3.31.10" "meson==1.12.1"
+cmake --version
+meson --version
+~~~
 
 Install the Android command-line tools and SDK components using Google's
 official Android Studio / command-line-tools downloads. Keep the SDK location
