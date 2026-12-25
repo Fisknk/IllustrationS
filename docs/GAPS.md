@@ -14,3 +14,8 @@
 - Android CMake configure for arm64-v8a: cmake -S . -B build-android -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24
 - Merged manifest inspection: check AndroidManifest.xml for permissions and activity config
 - Static check: grep for second brush settings model or reference-image format; none should exist
+
+- Workspace snapshot restore does not fully restore tool, preset, zoom and canvas centre. File: libs/ui/KisWorkspaceState.cpp
+- The More panel filters actions by name substring, which can include or miss entries. File: libs/ui/android/KisMorePanel.cpp
+- Branding assets are SVG source only; PNG mipmap sizes and splash drawable are not generated. File: packaging/android/apk/assets/branding/
+- No icon or layout has been seen on a device yet. File: docs/BRANDING.md

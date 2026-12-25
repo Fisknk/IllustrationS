@@ -543,6 +543,8 @@ elseif(ANDROID)
         android/KisCanvasAidsPanel.cpp
         android/KisReferenceBoardWindow.cpp
         android/KisMorePanel.cpp
+        android/KisFirstRunScreen.cpp
+        android/KisEmptyCanvasState.cpp
     )
     if(KRITA_QT_HAS_ANDROID_QPLATFORMSCREEN_DENSITY_ADJUSTMENT)
         list(APPEND kritaui_LIB_SRCS

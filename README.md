@@ -54,6 +54,7 @@ Krita's Android toolchain and packaging scripts.
 - [Style tool guide and brush naming map](STYLE_TOOL_GUIDE.md)
 - [Android phone interface design](ANDROID_UI_DESIGN.md)
 - [Krita feature-to-phone UI map](ANDROID_FEATURE_UI_MAP.md)
+- [IllustrationS branding](docs/BRANDING.md)
 - [Reference Board and canvas overlay design](REFERENCE_BOARD_DESIGN.md)
 - [Android implementation readiness and source integration plan](IMPLEMENTATION_READINESS.md)
 - [Krita-specific feature preservation audit](KRITA_FEATURE_COVERAGE_AUDIT.md)
