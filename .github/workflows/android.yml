@@ -222,7 +222,7 @@ jobs:
           # ranlib and optional 16 KB alignment patches.
           # Match the Android patch block by normalized line content, not exact
           # indentation. This recipe is pinned, but whitespace can differ between
-          the mirrored source and the workflow string.
+          # the mirrored source and the workflow string.
           lines = source.splitlines()
           patch_start = [
               i for i, line in enumerate(lines)
