@@ -287,12 +287,12 @@
 - Consumes: layer list, visibility, lock, opacity, blend mode, thumbnails.
 - Produces: full-width bottom sheet with layer list and selected-layer properties.
 
-- [ ] **Step 1: Create bottom sheet** that expands to most of available height.
-- [ ] **Step 2: Show thumbnails, names, selected state, visibility and lock toggles.**
-- [ ] **Step 3: Add add paint layer, group, duplicate, delete** and reorder with drag handle.
-- [ ] **Step 4: Show opacity and blend mode** for selected layer, with advanced properties collapsible.
-- [ ] **Step 5: Preserve canvas position** when sheet opens/closes.
-- [ ] **Step 6: Commit**.
+- [x] **Step 1: Create bottom sheet** that expands to most of available height.
+- [x] **Step 2: Show thumbnails, names, selected state, visibility and lock toggles.**
+- [x] **Step 3: Add add paint layer, group, duplicate, delete** and reorder with drag handle.
+- [x] **Step 4: Show opacity and blend mode** for selected layer, with advanced properties collapsible.
+- [x] **Step 5: Preserve canvas position** when sheet opens/closes.
+- [x] **Step 6: Commit**.
 
 ### Task 3.2: Color sheet
 
@@ -305,11 +305,11 @@
 - Consumes: foreground/background color, recent colors, palettes.
 - Produces: bottom sheet with hue wheel, saturation/value, swap, recent colors, palettes, expandable numeric controls.
 
-- [ ] **Step 1: Create color sheet** with expand-to-full-screen option.
-- [ ] **Step 2: Reuse existing color selectors** rather than duplicating.
-- [ ] **Step 3: Keep selected color visible** on invoking button.
-- [ ] **Step 4: Handle software keyboard** without clipping.
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Create color sheet** with expand-to-full-screen option.
+- [x] **Step 2: Reuse existing color selectors** rather than duplicating.
+- [x] **Step 3: Keep selected color visible** on invoking button.
+- [x] **Step 4: Handle software keyboard** without clipping.
+- [x] **Step 5: Commit**.
 
 ### Task 3.3: Brush preset browser sheet
 

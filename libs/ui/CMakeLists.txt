@@ -538,6 +538,7 @@ elseif(ANDROID)
         android/KisToolPickerView.cpp
         android/KisPropertiesSheet.cpp
         android/KisLayersSheet.cpp
+        android/KisColorSheet.cpp
     )
     if(KRITA_QT_HAS_ANDROID_QPLATFORMSCREEN_DENSITY_ADJUSTMENT)
         list(APPEND kritaui_LIB_SRCS

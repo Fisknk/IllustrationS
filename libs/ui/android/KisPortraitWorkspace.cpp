@@ -8,6 +8,7 @@
 #include "KisPortraitMainToolbar.h"
 #include "KisPropertiesSheet.h"
 #include "KisLayersSheet.h"
+#include "KisColorSheet.h"
 
 #include <QStackedWidget>
 #include "KisPortraitUtilityStrip.h"
@@ -27,6 +28,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_sheetStack(new QStackedWidget(m_sheetHost))
     , m_propertiesSheet(new KisPropertiesSheet(viewManager, this))
     , m_layersSheet(new KisLayersSheet(viewManager, this))
+    , m_colorSheet(new KisColorSheet(viewManager, this))
 {
     QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
     canvasLayout->setContentsMargins(0, 0, 0, 0);
@@ -39,6 +41,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     sheetLayout->addWidget(m_sheetStack);
     m_sheetStack->addWidget(m_propertiesSheet);
     m_sheetStack->addWidget(m_layersSheet);
+    m_sheetStack->addWidget(m_colorSheet);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -84,6 +87,17 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
         emit layersSheetRequested();
     });
 
+    connect(m_mainToolbar, &KisPortraitMainToolbar::colorRequested, this, [this]() {
+        const bool visible = m_sheetHost->isVisible() && m_sheetStack->currentWidget() == m_colorSheet;
+        if (visible) {
+            m_sheetHost->hide();
+            return;
+        }
+        m_sheetStack->setCurrentWidget(m_colorSheet);
+        m_sheetHost->show();
+        emit colorRequested();
+    });
+
     
     connect(m_mainToolbar, &KisPortraitMainToolbar::colorRequested, this, &KisPortraitWorkspace::colorRequested);
     connect(m_mainToolbar, &KisPortraitMainToolbar::layersSheetRequested, this, &KisPortraitWorkspace::layersSheetRequested);
@@ -113,6 +127,11 @@ KisPropertiesSheet *KisPortraitWorkspace::propertiesSheet() const
 KisLayersSheet *KisPortraitWorkspace::layersSheet() const
 {
     return m_layersSheet;
+}
+
+KisColorSheet *KisPortraitWorkspace::colorSheet() const
+{
+    return m_colorSheet;
 }
 {
     return m_propertiesSheet;
