@@ -13,6 +13,7 @@ class KisLayersSheet;
 class KisColorSheet;
 class KisBrushPresetBrowser;
 class KisCanvasAidsPanel;
+class KisReferenceBoardWindow;
 class KisPortraitMainToolbar;
 class KisPortraitUtilityStrip;
 class KisViewManager;
@@ -63,6 +64,7 @@ private:
     KisColorSheet *m_colorSheet;
     KisBrushPresetBrowser *m_brushPresetBrowser;
     KisCanvasAidsPanel *m_canvasAidsPanel;
+    KisReferenceBoardWindow *m_referenceBoardWindow;
 
 public:
     KisPropertiesSheet *propertiesSheet() const;
@@ -70,5 +72,6 @@ public:
     KisColorSheet *colorSheet() const;
     KisBrushPresetBrowser *brushPresetBrowser() const;
     KisCanvasAidsPanel *canvasAidsPanel() const;
+    KisReferenceBoardWindow *referenceBoardWindow() const;
 
 #endif // KIS_PORTRAIT_WORKSPACE_H

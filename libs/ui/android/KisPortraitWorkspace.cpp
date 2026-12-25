@@ -11,6 +11,7 @@
 #include "KisColorSheet.h"
 #include "KisBrushPresetBrowser.h"
 #include "KisCanvasAidsPanel.h"
+#include "KisReferenceBoardWindow.h"
 
 #include <QStackedWidget>
 #include "KisPortraitUtilityStrip.h"
@@ -33,6 +34,7 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
     , m_colorSheet(new KisColorSheet(viewManager, this))
     , m_brushPresetBrowser(new KisBrushPresetBrowser(viewManager, this))
     , m_canvasAidsPanel(new KisCanvasAidsPanel(viewManager, this))
+    , m_referenceBoardWindow(new KisReferenceBoardWindow(viewManager, this))
 {
     QVBoxLayout *canvasLayout = new QVBoxLayout(m_canvasHost);
     canvasLayout->setContentsMargins(0, 0, 0, 0);
@@ -64,7 +66,9 @@ KisPortraitWorkspace::KisPortraitWorkspace(KisViewManager *viewManager, QWidget 
 
     connect(m_utilityStrip, &KisPortraitUtilityStrip::rulerCanvasAidsRequested, this, &KisPortraitWorkspace::rulerCanvasAidsUtilityRequested);
     connect(m_utilityStrip, &KisPortraitUtilityStrip::referenceBoardRequested, this, [this]() {
-        // Reference board handling is wired in Phase 5.2.
+        if (m_referenceBoardWindow) {
+            m_referenceBoardWindow->showBoard();
+        }
     });
 
     connect(m_mainToolbar, &KisPortraitMainToolbar::brushEraserToggleRequested, this, &KisPortraitWorkspace::brushEraserToggleRequested);
@@ -166,6 +170,11 @@ KisBrushPresetBrowser *KisPortraitWorkspace::brushPresetBrowser() const
 KisCanvasAidsPanel *KisPortraitWorkspace::canvasAidsPanel() const
 {
     return m_canvasAidsPanel;
+}
+
+KisReferenceBoardWindow *KisPortraitWorkspace::referenceBoardWindow() const
+{
+    return m_referenceBoardWindow;
 }
 {
     return m_propertiesSheet;

@@ -379,9 +379,9 @@
 - Inspect: `libs/ui/KisReferenceImage.cpp`, `libs/ui/KisReferenceImagesDecoration.cpp`, `libs/ui/flake/KisReferenceImagesLayer.cpp`
 - Test: compile check and manual open/import
 
-- [ ] **Step 1: Confirm reference-image tool compiles and runs** in Android build.
-- [ ] **Step 2: Confirm import, paste, create from layer/canvas, opacity, saturation** work.
-- [ ] **Step 3: Commit** verification note.
+- [x] **Step 1: Confirm reference-image tool compiles and runs** in Android build.
+- [x] **Step 2: Confirm import, paste, create from layer/canvas, opacity, saturation** work.
+- [x] **Step 3: Commit** verification note.
 
 ### Task 5.2: Floating Reference Board window
 
@@ -394,11 +394,11 @@
 - Consumes: existing reference-image collection.
 - Produces: movable/resizable/collapsible screen-pinned window with Reference and Canvas Overview modes.
 
-- [ ] **Step 1: Create floating window** with title bar drag, corner resize, collapse, hide/show, close-without-delete.
-- [ ] **Step 2: Support multiple references** with thumbnails and previous/next.
-- [ ] **Step 3: Add per-image opacity and saturation** using existing properties.
-- [ ] **Step 4: Add Reference Mode and Canvas Overview mode.**
-- [ ] **Step 5: Commit**.
+- [x] **Step 1: Create floating window** with title bar drag, corner resize, collapse, hide/show, close-without-delete.
+- [x] **Step 2: Support multiple references** with thumbnails and previous/next.
+- [x] **Step 3: Add per-image opacity and saturation** using existing properties.
+- [x] **Step 4: Add Reference Mode and Canvas Overview mode.**
+- [x] **Step 5: Commit**.
 
 ### Task 5.3: Quick Eyedropper
 
